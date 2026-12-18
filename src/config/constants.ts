@@ -71,6 +71,8 @@ export const CAMERA_CONFIG = {
   fovSmoothing: 8,
   lookSensitivityRad: 0.0024,
   dragLookMultiplier: 1.3,
+  touchLookMultiplier: 1.75,
+  pinchZoomMultiplier: 4.5,
   gamepadLookSpeedRad: 2.4,
   gamepadZoomSpeed: 420,
   zoomStep: 0.0045,

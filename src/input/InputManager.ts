@@ -67,8 +67,12 @@ export class InputManager {
 
   private readonly pressedCodes = new Set<string>();
   private readonly pressedGamepadActions = new Set<InputAction>();
+  private readonly pressedVirtualActions = new Set<InputAction>();
   private readonly justPressedSimActions = new Set<InputAction>();
   private readonly justPressedUiActions = new Set<InputAction>();
+
+  private virtualMoveX = 0;
+  private virtualMoveY = 0;
 
   private prevGamepadButtons: boolean[] = [];
   private readonly uiNavHoldTimers = new Map<NavAction, number>();
@@ -87,6 +91,8 @@ export class InputManager {
   private activeDragPointerId: number | null = null;
   private lastDragX = 0;
   private lastDragY = 0;
+  private readonly activeTouchPointers = new Map<number, { x: number; y: number }>();
+  private lastPinchDistance: number | null = null;
 
   private pointerLockState = false;
   private readonly pointerLockListeners = new Set<(locked: boolean) => void>();
@@ -143,8 +149,45 @@ export class InputManager {
     return [...(this.bindings.get(action) ?? [])];
   }
 
+  setVirtualMove(x: number, y: number): void {
+    const safeX = Number.isFinite(x) ? x : 0;
+    const safeY = Number.isFinite(y) ? y : 0;
+    const stick = applyRadialDeadzone(safeX, safeY, 0.08, 1.15);
+    this.virtualMoveX = stick.x;
+    this.virtualMoveY = stick.y;
+    if (stick.x !== 0 || stick.y !== 0) {
+      this.setInputMode('touch');
+    }
+  }
+
+  setVirtualAction(action: InputAction, pressed: boolean): void {
+    const had = this.pressedVirtualActions.has(action);
+    if (pressed) {
+      this.pressedVirtualActions.add(action);
+      if (!had) {
+        if (UI_ONLY_ACTIONS.has(action)) {
+          this.justPressedUiActions.add(action);
+        } else {
+          this.justPressedSimActions.add(action);
+        }
+        this.setInputMode('touch');
+      }
+    } else {
+      this.pressedVirtualActions.delete(action);
+    }
+  }
+
+  triggerVirtualAction(action: InputAction): void {
+    if (UI_ONLY_ACTIONS.has(action)) {
+      this.justPressedUiActions.add(action);
+    } else {
+      this.justPressedSimActions.add(action);
+    }
+    this.setInputMode('touch');
+  }
+
   isPressed(action: InputAction): boolean {
-    if (this.pressedGamepadActions.has(action)) {
+    if (this.pressedGamepadActions.has(action) || this.pressedVirtualActions.has(action)) {
       return true;
     }
     const codes = this.bindings.get(action);
@@ -165,8 +208,8 @@ export class InputManager {
   }
 
   getMoveVector(): MoveVector {
-    let x = 0;
-    let y = 0;
+    let x = this.virtualMoveX;
+    let y = this.virtualMoveY;
 
     if (this.isPressed('moveRight')) x += 1;
     if (this.isPressed('moveLeft')) x -= 1;
@@ -428,6 +471,9 @@ export class InputManager {
   clearAll(): void {
     this.pressedCodes.clear();
     this.pressedGamepadActions.clear();
+    this.pressedVirtualActions.clear();
+    this.virtualMoveX = 0;
+    this.virtualMoveY = 0;
     this.justPressedSimActions.clear();
     this.justPressedUiActions.clear();
     this.uiNavHoldTimers.clear();
@@ -437,6 +483,8 @@ export class InputManager {
     this.lookDeltaY = 0;
     this.zoomDelta = 0;
     this.activeDragPointerId = null;
+    this.activeTouchPointers.clear();
+    this.lastPinchDistance = null;
   }
 
   dispose(): void {
@@ -540,6 +588,23 @@ export class InputManager {
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
     if (event.target !== this.targetElement) return;
+
+    if (event.pointerType === 'touch') {
+      this.setInputMode('touch');
+      this.activeTouchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (this.activeTouchPointers.size === 2) {
+        const [p1, p2] = Array.from(this.activeTouchPointers.values());
+        this.lastPinchDistance = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        this.activeDragPointerId = null;
+      } else if (this.activeTouchPointers.size === 1) {
+        this.activeDragPointerId = event.pointerId;
+        this.lastDragX = event.clientX;
+        this.lastDragY = event.clientY;
+        this.lastPinchDistance = null;
+      }
+      return;
+    }
+
     if (event.button !== 0 && event.button !== 2) return;
     this.setInputMode('keyboard');
     this.activeDragPointerId = event.pointerId;
@@ -549,6 +614,30 @@ export class InputManager {
 
   private readonly handlePointerMove = (event: PointerEvent): void => {
     if (this.pointerLockState) return;
+
+    if (event.pointerType === 'touch' && this.activeTouchPointers.has(event.pointerId)) {
+      this.activeTouchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (this.activeTouchPointers.size >= 2) {
+        const [p1, p2] = Array.from(this.activeTouchPointers.values());
+        const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        if (this.lastPinchDistance !== null) {
+          this.zoomDelta += (this.lastPinchDistance - dist) * CAMERA_CONFIG.pinchZoomMultiplier;
+        }
+        this.lastPinchDistance = dist;
+        return;
+      }
+
+      if (this.activeDragPointerId !== event.pointerId) return;
+      const dx = event.clientX - this.lastDragX;
+      const dy = event.clientY - this.lastDragY;
+      this.lastDragX = event.clientX;
+      this.lastDragY = event.clientY;
+
+      this.lookDeltaX += dx * CAMERA_CONFIG.touchLookMultiplier;
+      this.lookDeltaY += dy * CAMERA_CONFIG.touchLookMultiplier;
+      return;
+    }
+
     if (this.activeDragPointerId !== event.pointerId) return;
 
     const dx = event.clientX - this.lastDragX;
@@ -561,6 +650,20 @@ export class InputManager {
   };
 
   private readonly handlePointerUp = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch' && this.activeTouchPointers.delete(event.pointerId)) {
+      if (this.activeTouchPointers.size === 1) {
+        const [remainingId, remainingPos] = Array.from(this.activeTouchPointers.entries())[0];
+        this.activeDragPointerId = remainingId;
+        this.lastDragX = remainingPos.x;
+        this.lastDragY = remainingPos.y;
+        this.lastPinchDistance = null;
+      } else if (this.activeTouchPointers.size === 0) {
+        this.activeDragPointerId = null;
+        this.lastPinchDistance = null;
+      }
+      return;
+    }
+
     if (this.activeDragPointerId === event.pointerId) {
       this.activeDragPointerId = null;
     }

@@ -9,6 +9,7 @@ import { SceneManager } from '@/engine/SceneManager';
 import { SettingsStore } from '@/engine/SettingsStore';
 import { WorldStateStore } from '@/engine/WorldStateStore';
 import { InputManager } from '@/input/InputManager';
+import { isPhoneTouchDevice, subscribePhoneTouchDevice } from '@/input/MobileDevice';
 import type { WorldScene } from '@/scenes/WorldScene';
 import type { GameEvents } from '@/types/events';
 import type { DebugSnapshot, SceneStats } from '@/types/game';
@@ -41,6 +42,8 @@ export class GameApp {
   private lastDebugUpdateMs = 0;
   private pausedFromUnlockAtMs = -1000;
   private currentZoneMusicCue: MusicCueId | null = null;
+  private isMobileTouch = isPhoneTouchDevice();
+  private unsubscribeMobileTouch: (() => void) | null = null;
   private isTransitioningLevel = false;
   private disposed = false;
 
@@ -70,6 +73,24 @@ export class GameApp {
           this.audio.unlock();
           this.audio.playUiClick();
         }
+      },
+      touch: {
+        onMove: (x, y) => {
+          this.audio.unlock();
+          this.input.setVirtualMove(x, y);
+        },
+        onJumpChange: (pressed) => {
+          if (pressed) this.audio.unlock();
+          this.input.setVirtualAction('jump', pressed);
+        },
+        onSprintChange: (active) => {
+          if (active) this.audio.unlock();
+          this.input.setVirtualAction('sprint', active);
+        },
+        onInteract: () => {
+          this.audio.unlock();
+          this.input.triggerVirtualAction('interact');
+        },
       },
       debug: {
         onToggleWireframe: (visible) => {
@@ -258,6 +279,8 @@ export class GameApp {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.unsubscribeMobileTouch?.();
+    this.unsubscribeMobileTouch = null;
     this.removeFirstGestureUnlockListeners();
     this.canvas.removeEventListener('click', this.handleCanvasClick);
     this.loop.stop();
@@ -372,6 +395,11 @@ export class GameApp {
 
     this.ui.setInputMode(this.input.inputMode);
     this.ui.setGamepadConnected(this.input.connectedGamepad !== null);
+    this.ui.setMobileTouch(this.isMobileTouch);
+    this.unsubscribeMobileTouch = subscribePhoneTouchDevice((isPhone) => {
+      this.isMobileTouch = isPhone;
+      this.ui.setMobileTouch(isPhone);
+    });
 
     this.input.onInputModeChange((mode) => {
       this.ui.setInputMode(mode);
@@ -397,6 +425,7 @@ export class GameApp {
     });
 
     window.addEventListener('pointerdown', this.handleFirstGestureUnlock, { passive: true });
+    window.addEventListener('touchend', this.handleFirstGestureUnlock, { passive: true });
     window.addEventListener('keydown', this.handleFirstGestureUnlock, { passive: true });
     this.canvas.addEventListener('click', this.handleCanvasClick);
   }
@@ -408,11 +437,15 @@ export class GameApp {
 
   private removeFirstGestureUnlockListeners(): void {
     window.removeEventListener('pointerdown', this.handleFirstGestureUnlock);
+    window.removeEventListener('touchend', this.handleFirstGestureUnlock);
     window.removeEventListener('keydown', this.handleFirstGestureUnlock);
   }
 
   private readonly handleCanvasClick = (): void => {
     this.audio.unlock();
+    if (this.isMobileTouch || this.input.inputMode === 'touch') {
+      return;
+    }
     if (this.stateManager.isPlaying && !this.input.isPointerLocked) {
       this.input.requestPointerLock();
     }

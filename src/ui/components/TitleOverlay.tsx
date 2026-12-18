@@ -5,6 +5,7 @@ interface TitleOverlayProps {
   muted: boolean;
   inputMode: InputMode;
   gamepadConnected: boolean;
+  isMobileTouch: boolean;
   onPlay: () => void;
   onToggleMute: () => void;
 }
@@ -27,14 +28,29 @@ const GAMEPAD_LEGEND: readonly { label: string; kbd: string }[] = [
   { label: 'Start / Pause', kbd: 'Start' },
 ];
 
+const TOUCH_LEGEND: readonly { label: string; kbd: string }[] = [
+  { label: 'Move', kbd: 'Left Stick' },
+  { label: 'Look', kbd: 'Drag Screen' },
+  { label: 'Zoom', kbd: 'Pinch' },
+  { label: 'Jump', kbd: 'Jump Button' },
+  { label: 'Sprint', kbd: 'Run Toggle' },
+  { label: 'Interact', kbd: 'Tap Prompt' },
+];
+
 export function TitleOverlay({
   muted,
   inputMode,
   gamepadConnected,
+  isMobileTouch,
   onPlay,
   onToggleMute,
 }: TitleOverlayProps): JSX.Element {
-  const legend = inputMode === 'gamepad' ? GAMEPAD_LEGEND : KEYBOARD_LEGEND;
+  const legend =
+    inputMode === 'gamepad'
+      ? GAMEPAD_LEGEND
+      : isMobileTouch || inputMode === 'touch'
+        ? TOUCH_LEGEND
+        : KEYBOARD_LEGEND;
 
   return (
     <section class="overlay-backdrop">

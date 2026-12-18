@@ -331,6 +331,106 @@ def main() -> int:
                 (screenshots_dir / '27-100-church-and-barclay-west.png').write_bytes(page.screenshot())
 
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
+            desktop_touch_count = page.locator('.mobile-touch-controls').count()
+            if desktop_touch_count != 0:
+                raise AssertionError(
+                    f'Expected 0 .mobile-touch-controls on desktop, found {desktop_touch_count}'
+                )
+            page.close()
+
+            # Mobile phone smoke check (separate touch context; zero HUD impact on desktop)
+            mobile_ctx = browser.new_context(
+                viewport={'width': 390, 'height': 844},
+                is_mobile=True,
+                has_touch=True,
+                user_agent=(
+                    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) '
+                    'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 '
+                    'Mobile/15E148 Safari/604.1'
+                ),
+            )
+            try:
+                mpage = mobile_ctx.new_page()
+                mpage.on(
+                    'console',
+                    lambda msg: errors.append(f'mobile console.{msg.type}: {msg.text}')
+                    if msg.type == 'error'
+                    else None,
+                )
+                mpage.on('pageerror', lambda exc: errors.append(f'mobile pageerror: {exc}'))
+                mpage.on(
+                    'response',
+                    lambda res: errors.append(f'mobile http {res.status}: {res.url}')
+                    if res.status >= 400 and not res.url.endswith('/favicon.ico')
+                    else None,
+                )
+                mpage.goto(args.url, wait_until='domcontentloaded', timeout=25000)
+                mpage.locator('#boot-loader').wait_for(state='detached', timeout=25000)
+                mplay_btn = mpage.locator('button:has-text("Explore Street")')
+                mplay_btn.wait_for(state='visible', timeout=15000)
+
+                legend_text = mpage.locator('.controls-legend').inner_text()
+                if 'Left Stick' not in legend_text or 'Drag Screen' not in legend_text:
+                    raise AssertionError(f'Unexpected mobile title legend: {legend_text!r}')
+
+                mplay_btn.tap()
+                mpage.locator('.mobile-touch-controls').wait_for(state='visible', timeout=8000)
+                mpage.locator('.touch-joystick').wait_for(state='visible', timeout=8000)
+                mpage.locator('.touch-btn--jump').wait_for(state='visible', timeout=8000)
+                mpage.locator('.touch-btn--sprint').wait_for(state='visible', timeout=8000)
+
+                start_pos = mpage.evaluate(
+                    '() => window.__GAME__?.getQaStats?.()?.playerPosition ?? null'
+                )
+                ring_box = mpage.locator('.touch-joystick-ring').bounding_box()
+                if not start_pos or not ring_box:
+                    raise AssertionError(f'Missing mobile joystick/player: {start_pos} {ring_box}')
+
+                cx = ring_box['x'] + ring_box['width'] * 0.5
+                cy = ring_box['y'] + ring_box['height'] * 0.5
+                cdp = mobile_ctx.new_cdp_session(mpage)
+                cdp.send(
+                    'Input.dispatchTouchEvent',
+                    {'type': 'touchStart', 'touchPoints': [{'x': cx, 'y': cy}]},
+                )
+                cdp.send(
+                    'Input.dispatchTouchEvent',
+                    {'type': 'touchMove', 'touchPoints': [{'x': cx, 'y': cy - 38}]},
+                )
+                moved = False
+                for _ in range(20):
+                    mpage.wait_for_timeout(120)
+                    curr_pos = mpage.evaluate(
+                        '() => window.__GAME__?.getQaStats?.()?.playerPosition ?? null'
+                    )
+                    if curr_pos and (
+                        abs(curr_pos['x'] - start_pos['x']) > 0.15
+                        or abs(curr_pos['z'] - start_pos['z']) > 0.15
+                    ):
+                        moved = True
+                        break
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+                if not moved:
+                    end_pos = mpage.evaluate(
+                        '() => window.__GAME__?.getQaStats?.()?.playerPosition ?? null'
+                    )
+                    raise AssertionError(
+                        f'Mobile virtual joystick drag did not move player: {start_pos} -> {end_pos}'
+                    )
+
+                if screenshots_dir is not None:
+                    mpage.wait_for_timeout(200)
+                    (screenshots_dir / '28-mobile-portrait-hud.png').write_bytes(
+                        mpage.screenshot()
+                    )
+                    mpage.set_viewport_size({'width': 844, 'height': 390})
+                    mpage.wait_for_timeout(250)
+                    (screenshots_dir / '29-mobile-landscape-hud.png').write_bytes(
+                        mpage.screenshot()
+                    )
+            finally:
+                mobile_ctx.close()
+
             elapsed = time.monotonic() - t0
             shots_msg = (
                 f' screenshots={sorted(p.name for p in screenshots_dir.glob("*.png"))}'
@@ -340,7 +440,8 @@ def main() -> int:
             print(
                 f'QA_SMOKE_OK mode=full elapsed={elapsed:.2f}s errors={len(errors)} '
                 f'physicsBodies={final_stats["physicsBodies"]} '
-                f'landmarks={final_stats["beaconsCollected"]}/{final_stats["beaconsTotal"]}'
+                f'landmarks={final_stats["beaconsCollected"]}/{final_stats["beaconsTotal"]} '
+                f'desktopTouchHud={desktop_touch_count} mobileJoystick=ok'
                 f'{shots_msg}'
             )
         finally:

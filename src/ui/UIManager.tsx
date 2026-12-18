@@ -35,6 +35,7 @@ export class UIManager {
       gameState: 'boot',
       inputMode: 'keyboard',
       gamepadConnected: false,
+      isMobileTouch: false,
       beaconsCollected: 0,
       beaconsTotal: 5,
       interactPrompt: null,
@@ -47,6 +48,7 @@ export class UIManager {
     };
 
     this.root.dataset.inputMode = this.state.inputMode;
+    this.root.dataset.mobileTouch = 'false';
 
     this.unsubscribeSettings = this.settingsStore.subscribe((next) => {
       this.setState({ settings: next });
@@ -93,6 +95,12 @@ export class UIManager {
   setGamepadConnected(gamepadConnected: boolean): void {
     if (this.state.gamepadConnected === gamepadConnected) return;
     this.setState({ gamepadConnected });
+  }
+
+  setMobileTouch(isMobileTouch: boolean): void {
+    if (this.state.isMobileTouch === isMobileTouch) return;
+    this.root.dataset.mobileTouch = String(isMobileTouch);
+    this.setState({ isMobileTouch });
   }
 
   handleGamepadMenuAction(action: InputAction): void {

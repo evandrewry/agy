@@ -37,6 +37,7 @@ export function GameUI({
           muted={state.settings.muted}
           inputMode={state.inputMode}
           gamepadConnected={state.gamepadConnected}
+          isMobileTouch={state.isMobileTouch}
           onPlay={actions.onPlay}
           onToggleMute={actions.onToggleMute}
         />
@@ -50,11 +51,13 @@ export function GameUI({
           pointerLocked={state.pointerLocked}
           inputMode={state.inputMode}
           gamepadConnected={state.gamepadConnected}
+          isMobileTouch={state.isMobileTouch}
           muted={state.settings.muted}
           showControlsHint={state.settings.showControlsHint}
           onToggleMute={actions.onToggleMute}
           onToggleDebug={actions.onToggleDebug}
           onPause={actions.onPause}
+          touchActions={actions.touch}
         />
       ) : null}
 

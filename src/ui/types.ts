@@ -23,6 +23,13 @@ export interface DebugActions {
   onClose: () => void;
 }
 
+export interface TouchControlActions {
+  onMove: (x: number, y: number) => void;
+  onJumpChange: (pressed: boolean) => void;
+  onSprintChange: (active: boolean) => void;
+  onInteract: () => void;
+}
+
 export interface UIActions {
   onPlay: () => void;
   onResume: () => void;
@@ -32,12 +39,14 @@ export interface UIActions {
   onToggleDebug: () => void;
   onToggleMute: () => void;
   debug: DebugActions;
+  touch?: TouchControlActions;
 }
 
 export interface UIViewState {
   gameState: GameState;
   inputMode: InputMode;
   gamepadConnected: boolean;
+  isMobileTouch: boolean;
   beaconsCollected: number;
   beaconsTotal: number;
   interactPrompt: string | null;

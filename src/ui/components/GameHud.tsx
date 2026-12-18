@@ -1,5 +1,8 @@
 import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import type { InputMode } from '@/types/game';
+import { MobileTouchControls } from '@/ui/components/MobileTouchControls';
+import type { TouchControlActions } from '@/ui/types';
 
 interface GameHudProps {
   beaconsCollected: number;
@@ -8,11 +11,13 @@ interface GameHudProps {
   pointerLocked: boolean;
   inputMode: InputMode;
   gamepadConnected: boolean;
+  isMobileTouch: boolean;
   muted: boolean;
   showControlsHint: boolean;
   onToggleMute: () => void;
   onToggleDebug: () => void;
   onPause: () => void;
+  touchActions?: TouchControlActions;
 }
 
 const KEYBOARD_HUD_HINTS: readonly { kbd: string; label: string }[] = [
@@ -40,17 +45,43 @@ export function GameHud({
   pointerLocked,
   inputMode,
   gamepadConnected,
+  isMobileTouch,
   muted,
   showControlsHint,
   onToggleMute,
   onToggleDebug,
   onPause,
+  touchActions,
 }: GameHudProps): JSX.Element {
+  const showMobileControls = Boolean(isMobileTouch && inputMode !== 'gamepad' && touchActions);
+  const [sprintToggled, setSprintToggled] = useState(false);
+
+  useEffect(() => {
+    if (!showMobileControls) {
+      setSprintToggled(false);
+      touchActions?.onSprintChange(false);
+    }
+  }, [showMobileControls, touchActions]);
+
+  useEffect(() => {
+    return () => {
+      touchActions?.onSprintChange(false);
+    };
+  }, [touchActions]);
+
+  const handleSprintToggle = (): void => {
+    const next = !sprintToggled;
+    setSprintToggled(next);
+    touchActions?.onSprintChange(next);
+  };
+
   const promptText = interactPrompt?.trim();
-  const displayPrompt =
-    promptText && inputMode === 'gamepad'
-      ? promptText.replace(/^Press E\s*·\s*/i, 'Press X · ')
-      : promptText;
+  let displayPrompt = promptText;
+  if (promptText && inputMode === 'gamepad') {
+    displayPrompt = promptText.replace(/^Press E\s*·\s*/i, 'Press X · ');
+  } else if (promptText && showMobileControls) {
+    displayPrompt = promptText.replace(/^Press E\s*·\s*/i, 'Tap · ');
+  }
 
   const hints = inputMode === 'gamepad' ? GAMEPAD_HUD_HINTS : KEYBOARD_HUD_HINTS;
 
@@ -66,7 +97,10 @@ export function GameHud({
   }
 
   return (
-    <section class="hud-layer" aria-label="Game HUD">
+    <section
+      class={showMobileControls ? 'hud-layer hud-layer--mobile' : 'hud-layer'}
+      aria-label="Game HUD"
+    >
       <div class="hud-top">
         <div class="hud-status-group">
           <div class="panel hud-badge">
@@ -75,28 +109,62 @@ export function GameHud({
               {beaconsCollected} / {beaconsTotal} Landmarks
             </span>
           </div>
-          <div class="panel hud-subhint">{subhint}</div>
+          {!showMobileControls ? <div class="panel hud-subhint">{subhint}</div> : null}
         </div>
         <div class="hud-toolbar">
           <button class="btn btn-compact panel" type="button" onClick={onToggleMute}>
-            {muted ? 'Sound: Muted' : 'Sound: On'}
+            {showMobileControls
+              ? muted
+                ? 'Muted'
+                : 'Sound'
+              : muted
+                ? 'Sound: Muted'
+                : 'Sound: On'}
           </button>
-          <button class="btn btn-compact panel" type="button" onClick={onToggleDebug}>
-            {inputMode === 'gamepad' ? 'Debug (Back)' : 'Debug (F3)'}
-          </button>
+          {!showMobileControls ? (
+            <button class="btn btn-compact panel" type="button" onClick={onToggleDebug}>
+              {inputMode === 'gamepad' ? 'Debug (Back)' : 'Debug (F3)'}
+            </button>
+          ) : null}
           <button class="btn btn-compact panel" type="button" onClick={onPause}>
-            {inputMode === 'gamepad' ? 'Pause (Start)' : 'Pause (Esc)'}
+            {showMobileControls
+              ? 'Pause'
+              : inputMode === 'gamepad'
+                ? 'Pause (Start)'
+                : 'Pause (Esc)'}
           </button>
         </div>
       </div>
 
+      {showMobileControls && touchActions ? (
+        <MobileTouchControls
+          hasInteractPrompt={Boolean(displayPrompt)}
+          sprintActive={sprintToggled}
+          onMove={touchActions.onMove}
+          onJumpChange={touchActions.onJumpChange}
+          onSprintToggle={handleSprintToggle}
+          onInteract={touchActions.onInteract}
+        />
+      ) : null}
+
       <div class="hud-bottom">
         {displayPrompt ? (
-          <div class="hud-interact-prompt" role="status">
-            {displayPrompt}
-          </div>
+          showMobileControls && touchActions ? (
+            <button
+              class="hud-interact-prompt hud-interact-prompt--touch"
+              type="button"
+              aria-live="polite"
+              onClick={touchActions.onInteract}
+            >
+              {displayPrompt}
+            </button>
+          ) : (
+            <div class="hud-interact-prompt" role="status">
+              {displayPrompt}
+            </div>
+          )
         ) : null}
-        {showControlsHint ? (
+        {!showMobileControls && showControlsHint ? (
           <div class="panel hud-controls-bar">
             {hints.map((hint) => (
               <span key={hint.kbd}>

@@ -2,7 +2,7 @@ export type GameState = 'boot' | 'menu' | 'playing' | 'paused';
 
 export type ShadowQuality = 'off' | 'low' | 'medium' | 'high';
 
-export type InputMode = 'keyboard' | 'gamepad';
+export type InputMode = 'keyboard' | 'gamepad' | 'touch';
 
 export interface Vector3Like {
   x: number;
