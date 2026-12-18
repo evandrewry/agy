@@ -100,7 +100,7 @@ export const barclayExteriorLevel: LevelDefinition = {
     {
       id: 'four-seasons-plaza',
       label: 'Four Seasons Plaza Park',
-      position: [-1.5, 0.2, -15.2],
+      position: [-1.5, 0.2, -11.6],
       phase: 1.2,
     },
     {
@@ -112,7 +112,7 @@ export const barclayExteriorLevel: LevelDefinition = {
     {
       id: 'woolworth-arcade',
       label: 'Woolworth Gothic Arcade',
-      position: [37.0, 0.18, -8.6],
+      position: [37.4, 0.18, -8.6],
       phase: 3.6,
     },
     {
@@ -136,7 +136,7 @@ export const barclayExteriorLevel: LevelDefinition = {
       buildingId: 'woolworth',
       label: 'Woolworth Building Gothic Arcade',
       prompt: 'Press E · Enter Woolworth Gothic Arcade (Interior Coming Soon)',
-      position: [37.0, 0.18, -9.2],
+      position: [37.4, 0.18, -9.2],
       radius: 3.1,
     },
   ],

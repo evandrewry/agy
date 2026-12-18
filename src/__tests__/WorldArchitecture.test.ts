@@ -227,39 +227,77 @@ describe('WorldArchitecture', () => {
     builder.buildStaticColliders(barclayExteriorLevel.boundaryColliders, physics);
     physics.step(0);
 
-    // 10 Barclay teal mosaic fountain + Public Plaza Chihuly fountain
-    expect((built.taggedMeshes.get('water') ?? []).length).toBeGreaterThanOrEqual(2);
+    // 10 Barclay teal mosaic fountain + Plaza South Third fountain + Plaza North Third water table
+    expect((built.taggedMeshes.get('water') ?? []).length).toBeGreaterThanOrEqual(3);
 
-    // North into Public Plaza Park from sidewalk (z = -7.5 to -15.5) must be unobstructed
-    const plazaRay = physics.castRay({ x: -1.5, y: 1.0, z: -7.5 }, { x: 0, y: 0, z: -1 }, 8.0);
-    expect(plazaRay).toBeNull();
+    // North into Public Plaza South Third from sidewalk (z = -7.5 to -12.5, south of centered fountain) must be unobstructed
+    const plazaEntryRay = physics.castRay({ x: -1.5, y: 1.0, z: -7.5 }, { x: 0, y: 0, z: -1 }, 5.0);
+    expect(plazaEntryRay).toBeNull();
+
+    // East South->Middle & West Middle->North ADA ramp channels must stay walkable and unobstructed
+    const eastRampWalkRay = physics.castRay(
+      { x: 4.0, y: 1.5, z: -17.0 },
+      { x: 0, y: 0, z: -1 },
+      3.0,
+    );
+    expect(eastRampWalkRay).toBeNull();
+
+    const westRampWalkRay = physics.castRay(
+      { x: -7.1, y: 1.8, z: -26.2 },
+      { x: 0, y: 0, z: -1 },
+      3.0,
+    );
+    expect(westRampWalkRay).toBeNull();
+
+    // Ascending Middle Third (y = 0.55m) and North Third (y = 0.91m) terrace colliders
+    const midFloorHit = physics.castRay({ x: -1.5, y: 2.0, z: -23.0 }, { x: 0, y: -1, z: 0 }, 3.0);
+    expect(midFloorHit).not.toBeNull();
+    expect(2.0 - midFloorHit!.distance).toBeCloseTo(0.55, 1);
+
+    const northFloorHit = physics.castRay(
+      { x: -1.5, y: 2.0, z: -30.2 },
+      { x: 0, y: -1, z: 0 },
+      3.0,
+    );
+    expect(northFloorHit).not.toBeNull();
+    expect(2.0 - northFloorHit!.distance).toBeCloseTo(0.91, 1);
 
     // South into 10 Barclay Colonnade from sidewalk (z = 8.0 to 12.0) must be unobstructed
     const colonnadeRay = physics.castRay({ x: 0, y: 1.0, z: 8.0 }, { x: 0, y: 0, z: 1 }, 4.0);
     expect(colonnadeRay).toBeNull();
 
-    // Woolworth Barclay Street sidewalk (z = -8.0, x = 16..46) & portal approach must be unobstructed
+    // Barclay Street sidewalk past 30 Park Place parking garage & Woolworth retail (x = 8..46) must be unobstructed
     const woolworthSidewalkRay = physics.castRay(
-      { x: 16.0, y: 1.0, z: -8.0 },
+      { x: 8.0, y: 1.0, z: -8.0 },
       { x: 1, y: 0, z: 0 },
-      30.0,
+      38.0,
     );
     expect(woolworthSidewalkRay).toBeNull();
 
     const woolworthPortalRay = physics.castRay(
-      { x: 37.0, y: 1.0, z: -7.5 },
+      { x: 37.4, y: 1.0, z: -7.5 },
       { x: 0, y: 0, z: -1 },
       2.0,
     );
     expect(woolworthPortalRay).toBeNull();
 
-    // Plaza-to-Woolworth open east corridor (x = -2..13.5, z = -23.6) must remain unobstructed at eye level
-    const plazaToCourtRay = physics.castRay(
-      { x: -2.0, y: 2.0, z: -23.6 },
+    // 30 Park Place Annex closes the east side of Public Plaza Park at x = 7.0 up to ~10.8m
+    const plazaEastWallHit = physics.castRay(
+      { x: -1.5, y: 3.0, z: -24.0 },
       { x: 1, y: 0, z: 0 },
-      15.5,
+      12.0,
     );
-    expect(plazaToCourtRay).toBeNull();
+    expect(plazaEastWallHit).not.toBeNull();
+    expect(plazaEastWallHit!.distance).toBeGreaterThan(8.0);
+    expect(plazaEastWallHit!.distance).toBeLessThan(9.0);
+
+    // Above the 3-story annex roof (y = 14.0m), the sightline into Woolworth's open west light court remains clear
+    const plazaToUpperCourtRay = physics.castRay(
+      { x: -1.5, y: 14.0, z: -23.6 },
+      { x: 1, y: 0, z: 0 },
+      30.0,
+    );
+    expect(plazaToUpperCourtRay).toBeNull();
   });
 
   it('builds and caches pointedArch geometry with valid vertex and UV buffers', () => {
@@ -297,21 +335,21 @@ describe('WorldArchitecture', () => {
     raycaster.camera = new THREE.PerspectiveCamera();
     const dirEast = new THREE.Vector3(1, 0, 0);
 
-    // Mid-wing elevation (y = 45m): south & north wings project west to x ≈ 14m,
-    // while the wide center court (z = -23.6) stays open until the Broadway tower wall near x ≈ 33.4m.
-    raycaster.set(new THREE.Vector3(5, 45, -14.0), dirEast);
+    // Mid-wing elevation (y = 50m, clear of the 4 court sky-ties at y = 28/44/60/74m):
+    // south & north wings project west to x ≈ 14m, while the center court stays open to the tower at x ≈ 33.4m.
+    raycaster.set(new THREE.Vector3(5, 50, -14.0), dirEast);
     const southWingHit = raycaster.intersectObject(built.root, true)[0];
     expect(southWingHit).toBeDefined();
     expect(southWingHit.distance).toBeGreaterThan(8.0);
     expect(southWingHit.distance).toBeLessThan(10.0);
 
-    raycaster.set(new THREE.Vector3(5, 45, -33.2), dirEast);
+    raycaster.set(new THREE.Vector3(5, 50, -33.2), dirEast);
     const northWingHit = raycaster.intersectObject(built.root, true)[0];
     expect(northWingHit).toBeDefined();
     expect(northWingHit.distance).toBeGreaterThan(8.0);
     expect(northWingHit.distance).toBeLessThan(10.0);
 
-    raycaster.set(new THREE.Vector3(5, 45, -23.6), dirEast);
+    raycaster.set(new THREE.Vector3(5, 50, -23.6), dirEast);
     const courtCenterHit = raycaster.intersectObject(built.root, true)[0];
     expect(courtCenterHit).toBeDefined();
     expect(courtCenterHit.distance).toBeGreaterThan(27.0);

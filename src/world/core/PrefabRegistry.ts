@@ -23,13 +23,17 @@ import {
 } from '@/world/prefabs/GothicGargoyle';
 import { createGothicPinnacleBlueprint } from '@/world/prefabs/GothicPinnacle';
 import { createLanternChandelierBlueprint } from '@/world/prefabs/LanternChandelier';
-import { createParkBenchBlueprint } from '@/world/prefabs/ParkBench';
+import {
+  createCurvedPlazaBenchBlueprint,
+  createParkBenchBlueprint,
+} from '@/world/prefabs/ParkBench';
 import { createPlazaDeskLampBlueprint } from '@/world/prefabs/PlazaDeskLamp';
 import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
 import { createRevolvingDoorBlueprint } from '@/world/prefabs/RevolvingDoor';
 import { createStreetLampBlueprint } from '@/world/prefabs/StreetLamp';
 import { createStreetSignPostBlueprint } from '@/world/prefabs/StreetSignPost';
 import { createVehicleBlueprint } from '@/world/prefabs/Vehicle';
+import { createWoolworthStorefrontBayBlueprint } from '@/world/prefabs/WoolworthStorefrontBay';
 
 export type BlueprintId =
   | 'barclay-tower'
@@ -52,6 +56,7 @@ export type BlueprintId =
   | 'plaza-bistro-set'
   | 'cut-cafe-unit'
   | 'park-bench'
+  | 'curved-park-bench'
   | 'plaza-desk-lamp'
   | 'citi-bike-dock'
   | 'fire-hydrant'
@@ -64,7 +69,10 @@ export type BlueprintId =
   | 'gothic-flying-buttress'
   | 'gothic-arch-grand'
   | 'gothic-arch-narrow'
-  | 'gothic-arch-storefront';
+  | 'gothic-arch-storefront'
+  | 'woolworth-storefront-retail'
+  | 'woolworth-storefront-portal'
+  | 'woolworth-storefront-portal-marquee';
 
 const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'barclay-tower': createBarclayTowerBlueprint,
@@ -87,6 +95,7 @@ const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'plaza-bistro-set': createPlazaBistroSetBlueprint,
   'cut-cafe-unit': createCutCafeUnitBlueprint,
   'park-bench': createParkBenchBlueprint,
+  'curved-park-bench': createCurvedPlazaBenchBlueprint,
   'plaza-desk-lamp': createPlazaDeskLampBlueprint,
   'citi-bike-dock': createCitiBikeDockBlueprint,
   'fire-hydrant': createFireHydrantBlueprint,
@@ -100,6 +109,10 @@ const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'gothic-arch-grand': () => createGothicArchBayBlueprint('grand'),
   'gothic-arch-narrow': () => createGothicArchBayBlueprint('narrow'),
   'gothic-arch-storefront': () => createGothicArchBayBlueprint('storefront'),
+  'woolworth-storefront-retail': () => createWoolworthStorefrontBayBlueprint('retail'),
+  'woolworth-storefront-portal': () => createWoolworthStorefrontBayBlueprint('portal'),
+  'woolworth-storefront-portal-marquee': () =>
+    createWoolworthStorefrontBayBlueprint('portal-marquee'),
 };
 
 /**

@@ -1,17 +1,27 @@
 import { type Blueprint, box, cylinder, halo } from '@/world/core/Blueprint';
 
 /**
- * Brushed-steel cantilevered "desk-lamp" plaza standard extending along +X.
- * Rotate 180° around Y when placing on the east edge of Public Plaza Park.
+ * Distinctive angled counterweight boom-arm dark-grey plaza lighting standard
+ * matching 30 Park Place / 99 Church Street Public Plaza (extends along +X).
+ * Rotate PI around Y when placing on the east edge of Public Plaza Park.
  */
 export function createPlazaDeskLampBlueprint(): Blueprint {
   return {
     name: 'Plaza_DeskLamp',
     parts: [
-      cylinder(0.09, 0.11, 4.7, 6, 'plazaSteelRod', { pos: [0, 2.52, 0] }),
-      box([1.5, 0.14, 0.38], 'plazaSteelRod', { pos: [0.65, 4.86, 0] }),
-      box([1.15, 0.04, 0.28], 'plazaStepLight', { pos: [0.72, 4.77, 0] }),
+      // Tapered vertical stanchion + cylindrical counterweight drum at pivot
+      cylinder(0.08, 0.11, 3.6, 7, 'darkMetal', { pos: [0, 1.8, 0] }),
+      cylinder(0.18, 0.18, 0.22, 8, 'plazaSteelRod', {
+        pos: [-0.12, 3.55, 0],
+        rot: [Math.PI * 0.5, 0, 0],
+      }),
+      // Tilted boom arm rising out toward center walkway
+      box([1.85, 0.11, 0.12], 'darkMetal', { pos: [0.68, 4.18, 0], rot: [0, 0, 0.62] }),
+      // Slatted louvered circular lamp hood + glowing diffuser drum
+      cylinder(0.42, 0.42, 0.08, 10, 'darkMetal', { pos: [1.42, 4.78, 0] }),
+      cylinder(0.28, 0.28, 0.05, 10, 'plazaSteelRod', { pos: [1.42, 4.71, 0] }),
+      cylinder(0.14, 0.12, 0.34, 8, 'plazaStepLight', { pos: [1.42, 4.54, 0] }),
     ],
-    halos: [halo([0.72, 4.65, 0], [2.0, 1.5], 0xffd188, 0.58)],
+    halos: [halo([1.42, 4.46, 0], [1.9, 1.6], 0xffd188, 0.58)],
   };
 }

@@ -1,37 +1,174 @@
-import { type Blueprint, box, collider } from '@/world/core/Blueprint';
+import {
+  type Blueprint,
+  box,
+  collider,
+  cylinder,
+  type MeshPartSpec,
+  plane,
+} from '@/world/core/Blueprint';
 
 /**
- * 30 Park Place East Through-Block Terrace & Boston Ivy Garden Borders (`x in [7.0, 14.0]`):
- * Keeps the corridor between Public Plaza Park and the Woolworth Building's west light court
- * open at pedestrian eye level so the two Woolworth wings and empty courtyard space are visible
- * directly from the plaza.
+ * 30 Park Place East Service Annex, Barclay St Parking Garage & Public Plaza East Wall
+ * (`x in [7.0, 14.0]`, `z in [-37.2, -10.0]`):
+ * - South section (`z in [-21.0, -10.0]`, height 11.6m): beige ashlar limestone facade with
+ *   a flat-linteled 24 hr parking garage entrance on Barclay St (`x in [9.1, 13.3]`), dual
+ *   yellow bollards, recessed roll-up header, curb-cut ramp apron, upper geometric lattice
+ *   ventilation grilles, vertical plaza stair glazing & climbing Boston ivy
+ * - Middle & North section (`z in [-37.2, -21.0]`, height 10.8m): glazed/louvered lower plaza
+ *   bays, double dark-steel parapet rails, 5 tall upper geometric vent grilles facing west, and
+ *   Park Place northern parking driveway entrance
  */
 export function createParkPlaceAnnexBlueprint(): Blueprint {
+  const parts: MeshPartSpec[] = [
+    // =========================================================================
+    // 1. SOUTH PARKING GARAGE ANNEX (z in [-21.0, -10.0], y = 0..11.6m)
+    // =========================================================================
+    box([7.0, 11.6, 9.6], 'fourSeasonsLimestone', {
+      pos: [10.5, 5.8, -16.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Upper ashlar facade above ground-floor Barclay garage portal (z in [-11.4, -10.0])
+    box([7.0, 7.2, 1.4], 'fourSeasonsLimestone', {
+      pos: [10.5, 8.0, -10.7],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Flanking ground-floor Barclay piers around the 4.2m garage entrance (x in [9.1, 13.3])
+    box([2.1, 4.4, 1.4], 'fourSeasonsLimestone', {
+      pos: [8.05, 2.2, -10.7],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.7, 4.4, 1.4], 'fourSeasonsLimestone', {
+      pos: [13.65, 2.2, -10.7],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Honed granite plinth bases
+    box([2.14, 1.45, 1.44], 'fourSeasonsGranite', { pos: [8.05, 0.725, -10.7] }),
+    box([0.74, 1.45, 1.44], 'fourSeasonsGranite', { pos: [13.65, 0.725, -10.7] }),
+
+    // Recessed Barclay Street Parking Garage Portal (x = 9.1..13.3, y = 0..3.6m)
+    box([4.2, 3.6, 0.2], 'darkMetal', { pos: [11.2, 1.8, -11.35] }),
+    box([0.12, 3.6, 1.35], 'darkMetal', { pos: [9.16, 1.8, -10.68] }),
+    box([0.12, 3.6, 1.35], 'darkMetal', { pos: [13.24, 1.8, -10.68] }),
+    box([4.2, 0.55, 0.3], 'darkMetal', { pos: [11.2, 3.35, -10.18] }),
+    box([4.0, 0.8, 1.4], 'fourSeasonsLimestone', { pos: [11.2, 4.0, -10.7] }),
+    box([4.0, 0.12, 1.2], 'asphaltRoad', { pos: [11.2, 0.08, -10.7] }),
+    box([4.3, 0.08, 2.6], 'graniteCurb', { pos: [11.2, 0.06, -8.55] }),
+    box([3.6, 0.1, 0.16], 'plazaStepLight', { pos: [11.2, 3.05, -10.22] }),
+    // Dual yellow safety bollards flanking garage apron + recessed service door
+    cylinder(0.09, 0.1, 1.05, 6, 'roadPaintYellow', { pos: [8.95, 0.525, -9.8] }),
+    cylinder(0.09, 0.1, 1.05, 6, 'roadPaintYellow', { pos: [13.45, 0.525, -9.8] }),
+    box([1.15, 2.75, 0.14], 'darkMetal', { pos: [8.05, 1.375, -10.02] }),
+    box([1.22, 0.14, 0.18], 'plazaSteelRod', { pos: [8.05, 2.8, -10.01] }),
+    // Garage header sign + projecting vertical blade sign
+    plane(
+      3.2,
+      0.64,
+      {
+        sign: {
+          label: 'PARK',
+          bg: '#1c1d21',
+          fg: '#f0942b',
+          subtitle: '24 HR GARAGE',
+        },
+      },
+      { pos: [11.2, 4.1, -9.94] },
+    ),
+    box([0.14, 1.5, 0.48], 'darkMetal', { pos: [13.7, 3.35, -9.7] }),
+    plane(
+      0.42,
+      1.35,
+      {
+        sign: {
+          label: 'P',
+          bg: '#1c1d21',
+          fg: '#f0942b',
+          subtitle: 'EXIT',
+        },
+      },
+      { pos: [13.79, 3.35, -9.7], rot: [0, Math.PI * 0.5, 0] },
+    ),
+
+    // Projecting belt course, upper cornice & roof railing on South Garage Annex
+    box([7.24, 0.42, 11.24], 'fourSeasonsLimestone', { pos: [10.5, 4.65, -15.5] }),
+    box([7.28, 0.45, 11.28], 'fourSeasonsLimestone', { pos: [10.5, 11.4, -15.5] }),
+    box([0.08, 0.08, 11.0], 'darkMetal', { pos: [7.04, 11.85, -15.5] }),
+    box([7.0, 0.08, 0.08], 'darkMetal', { pos: [10.5, 11.85, -10.04] }),
+
+    // Plaza-facing West Wall of South Annex: tall stair window bay, climbing Boston ivy & POPS plaque
+    box([0.14, 7.6, 2.2], 'fourSeasonsGlass', { pos: [6.96, 5.4, -12.6] }),
+    box([0.1, 7.2, 1.9], 'fourSeasonsLobbyGlow', { pos: [6.99, 5.4, -12.6] }),
+    box([0.18, 7.6, 0.14], 'woolworthIvory', { pos: [6.94, 5.4, -11.5] }),
+    box([0.18, 7.6, 0.14], 'woolworthIvory', { pos: [6.94, 5.4, -13.7] }),
+    box([0.18, 0.14, 2.2], 'woolworthIvory', { pos: [6.94, 4.6, -12.6] }),
+    box([0.18, 0.14, 2.2], 'woolworthIvory', { pos: [6.94, 7.2, -12.6] }),
+    box([0.12, 8.2, 4.2], 'annexIvy', { pos: [6.96, 5.0, -16.8] }),
+    box([0.12, 5.6, 1.4], 'annexIvy', { pos: [6.96, 3.6, -19.8] }),
+    plane(
+      1.25,
+      0.85,
+      {
+        sign: {
+          label: 'OPEN TO PUBLIC',
+          bg: '#232426',
+          fg: '#e3cca0',
+          subtitle: '30 PARK PL · 24 HRS',
+        },
+      },
+      { pos: [6.95, 2.15, -10.75], rot: [0, -Math.PI * 0.5, 0] },
+    ),
+
+    // =========================================================================
+    // 2. MIDDLE & NORTH EAST PLAZA SCREEN WALL (z in [-37.2, -21.0], y = 0..10.8m)
+    // =========================================================================
+    box([7.0, 10.8, 16.2], 'fourSeasonsLimestone', {
+      pos: [10.5, 5.4, -29.1],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([7.24, 0.38, 16.24], 'fourSeasonsLimestone', { pos: [10.5, 4.82, -29.1] }),
+    box([7.28, 0.42, 16.28], 'fourSeasonsLimestone', { pos: [10.5, 10.65, -29.1] }),
+    // Double horizontal dark-steel parapet rails at mid-ledge (y = 5.05..5.45)
+    box([0.08, 0.08, 16.1], 'darkMetal', { pos: [6.92, 5.1, -29.1] }),
+    box([0.08, 0.08, 16.1], 'darkMetal', { pos: [6.92, 5.45, -29.1] }),
+
+    // Park Place North Driveway Portal (z = -37.2, mirroring real 1-bay Park Place garage entrance)
+    box([3.4, 3.4, 0.2], 'darkMetal', { pos: [10.5, 1.7, -37.25] }),
+    cylinder(0.09, 0.1, 1.05, 6, 'roadPaintYellow', { pos: [8.6, 0.525, -37.4] }),
+    cylinder(0.09, 0.1, 1.05, 6, 'roadPaintYellow', { pos: [12.4, 0.525, -37.4] }),
+    box([3.2, 4.4, 0.18], 'darkMetal', { pos: [10.5, 7.6, -37.25] }),
+    box([3.1, 4.2, 0.12], 'barclayLattice', { pos: [10.5, 7.6, -37.3] }),
+  ];
+
+  // Two double-height geometric lattice ventilation grilles on South Garage Annex Barclay facade
+  for (const vx of [8.75, 12.05]) {
+    parts.push(
+      box([2.25, 4.8, 0.18], 'darkMetal', { pos: [vx, 7.9, -9.97] }),
+      box([2.1, 4.6, 0.12], 'barclayLattice', { pos: [vx, 7.9, -9.92] }),
+      box([2.35, 0.16, 0.24], 'woolworthIvory', { pos: [vx, 5.45, -9.95] }),
+      box([2.35, 0.16, 0.24], 'woolworthIvory', { pos: [vx, 10.35, -9.95] }),
+    );
+  }
+
+  // 5 glazed/louvered lower plaza bays + 5 tall upper vent grilles facing West into Middle & North Thirds
+  for (const vz of [-22.8, -25.8, -28.8, -31.8, -34.8]) {
+    parts.push(
+      box([0.16, 3.6, 2.25], 'fourSeasonsLobbyGlow', { pos: [6.98, 2.55, vz] }),
+      box([0.12, 3.5, 2.15], 'fourSeasonsGlass', { pos: [6.95, 2.55, vz] }),
+      box([0.18, 0.14, 2.25], 'woolworthDarkBronze', { pos: [6.93, 3.55, vz] }),
+      box([0.18, 3.6, 0.1], 'woolworthDarkBronze', { pos: [6.93, 2.55, vz] }),
+      box([0.16, 4.2, 2.25], 'darkMetal', { pos: [6.97, 7.75, vz] }),
+      box([0.12, 4.0, 2.1], 'barclayLattice', { pos: [6.93, 7.75, vz] }),
+      box([0.12, 2.4, 0.55], 'annexIvy', { pos: [6.96, 1.9, vz + 1.35] }),
+    );
+  }
+
   return {
     name: 'Park_Place_Annex',
-    parts: [
-      // Paved granite plaza terrace bridging Public Plaza Park seamlessly to Woolworth's court base
-      box([7.0, 0.05, 18.5], 'plazaPavers', {
-        pos: [10.5, 0.165, -18.95],
-        receiveShadow: true,
-      }),
-      // Low Boston-ivy draped stone garden planters bordering south Barclay edge & north edge
-      box([6.8, 1.1, 1.1], 'fourSeasonsLimestone', {
-        pos: [10.5, 0.72, -10.65],
-        castShadow: true,
-        receiveShadow: true,
-      }),
-      box([6.4, 0.72, 0.9], 'annexIvy', { pos: [10.5, 1.18, -10.65] }),
-      box([6.8, 1.1, 1.1], 'fourSeasonsLimestone', {
-        pos: [10.5, 0.72, -27.55],
-        castShadow: true,
-        receiveShadow: true,
-      }),
-      box([6.4, 0.72, 0.9], 'annexIvy', { pos: [10.5, 1.18, -27.55] }),
-    ],
-    colliders: [
-      collider([10.5, 0.75, -10.65], [3.4, 0.75, 0.55]),
-      collider([10.5, 0.75, -27.55], [3.4, 0.75, 0.55]),
-    ],
+    parts,
+    colliders: [collider([10.5, 6.0, -23.6], [3.5, 6.0, 13.6])],
   };
 }

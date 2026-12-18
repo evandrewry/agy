@@ -157,8 +157,8 @@ def main() -> int:
             page.locator('button:has-text("Resume")').click()
             interact_prompt.wait_for(state='visible', timeout=8000)
 
-            # Teleport into Public Plaza Park (landmark 2)
-            page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -15.2, 0, 0.14)')
+            # Teleport into Public Plaza Park South Third (landmark 2)
+            page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -10.6, 0, 0.08)')
             page.wait_for_function(
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('2 / 5 Landmarks')",
                 timeout=8000,
@@ -167,8 +167,8 @@ def main() -> int:
             if screenshots_dir is not None:
                 (screenshots_dir / '03-plaza.png').write_bytes(page.screenshot())
 
-            # Teleport to Woolworth Building Gothic Arcade entrance (landmark 3 + woolworth interactable)
-            page.evaluate('() => window.__GAME__?.teleportForQa(37.0, 1.15, -8.8, 0, -0.10)')
+            # Teleport to Woolworth Building 5 Barclay St portal (landmark 3 + woolworth interactable)
+            page.evaluate('() => window.__GAME__?.teleportForQa(37.4, 1.15, -8.8, 0, -0.10)')
             page.wait_for_function(
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('3 / 5 Landmarks')",
                 timeout=8000,
@@ -179,13 +179,13 @@ def main() -> int:
                 raise AssertionError(f'Unexpected Woolworth prompt text: {wool_prompt!r}')
 
             if screenshots_dir is not None:
-                # Open street view east of lamp framing triple Gothic arches, eagle crest, owls & balustrade
-                page.evaluate('() => window.__GAME__?.teleportForQa(38.5, 1.15, 0.8, 0.08, -0.34)')
+                # Barclay St view framing flat-headed bronze storefronts, 5 Barclay portal & 2nd-floor Tudor arches
+                page.evaluate('() => window.__GAME__?.teleportForQa(38.5, 1.15, 0.8, 0.10, -0.24)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '04-woolworth-arcade.png').write_bytes(page.screenshot())
 
                 # Close-up upward view framing 4th-floor winged gargoyles, pier pinnacles & heraldic owls
-                page.evaluate('() => window.__GAME__?.teleportForQa(37.0, 1.15, -4.5, 0, -0.58)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(37.4, 1.15, -4.5, 0, -0.58)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '05-woolworth-gargoyles.png').write_bytes(page.screenshot())
 
@@ -194,13 +194,13 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '06-woolworth-tower.png').write_bytes(page.screenshot())
 
-                # Public Plaza looking straight east over open terrace into Woolworth light court & twin wings
-                page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -24.8, -1.57, -0.32)')
+                # Public Plaza Middle Third looking east at 30 Park Place limestone/ivy annex wall & Woolworth wings above
+                page.evaluate('() => window.__GAME__?.teleportForQa(-3.5, 1.5, -24.0, -1.57, -0.42)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '07-plaza-woolworth-court.png').write_bytes(page.screenshot())
 
-                # Plaza upward view framing both shorter copper-gabled wings, wide empty court sky slot & square Broadway tower
-                page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -24.8, -1.57, -0.68)')
+                # Plaza upward view framing both shorter copper-gabled wings, 4 court sky-ties & Broadway square tower
+                page.evaluate('() => window.__GAME__?.teleportForQa(-3.5, 1.5, -24.0, -1.57, -0.68)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '08-woolworth-u-profile.png').write_bytes(page.screenshot())
 
@@ -212,6 +212,16 @@ def main() -> int:
                 page.evaluate('() => window.__GAME__?.teleportForQa(0, 1.15, 7.2, 2.75, 0.22, 3.2)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '10-heroine-back.png').write_bytes(page.screenshot())
+
+                # Barclay St view framing 30 Park Place south parking garage alongside flat-headed Woolworth retail bays
+                page.evaluate('() => window.__GAME__?.teleportForQa(18.0, 1.15, 1.5, 0.14, -0.16)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '11-plaza-garage-and-retail.png').write_bytes(page.screenshot())
+
+                # Public Plaza Middle & North Thirds: curved benches, LED steps, West ADA ramp & cascading water table
+                page.evaluate('() => window.__GAME__?.teleportForQa(1.0, 1.55, -22.5, 0.08, 0.06)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '12-plaza-middle-north.png').write_bytes(page.screenshot())
 
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
