@@ -1,6 +1,11 @@
 import { PLAYER_CONFIG } from '@/config/constants';
 import { collider } from '@/world/core/Blueprint';
-import type { LevelDefinition, LevelPlacement } from '@/world/core/LevelDefinition';
+import {
+  BUILDING_ID,
+  LEVEL_ID,
+  type LevelDefinition,
+  type LevelPlacement,
+} from '@/world/core/LevelDefinition';
 
 const southLampXs = [-36.0, -15.0, 15.0, 36.0];
 const northLampXs = [-38.0, -11.5, 13.5, 36.0];
@@ -27,7 +32,7 @@ const streetLampPlacements: LevelPlacement[] = [
 ];
 
 export const barclayExteriorLevel: LevelDefinition = {
-  id: 'barclay-exterior',
+  id: LEVEL_ID.barclayExterior,
   name: '10 Barclay Street — Exterior',
   sky: {
     backgroundColor: 0x524b59,
@@ -150,7 +155,7 @@ export const barclayExteriorLevel: LevelDefinition = {
   interactables: [
     {
       id: '10-barclay-lobby',
-      buildingId: '10-barclay',
+      buildingId: BUILDING_ID.barclayTower,
       label: '10 Barclay Street Lobby',
       prompt: 'Press E · Enter 10 Barclay Lobby (Interior Coming Soon)',
       position: [0, 0.16, 12.45],
@@ -158,7 +163,7 @@ export const barclayExteriorLevel: LevelDefinition = {
     },
     {
       id: 'woolworth-arcade-door',
-      buildingId: 'woolworth',
+      buildingId: BUILDING_ID.woolworth,
       label: 'Woolworth Building Gothic Arcade',
       prompt: 'Press E · Enter Woolworth Gothic Arcade (Interior Coming Soon)',
       position: [37.4, 0.18, -9.2],

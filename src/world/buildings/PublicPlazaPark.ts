@@ -7,6 +7,7 @@ import {
   type ColliderSpec,
   cylinder,
   type MeshPartSpec,
+  PART_TAG,
 } from '@/world/core/Blueprint';
 import { createPlazaBistroSetBlueprint } from '@/world/prefabs/BistroSet';
 import {
@@ -222,7 +223,7 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
     // Dark granite curb + translucent glass reflecting basin
     box([2.8, 0.38, 2.4], 'fourSeasonsGranite', { pos: [fx, fy + 0.19, fz], receiveShadow: true }),
     box([2.55, 0.22, 2.15], 'plazaGlassShingle', { pos: [fx, fy + 0.44, fz] }),
-    box([2.45, 0.06, 2.05], 'plazaWater', { pos: [fx, fy + 0.42, fz], tag: 'water' }),
+    box([2.45, 0.06, 2.05], 'plazaWater', { pos: [fx, fy + 0.42, fz], tag: PART_TAG.water }),
   );
   // 10 brushed-steel structural rods + 28 frosted swirling glass shingle sculptures
   for (let i = 0; i < 10; i += 1) {
@@ -255,7 +256,7 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
     box([2.72, 0.1, 1.92], 'plazaGlassShingle', { pos: [-1.5, northY + 0.56, -33.0] }),
     box([2.42, 0.06, 1.62], 'plazaWater', {
       pos: [-1.5, northY + 0.62, -33.0],
-      tag: 'water',
+      tag: PART_TAG.water,
     }),
     box([1.8, 0.48, 0.06], 'plazaGlassShingle', {
       pos: [-1.5, northY + 0.84, -33.0],

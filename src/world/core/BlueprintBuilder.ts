@@ -1,13 +1,19 @@
 import * as THREE from 'three';
 
 import type { PhysicsWorld } from '@/physics/PhysicsWorld';
-import type { Blueprint, ColliderSpec, HaloSpec, MeshPartSpec } from '@/world/core/Blueprint';
+import type {
+  Blueprint,
+  ColliderSpec,
+  HaloSpec,
+  MeshPartSpec,
+  PartTag,
+} from '@/world/core/Blueprint';
 import type { MaterialLibrary } from '@/world/core/MaterialLibrary';
 import type { ResourceTracker } from '@/world/core/ResourceTracker';
 
 export interface BlueprintBuildResult {
   root: THREE.Group;
-  taggedMeshes: Map<string, THREE.Mesh[]>;
+  taggedMeshes: Map<PartTag, THREE.Mesh[]>;
   meshCount: number;
   geometryCacheSize: number;
   colliderCount: number;
@@ -45,7 +51,7 @@ export class BlueprintBuilder {
   }
 
   build(blueprint: Blueprint, physics?: PhysicsWorld): BlueprintBuildResult {
-    const taggedMeshes = new Map<string, THREE.Mesh[]>();
+    const taggedMeshes = new Map<PartTag, THREE.Mesh[]>();
     const pendingColliders: PendingCollider[] = [];
     const stats = { meshCount: 0 };
 
@@ -84,7 +90,7 @@ export class BlueprintBuilder {
 
   private buildNode(
     blueprint: Blueprint,
-    taggedMeshes: Map<string, THREE.Mesh[]>,
+    taggedMeshes: Map<PartTag, THREE.Mesh[]>,
     pendingColliders: PendingCollider[],
     stats: { meshCount: number },
   ): THREE.Group {

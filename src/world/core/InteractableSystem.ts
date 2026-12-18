@@ -3,14 +3,16 @@ import type { GameEvents } from '@/types/events';
 import type { Vector3Like } from '@/types/game';
 import type { Vec3 } from '@/world/core/Blueprint';
 
+import type { BuildingId, LevelId } from '@/world/core/LevelDefinition';
+
 export interface InteractableDefinition {
   id: string;
-  buildingId: string;
+  buildingId: BuildingId;
   label: string;
   prompt: string;
   position: Vec3;
   radius: number;
-  targetLevel?: string;
+  targetLevel?: LevelId;
 }
 
 export class InteractableSystem {

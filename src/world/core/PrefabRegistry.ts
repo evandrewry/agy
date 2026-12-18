@@ -39,50 +39,7 @@ import { createStreetSignPostBlueprint } from '@/world/prefabs/StreetSignPost';
 import { createVehicleBlueprint } from '@/world/prefabs/Vehicle';
 import { createWoolworthStorefrontBayBlueprint } from '@/world/prefabs/WoolworthStorefrontBay';
 
-export type BlueprintId =
-  | 'barclay-tower'
-  | 'four-seasons-hotel'
-  | 'public-plaza-park'
-  | 'park-place-annex'
-  | 'woolworth-building'
-  | 'transportation-building'
-  | 'st-peters-church'
-  | 'city-hall-park'
-  | 'park-row-facades'
-  | 'brooklyn-bridge'
-  | 'west-skyline-backdrop'
-  | 'barclay-roadway'
-  | 'retro-tree-olive'
-  | 'retro-tree-autumn'
-  | 'street-lamp'
-  | 'historic-park-lamp'
-  | 'sign-broadway'
-  | 'sign-church'
-  | 'vehicle-taxi'
-  | 'vehicle-town-car'
-  | 'plaza-bistro-set'
-  | 'cut-cafe-unit'
-  | 'park-bench'
-  | 'curved-park-bench'
-  | 'classic-park-bench'
-  | 'plaza-desk-lamp'
-  | 'citi-bike-dock'
-  | 'fire-hydrant'
-  | 'lantern-chandelier'
-  | 'revolving-door'
-  | 'gothic-gargoyle'
-  | 'gothic-owl'
-  | 'gothic-pinnacle'
-  | 'gothic-pinnacle-compact'
-  | 'gothic-flying-buttress'
-  | 'gothic-arch-grand'
-  | 'gothic-arch-narrow'
-  | 'gothic-arch-storefront'
-  | 'woolworth-storefront-retail'
-  | 'woolworth-storefront-portal'
-  | 'woolworth-storefront-portal-marquee';
-
-const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
+export const BLUEPRINT_FACTORIES = {
   'barclay-tower': createBarclayTowerBlueprint,
   'four-seasons-hotel': createFourSeasonsHotelBlueprint,
   'public-plaza-park': createPublicPlazaParkBlueprint,
@@ -125,7 +82,9 @@ const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'woolworth-storefront-portal': () => createWoolworthStorefrontBayBlueprint('portal'),
   'woolworth-storefront-portal-marquee': () =>
     createWoolworthStorefrontBayBlueprint('portal-marquee'),
-};
+} satisfies Record<string, () => Blueprint>;
+
+export type BlueprintId = keyof typeof BLUEPRINT_FACTORIES;
 
 /**
  * Central catalog mapping declarative BlueprintIds to cached Blueprint specs.
@@ -148,4 +107,3 @@ export class PrefabRegistry {
 }
 
 export const defaultPrefabRegistry = new PrefabRegistry();
-export { BLUEPRINT_FACTORIES };

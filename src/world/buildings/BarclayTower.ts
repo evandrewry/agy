@@ -5,6 +5,7 @@ import {
   collider,
   cylinder,
   type MeshPartSpec,
+  PART_TAG,
   plane,
   pointLight,
 } from '@/world/core/Blueprint';
@@ -100,7 +101,7 @@ export function createBarclayTowerBlueprint(): Blueprint {
     cylinder(0.38, 0.22, 0.22, 8, 'barclayBronze', { pos: [-12.64, 1.55, 12.1] }),
     cylinder(0.58, 0.58, 0.06, 10, 'barclayWater', {
       pos: [-12.48, 0.79, 12.1],
-      tag: 'water',
+      tag: PART_TAG.water,
     }),
     box([0.8, 8.8, 4.4], 'barclayLimestone', {
       pos: [13.3, 4.4, 12.1],

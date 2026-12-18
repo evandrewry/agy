@@ -15,8 +15,8 @@ Follow this workflow whenever extending the 3D world so geometry deduplication, 
    - Buildings, stone, metal, awnings, signage: `src/world/textures/architecturalTextures.ts`
    - Roadway, vehicles, street props, glows: `src/world/textures/streetTextures.ts`
    - Foliage, bark, grass, water, sky: `src/world/textures/natureTextures.ts`
-2. Add a camelCase identifier to the `MaterialId` union in `src/world/core/Blueprint.ts`.
-3. Register its factory function inside `MaterialLibrary.buildFactories()` in `src/world/core/MaterialLibrary.ts` (use `flatShading: true` and nearest-filtered pixel textures).
+2. Register its factory function inside `createMaterialFactories()` in `src/world/core/MaterialLibrary.ts` (use `flatShading: true` and nearest-filtered pixel textures). The `MaterialId` union is derived automatically from `createMaterialFactories` and re-exported by `src/world/core/Blueprint.ts`.
+3. For bespoke signage with metallic marquee styling, set `finish: SIGN_FINISH.marquee` on `SignSpec`.
 
 ## 2. Author Declarative Blueprints (No Direct Three.js or Rapier Imports)
 
@@ -25,8 +25,8 @@ Follow this workflow whenever extending the 3D world so geometry deduplication, 
 
 Use only helpers from `@/world/core/Blueprint`:
 
-- Meshes: `box`, `cylinder`, `cone`, `plane`, `octahedron`, `dodecahedron`, `trianglePrism`
-- Tags: set `tag: 'water'` (or custom tags) on animated meshes queried by `WorldScene`
+- Meshes: `box`, `cylinder`, `cone`, `plane`, `octahedron`, `dodecahedron`, `trianglePrism`, `pointedArch`
+- Tags: set `tag: PART_TAG.water` (adding new keys to `PART_TAG` as needed) on animated meshes queried by `WorldScene`
 - Physics: declare static AABBs/OBBs via `collider(center, halfExtents, rot?)` in local blueprint space so `BlueprintBuilder` handles nested placement rotation/scale automatically
 - Lighting & Glows: use `pointLight(...)` and `halo(...)`
 - Composition: nest reusable prefabs via `child(subBlueprint, pos?, rot?, scale?)`
@@ -35,8 +35,8 @@ Use only helpers from `@/world/core/Blueprint`:
 
 ## 3. Register & Place in a Level
 
-1. Add the kebab-case `BlueprintId` and factory entry to `BLUEPRINT_FACTORIES` in `src/world/core/PrefabRegistry.ts`.
-2. Add a `LevelPlacement` entry (and optional `landmarks`, `interactables`, `initialProps`, or `boundaryColliders`) in `src/world/levels/barclayExterior.level.ts` or a new `src/world/levels/<levelId>.level.ts`.
+1. Add the kebab-case factory entry to `BLUEPRINT_FACTORIES` in `src/world/core/PrefabRegistry.ts` (`BlueprintId` is derived automatically from its keys).
+2. Register any new `LEVEL_ID` or `BUILDING_ID` constants in `src/world/core/LevelDefinition.ts` and add a `LevelPlacement` entry (and optional `landmarks`, `interactables`, `initialProps`, or `boundaryColliders`) in `src/world/levels/barclayExterior.level.ts` or a new `src/world/levels/<levelId>.level.ts`.
 3. Keep walkable doorways, sidewalks, plazas, and steps unobstructed.
 
 ## 4. Validate & Update Architectural Tests

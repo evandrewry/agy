@@ -10,7 +10,7 @@ import { PhysicsDebugRenderer } from '@/physics/PhysicsDebugRenderer';
 import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
 import type { GameScene, SceneContext } from '@/scenes/GameScene';
 import type { SceneStats } from '@/types/game';
-import { type Blueprint, child } from '@/world/core/Blueprint';
+import { type Blueprint, child, PART_TAG } from '@/world/core/Blueprint';
 import { BlueprintBuilder } from '@/world/core/BlueprintBuilder';
 import { InteractableSystem } from '@/world/core/InteractableSystem';
 import type { LevelDefinition } from '@/world/core/LevelDefinition';
@@ -142,7 +142,7 @@ export class WorldScene implements GameScene {
 
     const built = this.builder.build(levelBlueprint, this.physics);
     this.threeScene.add(built.root);
-    this.waterMeshes = built.taggedMeshes.get('water') ?? [];
+    this.waterMeshes = built.taggedMeshes.get(PART_TAG.water) ?? [];
     this.builder.buildStaticColliders(this.level.boundaryColliders, this.physics);
 
     const [sx, sy, sz] = this.level.playerSpawn.position;

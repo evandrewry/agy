@@ -1,3 +1,5 @@
+import type { BuildingId } from '@/world/core/LevelDefinition';
+
 import type { GameState, Vector3Like } from './game';
 import type { GameSettings } from './settings';
 
@@ -16,7 +18,7 @@ export interface GameEvents {
     total: number;
   };
   'beacon:reset': { total: number };
-  'door:interacted': { buildingId: string; label: string };
+  'door:interacted': { buildingId: BuildingId; label: string };
   'interact:prompt': { text: string | null };
   'debug:toggled': { visible: boolean };
   'scene:loaded': { name: string };

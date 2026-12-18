@@ -11,6 +11,7 @@ import {
   type MeshPartSpec,
   plane,
   pointLight,
+  SIGN_FINISH,
 } from '@/world/core/Blueprint';
 import { createCutCafeUnitBlueprint } from '@/world/prefabs/BistroSet';
 
@@ -56,6 +57,7 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
           bg: '#201c18',
           fg: '#e3cca0',
           subtitle: '27 BARCLAY STREET',
+          finish: SIGN_FINISH.marquee,
         },
       },
       { pos: [-26.0, 4.88, -7.52] },

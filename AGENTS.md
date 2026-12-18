@@ -9,9 +9,9 @@ Keep the 3D scene data modular and declarative under `src/world/`, leaving runti
 - **Reusable props** (trees, lamps, cars, benches, fixtures): `src/world/prefabs/<Name>.ts`
 - **Buildings, landmarks, street segments, rooms**: `src/world/buildings/<Name>.ts`
 - **Procedural pixel textures**: `src/world/textures/{architecturalTextures,streetTextures,natureTextures}.ts`
-- **Shared materials**: declare the `MaterialId` union entry in [`src/world/core/Blueprint.ts`](src/world/core/Blueprint.ts) and add its factory in [`src/world/core/MaterialLibrary.ts`](src/world/core/MaterialLibrary.ts)
-- **Prefab catalog**: register every `BlueprintId` and factory in [`src/world/core/PrefabRegistry.ts`](src/world/core/PrefabRegistry.ts)
-- **Levels & interiors**: compose placements, lighting, landmarks, interactables, and boundary colliders in `src/world/levels/<id>.level.ts`
+- **Shared materials**: add texture/material factories inside [`src/world/core/MaterialLibrary.ts`](src/world/core/MaterialLibrary.ts) (`MaterialId` is derived automatically from `createMaterialFactories` and re-exported from [`src/world/core/Blueprint.ts`](src/world/core/Blueprint.ts); use `SIGN_FINISH` and `PART_TAG` constants for sign finishes and part tags)
+- **Prefab catalog**: register every kebab-case prefab factory inside `BLUEPRINT_FACTORIES` in [`src/world/core/PrefabRegistry.ts`](src/world/core/PrefabRegistry.ts) (`BlueprintId` is derived from its keys)
+- **Levels & interiors**: register `LEVEL_ID` / `BUILDING_ID` constants in [`src/world/core/LevelDefinition.ts`](src/world/core/LevelDefinition.ts) and compose placements, lighting, landmarks, interactables, and boundary colliders in `src/world/levels/<id>.level.ts`
 
 **Strict Rule**: Never write imperative Three.js scene builders or import `three` or `@dimforge/rapier3d-compat` inside `src/world/prefabs/`, `src/world/buildings/`, or `src/world/levels/`. Always compose `Blueprint` records with helper constructors (`box`, `cylinder`, `cone`, `plane`, `octahedron`, `dodecahedron`, `trianglePrism`, `collider`, `pointLight`, `halo`, `child`).
 

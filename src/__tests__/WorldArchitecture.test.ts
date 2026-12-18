@@ -10,12 +10,19 @@ import {
   child,
   collider,
   type MeshPartSpec,
+  PART_TAG,
   pointedArch,
+  SIGN_FINISH,
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { BlueprintBuilder } from '@/world/core/BlueprintBuilder';
 import { InteractableSystem } from '@/world/core/InteractableSystem';
-import { MaterialLibrary } from '@/world/core/MaterialLibrary';
+import { BUILDING_ID, type BuildingId } from '@/world/core/LevelDefinition';
+import {
+  getSignMaterialKey,
+  MaterialLibrary,
+  resolveSignSurface,
+} from '@/world/core/MaterialLibrary';
 import {
   BLUEPRINT_FACTORIES,
   type BlueprintId,
@@ -64,7 +71,7 @@ describe('WorldArchitecture', () => {
       name: 'Pillar',
       parts: [
         box([1, 4, 1], 'barclayLimestone', { pos: [0, 2, 0] }),
-        box([1, 0.2, 1], 'barclayWater', { pos: [0, 0.1, 0], tag: 'water' }),
+        box([1, 0.2, 1], 'barclayWater', { pos: [0, 0.1, 0], tag: PART_TAG.water }),
       ],
     };
 
@@ -82,7 +89,7 @@ describe('WorldArchitecture', () => {
 
     expect(result.meshCount).toBe(7);
     expect(result.geometryCacheSize).toBe(3);
-    expect(result.taggedMeshes.get('water')).toHaveLength(3);
+    expect(result.taggedMeshes.get(PART_TAG.water)).toHaveLength(3);
   });
 
   it('transforms nested rotated and scaled colliders into Rapier world space', async () => {
@@ -121,7 +128,7 @@ describe('WorldArchitecture', () => {
   it('emits proximity prompts, enforces cooldown, and clears prompt when paused', () => {
     const bus = new EventBus<GameEvents>();
     const prompts: (string | null)[] = [];
-    const interactions: { buildingId: string; label: string }[] = [];
+    const interactions: { buildingId: BuildingId; label: string }[] = [];
 
     bus.on('interact:prompt', ({ text }) => prompts.push(text));
     bus.on('door:interacted', (payload) => interactions.push(payload));
@@ -130,7 +137,7 @@ describe('WorldArchitecture', () => {
       [
         {
           id: 'lobby',
-          buildingId: '10-barclay',
+          buildingId: BUILDING_ID.barclayTower,
           label: '10 Barclay Lobby',
           prompt: 'Press E · Enter 10 Barclay Lobby',
           position: [0, 0, 12],
@@ -195,6 +202,35 @@ describe('WorldArchitecture', () => {
     }
   });
 
+  it('resolves explicit sign finishes without special-casing display text', () => {
+    expect(resolveSignSurface()).toEqual({ roughness: 0.48, metalness: 0.05 });
+    expect(resolveSignSurface(SIGN_FINISH.standard)).toEqual({ roughness: 0.48, metalness: 0.05 });
+    expect(resolveSignSurface(SIGN_FINISH.marquee)).toEqual({ roughness: 0.42, metalness: 0.35 });
+
+    const standardKey = getSignMaterialKey({
+      label: 'FOUR SEASONS',
+      bg: '#201c18',
+      fg: '#e3cca0',
+    });
+    const marqueeKey = getSignMaterialKey({
+      label: 'FOUR SEASONS',
+      bg: '#201c18',
+      fg: '#e3cca0',
+      finish: SIGN_FINISH.marquee,
+    });
+    expect(marqueeKey).not.toBe(standardKey);
+
+    const fourSeasonsParts: MeshPartSpec[] = [];
+    collectPartMaterials(defaultPrefabRegistry.get('four-seasons-hotel'), fourSeasonsParts);
+    const marqueePart = fourSeasonsParts.find(
+      (part) => typeof part.material !== 'string' && part.material.sign.label === 'FOUR SEASONS',
+    );
+    expect(marqueePart).toBeDefined();
+    if (marqueePart && typeof marqueePart.material !== 'string') {
+      expect(marqueePart.material.sign.finish).toBe(SIGN_FINISH.marquee);
+    }
+  });
+
   it('validates barclayExteriorLevel unique IDs, tagged water meshes, and walkable entrances', async () => {
     const rapier = await initRapier();
     physics = new PhysicsWorld(rapier);
@@ -228,7 +264,7 @@ describe('WorldArchitecture', () => {
     physics.step(0);
 
     // 10 Barclay fountain + Public Plaza fountains + City Hall Jacob Wrey Mould Fountain pools
-    expect((built.taggedMeshes.get('water') ?? []).length).toBeGreaterThanOrEqual(5);
+    expect((built.taggedMeshes.get(PART_TAG.water) ?? []).length).toBeGreaterThanOrEqual(5);
 
     // North into Public Plaza South Third from sidewalk (z = -7.5 to -12.5, south of centered fountain) must be unobstructed
     const plazaEntryRay = physics.castRay({ x: -1.5, y: 1.0, z: -7.5 }, { x: 0, y: 0, z: -1 }, 5.0);

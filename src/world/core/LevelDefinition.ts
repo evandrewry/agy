@@ -3,6 +3,19 @@ import type { ColliderSpec, Vec3 } from '@/world/core/Blueprint';
 import type { InteractableDefinition } from '@/world/core/InteractableSystem';
 import type { BlueprintId } from '@/world/core/PrefabRegistry';
 
+export const LEVEL_ID = {
+  barclayExterior: 'barclay-exterior',
+} as const;
+
+export type LevelId = (typeof LEVEL_ID)[keyof typeof LEVEL_ID];
+
+export const BUILDING_ID = {
+  barclayTower: '10-barclay',
+  woolworth: 'woolworth',
+} as const;
+
+export type BuildingId = (typeof BUILDING_ID)[keyof typeof BUILDING_ID];
+
 export interface LevelPlacement {
   id: string;
   blueprintId: BlueprintId;
@@ -57,7 +70,7 @@ export interface MenuShowcaseConfig {
 }
 
 export interface LevelDefinition {
-  id: string;
+  id: LevelId;
   name: string;
   sky: LevelSkyConfig;
   lighting: LevelLightingConfig;
