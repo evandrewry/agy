@@ -167,6 +167,33 @@ def main() -> int:
             if screenshots_dir is not None:
                 (screenshots_dir / '03-plaza.png').write_bytes(page.screenshot())
 
+            # Teleport to Woolworth Building Gothic Arcade entrance (landmark 3 + woolworth interactable)
+            page.evaluate('() => window.__GAME__?.teleportForQa(37.0, 1.15, -8.8, 0, -0.10)')
+            page.wait_for_function(
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('3 / 5 Landmarks')",
+                timeout=8000,
+            )
+            interact_prompt.wait_for(state='visible', timeout=8000)
+            wool_prompt = interact_prompt.inner_text()
+            if 'Woolworth Gothic Arcade' not in wool_prompt:
+                raise AssertionError(f'Unexpected Woolworth prompt text: {wool_prompt!r}')
+
+            if screenshots_dir is not None:
+                # Open street view east of lamp framing triple Gothic arches, eagle crest, owls & balustrade
+                page.evaluate('() => window.__GAME__?.teleportForQa(38.5, 1.15, 0.8, 0.08, -0.34)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '04-woolworth-arcade.png').write_bytes(page.screenshot())
+
+                # Close-up upward view framing 4th-floor winged gargoyles, pier pinnacles & heraldic owls
+                page.evaluate('() => window.__GAME__?.teleportForQa(37.0, 1.15, -4.5, 0, -0.58)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '05-woolworth-gargoyles.png').write_bytes(page.screenshot())
+
+                # Unobstructed lower-Barclay sightline tilted skyward across Plaza toward full spire & buttresses
+                page.evaluate('() => window.__GAME__?.teleportForQa(-25.0, 1.15, 1.0, -1.24, -0.68)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '06-woolworth-tower.png').write_bytes(page.screenshot())
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
             shots_msg = (

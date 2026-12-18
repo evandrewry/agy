@@ -55,6 +55,13 @@ export type MaterialId =
   | 'woolworthShaftUpper'
   | 'woolworthIvory'
   | 'woolworthVerdigris'
+  | 'woolworthCarvedStone'
+  | 'woolworthBaseLimestone'
+  | 'woolworthBronzeTracery'
+  | 'woolworthCobaltGold'
+  | 'woolworthVerdigrisGold'
+  | 'woolworthLanternGlow'
+  | 'woolworthDarkBronze'
   // 225 Broadway, St. Peter's, Cross-Street Backdrops
   | 'transportationLimestone'
   | 'transportationShaft'
@@ -140,6 +147,16 @@ export type MeshPartSpec =
       width: number;
       height: number;
       depth: number;
+    })
+  | (BasePartSpec & {
+      kind: 'pointedArch';
+      width: number;
+      height: number;
+      depth: number;
+      archWidthRatio?: number;
+      springRatio?: number;
+      apexRatio?: number;
+      segments?: number;
     });
 
 export interface ColliderSpec {
@@ -251,6 +268,21 @@ export function trianglePrism(
   opts: PartOptions = {},
 ): MeshPartSpec {
   return { kind: 'trianglePrism', width, height, depth, material, ...opts };
+}
+
+export function pointedArch(
+  width: number,
+  height: number,
+  depth: number,
+  material: MaterialRef,
+  opts: PartOptions & {
+    archWidthRatio?: number;
+    springRatio?: number;
+    apexRatio?: number;
+    segments?: number;
+  } = {},
+): MeshPartSpec {
+  return { kind: 'pointedArch', width, height, depth, material, ...opts };
 }
 
 export function collider(center: Vec3, halfExtents: Vec3, rot?: Vec3): ColliderSpec {

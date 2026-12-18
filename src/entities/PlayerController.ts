@@ -265,7 +265,7 @@ export class PlayerController implements Entity {
     this.squashScaleY = 1.24;
   }
 
-  respawn(target: Vector3Like = this.spawnPoint): void {
+  respawn(target: Vector3Like = this.spawnPoint, silent = false): void {
     this.body.setTranslation({ x: target.x, y: target.y, z: target.z }, true);
     this.body.setNextKinematicTranslation({ x: target.x, y: target.y, z: target.z });
     this.prevPosition.set(target.x, target.y, target.z);
@@ -277,9 +277,11 @@ export class PlayerController implements Entity {
     this.jumpBufferTimer = 0;
     this.peakFallSpeed = 0;
     this.facingYaw = this.initialFacingYaw;
-    this.eventBus.emit('player:respawned', {
-      position: { x: target.x, y: target.y, z: target.z },
-    });
+    if (!silent) {
+      this.eventBus.emit('player:respawned', {
+        position: { x: target.x, y: target.y, z: target.z },
+      });
+    }
   }
 
   update(dt: number, alpha: number): void {

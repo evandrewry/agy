@@ -274,6 +274,58 @@ export class BlueprintBuilder {
         });
         break;
       }
+      case 'pointedArch': {
+        const halfW = part.width * 0.5;
+        const innerHalfW = halfW * Math.min(0.92, Math.max(0.25, part.archWidthRatio ?? 0.72));
+        const springRatio = Math.min(0.8, Math.max(0.15, part.springRatio ?? 0.54));
+        const springY = part.height * springRatio;
+        const apexY =
+          part.height * Math.min(0.96, Math.max(springRatio + 0.08, part.apexRatio ?? 0.9));
+        const segs = Math.max(3, Math.round(part.segments ?? 5));
+        const p1Y = springY + 0.65 * (apexY - springY);
+
+        const shape = new THREE.Shape();
+        shape.moveTo(-halfW, 0);
+        shape.lineTo(-halfW, part.height);
+        shape.lineTo(halfW, part.height);
+        shape.lineTo(halfW, 0);
+        shape.lineTo(innerHalfW, 0);
+        shape.lineTo(innerHalfW, springY);
+
+        for (let i = 1; i <= segs; i += 1) {
+          const t = i / segs;
+          const u = 1 - t;
+          const x = (u * u + 2 * u * t) * innerHalfW;
+          const y = u * u * springY + 2 * u * t * p1Y + t * t * apexY;
+          shape.lineTo(x, y);
+        }
+
+        for (let i = segs - 1; i >= 0; i -= 1) {
+          const t = i / segs;
+          const u = 1 - t;
+          const x = -(u * u + 2 * u * t) * innerHalfW;
+          const y = u * u * springY + 2 * u * t * p1Y + t * t * apexY;
+          shape.lineTo(x, y);
+        }
+
+        shape.lineTo(-innerHalfW, 0);
+        shape.closePath();
+
+        geometry = new THREE.ExtrudeGeometry(shape, {
+          depth: part.depth,
+          bevelEnabled: false,
+        });
+        geometry.translate(0, 0, -part.depth * 0.5);
+
+        const uv = geometry.attributes.uv;
+        if (uv) {
+          for (let i = 0; i < uv.count; i += 1) {
+            uv.setXY(i, uv.getX(i) * 0.25, uv.getY(i) * 0.25);
+          }
+          uv.needsUpdate = true;
+        }
+        break;
+      }
     }
 
     const tracked = this.tracker.trackGeometry(geometry);
@@ -297,6 +349,8 @@ export class BlueprintBuilder {
         return `dod:${part.radius}:${part.detail ?? 0}`;
       case 'trianglePrism':
         return `tri:${part.width}:${part.height}:${part.depth}`;
+      case 'pointedArch':
+        return `parch:${part.width}:${part.height}:${part.depth}:${part.archWidthRatio ?? 0.72}:${part.springRatio ?? 0.54}:${part.apexRatio ?? 0.9}:${part.segments ?? 5}`;
     }
   }
 }

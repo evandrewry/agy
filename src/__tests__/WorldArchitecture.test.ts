@@ -10,6 +10,7 @@ import {
   child,
   collider,
   type MeshPartSpec,
+  pointedArch,
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { BlueprintBuilder } from '@/world/core/BlueprintBuilder';
@@ -209,7 +210,7 @@ describe('WorldArchitecture', () => {
 
     const interactableIds = barclayExteriorLevel.interactables.map((i) => i.id);
     expect(new Set(interactableIds).size).toBe(interactableIds.length);
-    expect(interactableIds).toEqual(['10-barclay-lobby']);
+    expect(interactableIds).toEqual(['10-barclay-lobby', 'woolworth-arcade-door']);
 
     const propIds = barclayExteriorLevel.initialProps.map((p) => p.id);
     expect(new Set(propIds).size).toBe(propIds.length);
@@ -236,5 +237,43 @@ describe('WorldArchitecture', () => {
     // South into 10 Barclay Colonnade from sidewalk (z = 8.0 to 12.0) must be unobstructed
     const colonnadeRay = physics.castRay({ x: 0, y: 1.0, z: 8.0 }, { x: 0, y: 0, z: 1 }, 4.0);
     expect(colonnadeRay).toBeNull();
+
+    // Woolworth Barclay Street sidewalk (z = -8.0, x = 16..46) & portal approach must be unobstructed
+    const woolworthSidewalkRay = physics.castRay(
+      { x: 16.0, y: 1.0, z: -8.0 },
+      { x: 1, y: 0, z: 0 },
+      30.0,
+    );
+    expect(woolworthSidewalkRay).toBeNull();
+
+    const woolworthPortalRay = physics.castRay(
+      { x: 37.0, y: 1.0, z: -7.5 },
+      { x: 0, y: 0, z: -1 },
+      2.0,
+    );
+    expect(woolworthPortalRay).toBeNull();
+  });
+
+  it('builds and caches pointedArch geometry with valid vertex and UV buffers', () => {
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+
+    const archBp: Blueprint = {
+      name: 'TwinArches',
+      parts: [
+        pointedArch(4.6, 10.4, 0.8, 'woolworthBaseLimestone', { pos: [-3, 0, 0] }),
+        pointedArch(4.6, 10.4, 0.8, 'woolworthBaseLimestone', { pos: [3, 0, 0] }),
+      ],
+    };
+
+    const built = builder.build(archBp);
+    expect(built.meshCount).toBe(2);
+    expect(built.geometryCacheSize).toBe(1);
+
+    const mesh = built.root.children[0] as THREE.Mesh;
+    const posAttr = mesh.geometry.getAttribute('position');
+    const uvAttr = mesh.geometry.getAttribute('uv');
+    expect(posAttr.count).toBeGreaterThan(24);
+    expect(uvAttr.count).toBe(posAttr.count);
   });
 });

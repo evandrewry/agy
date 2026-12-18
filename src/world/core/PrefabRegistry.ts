@@ -15,6 +15,13 @@ import {
 } from '@/world/prefabs/BistroSet';
 import { createCitiBikeDockBlueprint } from '@/world/prefabs/CitiBikeDock';
 import { createFireHydrantBlueprint } from '@/world/prefabs/FireHydrant';
+import { createGothicArchBayBlueprint } from '@/world/prefabs/GothicArchBay';
+import { createGothicFlyingButtressBlueprint } from '@/world/prefabs/GothicFlyingButtress';
+import {
+  createGothicGargoyleBlueprint,
+  createGothicOwlBlueprint,
+} from '@/world/prefabs/GothicGargoyle';
+import { createGothicPinnacleBlueprint } from '@/world/prefabs/GothicPinnacle';
 import { createLanternChandelierBlueprint } from '@/world/prefabs/LanternChandelier';
 import { createParkBenchBlueprint } from '@/world/prefabs/ParkBench';
 import { createPlazaDeskLampBlueprint } from '@/world/prefabs/PlazaDeskLamp';
@@ -49,7 +56,15 @@ export type BlueprintId =
   | 'citi-bike-dock'
   | 'fire-hydrant'
   | 'lantern-chandelier'
-  | 'revolving-door';
+  | 'revolving-door'
+  | 'gothic-gargoyle'
+  | 'gothic-owl'
+  | 'gothic-pinnacle'
+  | 'gothic-pinnacle-compact'
+  | 'gothic-flying-buttress'
+  | 'gothic-arch-grand'
+  | 'gothic-arch-narrow'
+  | 'gothic-arch-storefront';
 
 const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'barclay-tower': createBarclayTowerBlueprint,
@@ -77,6 +92,14 @@ const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'fire-hydrant': createFireHydrantBlueprint,
   'lantern-chandelier': createLanternChandelierBlueprint,
   'revolving-door': createRevolvingDoorBlueprint,
+  'gothic-gargoyle': createGothicGargoyleBlueprint,
+  'gothic-owl': createGothicOwlBlueprint,
+  'gothic-pinnacle': () => createGothicPinnacleBlueprint('tall'),
+  'gothic-pinnacle-compact': () => createGothicPinnacleBlueprint('compact'),
+  'gothic-flying-buttress': createGothicFlyingButtressBlueprint,
+  'gothic-arch-grand': () => createGothicArchBayBlueprint('grand'),
+  'gothic-arch-narrow': () => createGothicArchBayBlueprint('narrow'),
+  'gothic-arch-storefront': () => createGothicArchBayBlueprint('storefront'),
 };
 
 /**

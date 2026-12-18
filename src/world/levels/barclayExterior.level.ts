@@ -112,7 +112,7 @@ export const barclayExteriorLevel: LevelDefinition = {
     {
       id: 'woolworth-arcade',
       label: 'Woolworth Gothic Arcade',
-      position: [31.0, 0.18, -8.4],
+      position: [37.0, 0.18, -8.6],
       phase: 3.6,
     },
     {
@@ -129,6 +129,14 @@ export const barclayExteriorLevel: LevelDefinition = {
       label: '10 Barclay Street Lobby',
       prompt: 'Press E · Enter 10 Barclay Lobby (Interior Coming Soon)',
       position: [0, 0.16, 12.45],
+      radius: 3.1,
+    },
+    {
+      id: 'woolworth-arcade-door',
+      buildingId: 'woolworth',
+      label: 'Woolworth Building Gothic Arcade',
+      prompt: 'Press E · Enter Woolworth Gothic Arcade (Interior Coming Soon)',
+      position: [37.0, 0.18, -9.2],
       radius: 3.1,
     },
   ],
