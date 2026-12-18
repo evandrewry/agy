@@ -814,4 +814,68 @@ describe('WorldArchitecture', () => {
     expect(jengaTopHit.distance).toBeGreaterThan(20.0);
     expect(jengaTopHit.distance).toBeLessThan(35.0);
   });
+
+  it('models WestSkylineBackdrop with 100 Church St north of Barclay, 90 Church St H-tower U.S. Post Office south of Barclay, and open Barclay West', async () => {
+    const { createWestSkylineBackdropBlueprint } =
+      await import('@/world/buildings/WestSkylineBackdrop');
+    const westBp = createWestSkylineBackdropBlueprint();
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(westBp);
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+    const dirWest = new THREE.Vector3(-1, 0, 0);
+
+    // 1. Open Barclay Street West corridor at z = 0, y = 10m
+    raycaster.far = 90.0;
+    raycaster.set(new THREE.Vector3(-58.0, 10.0, 0.0), dirWest);
+    expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+
+    // 2. 100 Church Street (north of Barclay St, z = -23.6): main curtain wall & 14th-floor setback
+    raycaster.far = 40.0;
+    raycaster.set(new THREE.Vector3(-58.0, 25.0, -23.6), dirWest);
+    const church100BaseHit = raycaster.intersectObject(built.root, true)[0];
+    expect(church100BaseHit).toBeDefined();
+    expect(church100BaseHit.distance).toBeGreaterThan(11.5);
+    expect(church100BaseHit.distance).toBeLessThan(14.0);
+
+    raycaster.set(new THREE.Vector3(-58.0, 58.0, -23.6), dirWest);
+    const church100SetbackHit = raycaster.intersectObject(built.root, true)[0];
+    expect(church100SetbackHit).toBeDefined();
+    expect(church100SetbackHit.distance - church100BaseHit.distance).toBeGreaterThan(2.5);
+
+    // 3. 90 Church Street (U.S. Post Office, south of Barclay St): 6-story classical base & H-shaped upper tower
+    raycaster.far = 30.0;
+    for (const pz of [16.0, 28.0, 40.0]) {
+      raycaster.set(new THREE.Vector3(-58.0, 18.0, pz), dirWest);
+      const poBaseHit = raycaster.intersectObject(built.root, true)[0];
+      expect(poBaseHit).toBeDefined();
+      expect(poBaseHit.distance).toBeGreaterThan(11.5);
+      expect(poBaseHit.distance).toBeLessThan(14.0);
+    }
+
+    raycaster.far = 40.0;
+    raycaster.set(new THREE.Vector3(-58.0, 45.0, 17.8), dirWest);
+    const northWingHit = raycaster.intersectObject(built.root, true)[0];
+    raycaster.set(new THREE.Vector3(-58.0, 45.0, 38.2), dirWest);
+    const southWingHit = raycaster.intersectObject(built.root, true)[0];
+    raycaster.set(new THREE.Vector3(-58.0, 45.0, 28.0), dirWest);
+    const centerCourtHit = raycaster.intersectObject(built.root, true)[0];
+    expect(northWingHit).toBeDefined();
+    expect(southWingHit).toBeDefined();
+    expect(centerCourtHit).toBeDefined();
+    expect(centerCourtHit.distance - northWingHit.distance).toBeGreaterThan(3.5);
+    expect(centerCourtHit.distance - southWingHit.distance).toBeGreaterThan(3.5);
+
+    // 4. Verify address signage labels for both Church St landmarks
+    const parts: MeshPartSpec[] = [];
+    collectPartMaterials(westBp, parts);
+    const signLabels = parts
+      .map((p) => (typeof p.material === 'string' ? null : p.material.sign.label))
+      .filter((label): label is string => label !== null);
+    expect(signLabels).toContain('UNITED STATES POST OFFICE');
+    expect(signLabels).toContain('100 CHURCH STREET');
+  });
 });

@@ -333,3 +333,94 @@ export function createAwningStripeTexture(
 
   return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
+
+/**
+ * 90 Church Street (U.S. Post Office & Federal Office Building): warm-ivory Indiana limestone
+ * ashlar blocks, fluted vertical stone pier lines, tall steel casements & cast-aluminum star spandrels.
+ */
+export function createChurch90PostOfficeTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#dad1c1', '#cbc1af', 0.35);
+  stippleRect(ctx, 0, 0, 64, 64, ['#e6decf', '#b5aa96'], 0.08, 519);
+
+  const colW = 16;
+  const rowH = 16;
+
+  // Vertical classical fluted stone piers between recessed federal casement bays
+  for (let x = 0; x < 64; x += colW) {
+    rect(ctx, x, 0, 3, 64, '#e2dacb');
+    rect(ctx, x + 1, 0, 1, 64, '#a89d8a');
+    rect(ctx, x + 3, 0, 1, 64, '#f0e9da');
+    rect(ctx, x + colW - 2, 0, 2, 64, '#bfb4a1');
+  }
+
+  for (let r = 0; r < 4; r += 1) {
+    const y0 = r * rowH;
+    rect(ctx, 0, y0, 64, 1, '#ece4d5');
+    rect(ctx, 0, y0 + rowH - 1, 64, 1, '#a99d89');
+
+    for (let c = 0; c < 4; c += 1) {
+      const bx = c * colW + 4;
+      // Steel federal casement window bay (10x9)
+      rect(ctx, bx, y0 + 2, 10, 9, '#293440');
+      ditherRect(ctx, bx + 1, y0 + 3, 8, 7, '#41566b', '#304356', 0.45);
+      px(ctx, bx + 2, y0 + 4, '#8aaac7');
+      px(ctx, bx + 7, y0 + 4, '#8aaac7');
+      // Crisp casement glazing bars
+      rect(ctx, bx + 5, y0 + 3, 1, 7, '#293440');
+      rect(ctx, bx + 1, y0 + 6, 8, 1, '#293440');
+
+      // Cast-aluminum Art Deco / Federal spandrel plate below window with star medallion
+      rect(ctx, bx, y0 + 11, 10, 4, '#5d6670');
+      rect(ctx, bx + 1, y0 + 12, 8, 2, '#7d8690');
+      px(ctx, bx + 4, y0 + 12, '#cfd6de');
+      px(ctx, bx + 5, y0 + 13, '#b8c2cc');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 100 Church Street (Emery Roth & Sons, 1958 Mid-Century Modern): silver-blue aluminum horizontal
+ * spandrels, slate-navy panels, thin stainless mullions every 8px, and blue ribbon glazing.
+ */
+export function createChurch100CurtainWallTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#3b5570', '#2b4157', 0.4);
+
+  const rowH = 16;
+  for (let r = 0; r < 4; r += 1) {
+    const y0 = r * rowH;
+    // Brushed silver-aluminum sill & header spandrel rails
+    rect(ctx, 0, y0, 64, 2, '#b7c3cf');
+    rect(ctx, 0, y0 + 2, 64, 1, '#9aa8b8');
+    // Slate-navy porcelain/enamel spandrel belt
+    ditherRect(ctx, 0, y0 + 3, 64, 4, '#2a3a4c', '#1f2c3b', 0.45);
+    rect(ctx, 0, y0 + 7, 64, 1, '#9aa8b8');
+    // Dusk-tinted blue ribbon window band
+    ditherRect(ctx, 0, y0 + 8, 64, 7, '#4d6b88', '#3b5570', 0.45);
+    rect(ctx, 0, y0 + 15, 64, 1, '#1b242e');
+
+    for (let x = 2; x < 64; x += 8) {
+      px(ctx, x, y0 + 9, '#93b7d8');
+      px(ctx, x + 1, y0 + 10, '#6a90b5');
+    }
+  }
+
+  // Thin vertical stainless-steel curtain-wall mullions every 8px
+  for (let x = 0; x < 64; x += 8) {
+    rect(ctx, x, 0, 1, 64, '#ced8e2');
+    rect(ctx, x + 7, 0, 1, 64, '#263442');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}

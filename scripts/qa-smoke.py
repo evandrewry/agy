@@ -295,6 +295,16 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '25-barclay-through-plaza-longlines-jenga.png').write_bytes(page.screenshot())
 
+                # West Barclay looking SW across Church St framing 90 Church St U.S. Post Office pilasters, eagles & H-tower
+                page.evaluate('() => window.__GAME__?.teleportForQa(-41.0, 1.8, -2.5, 1.88, -0.22, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '26-90-church-post-office.png').write_bytes(page.screenshot())
+
+                # West Barclay looking NW across Church St framing 100 Church St curtain wall, stainless arcade & 14th-fl setback
+                page.evaluate('() => window.__GAME__?.teleportForQa(-41.0, 1.8, 4.2, 1.24, -0.22, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '27-100-church-and-barclay-west.png').write_bytes(page.screenshot())
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
             shots_msg = (

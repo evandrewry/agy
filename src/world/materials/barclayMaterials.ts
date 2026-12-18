@@ -6,6 +6,8 @@ import {
   createAwningStripeTexture,
   createBarclayShaftTexture,
   createBronzeLatticeTexture,
+  createChurch90PostOfficeTexture,
+  createChurch100CurtainWallTexture,
   createColonnadeFloorTexture,
   createFourSeasonsLimestoneTexture,
   createPlazaPaverTexture,
@@ -394,15 +396,54 @@ export function createBarclayMaterials(t: ResourceTracker) {
         roughness: 0.78,
         metalness: 0.06,
       }),
+    church90Limestone: () =>
+      new THREE.MeshStandardMaterial({
+        map: createChurch90PostOfficeTexture(t, 4, 4),
+        emissive: 0xffcd7d,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 6, 511, 4, 3),
+        emissiveIntensity: 0.56,
+        roughness: 0.78,
+        metalness: 0.06,
+      }),
+    church90UpperLimestone: () =>
+      new THREE.MeshStandardMaterial({
+        map: createChurch90PostOfficeTexture(t, 3, 5),
+        emissive: 0xffcd7d,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 6, 521, 3, 4),
+        emissiveIntensity: 0.54,
+        roughness: 0.78,
+        metalness: 0.06,
+      }),
+    church90CarvedStone: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBarclayLimestoneTexture(t, 2, 2),
+        color: 0xe6dfd0,
+        roughness: 0.76,
+        metalness: 0.04,
+        flatShading: true,
+      }),
+    church90AluminumGrille: () =>
+      new THREE.MeshStandardMaterial({
+        color: 0x9aa3ad,
+        roughness: 0.38,
+        metalness: 0.68,
+        flatShading: true,
+      }),
     office100Glass: () =>
       new THREE.MeshStandardMaterial({
-        map: createSevenWtcGlassTexture(t, 5, 10),
-        color: 0x4e5966,
-        emissive: 0xffca80,
-        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 10, 541, 3, 6),
-        emissiveIntensity: 0.62,
-        roughness: 0.42,
-        metalness: 0.4,
+        map: createChurch100CurtainWallTexture(t, 5, 8),
+        emissive: 0xffcf85,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 8, 541, 4, 6),
+        emissiveIntensity: 0.6,
+        roughness: 0.36,
+        metalness: 0.45,
+      }),
+    church100SpandrelMetal: () =>
+      new THREE.MeshStandardMaterial({
+        color: 0xc2cbd4,
+        roughness: 0.34,
+        metalness: 0.72,
+        flatShading: true,
       }),
     sevenWtcGlass: () =>
       new THREE.MeshStandardMaterial({
