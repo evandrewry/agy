@@ -96,7 +96,7 @@ export function createCityHallParkBlueprint(): Blueprint {
   // 1. WALKABLE WEDGE FLOOR, BLUESTONE PROMENADES & MANICURED LAWN BEDS
   // =========================================================================
   const wedgeStrips: readonly [number, number, number, number][] = [
-    [98.0, -45.0, 52.0, 22.0],
+    [102.0, -54.0, 56.0, 40.0],
     [92.0, -25.0, 40.0, 18.0],
     [85.5, -7.0, 27.0, 18.0],
     [75.5, 17.0, 7.0, 30.0],
@@ -132,8 +132,11 @@ export function createCityHallParkBlueprint(): Blueprint {
     box([10.0, 0.03, 8.2], 'cityHallBluestone', { pos: [77.0, 0.172, -4.0], receiveShadow: true }),
     // Grand Central Axial Promenade up toward City Hall
     box([8.2, 0.03, 26.0], 'cityHallBluestone', { pos: [92.5, 0.172, -25.0], receiveShadow: true }),
-    // City Hall South Forecourt
-    box([36.0, 0.03, 8.0], 'cityHallBluestone', { pos: [96.0, 0.172, -37.0], receiveShadow: true }),
+    // City Hall South Forecourt extending up to realigned City Hall steps
+    box([36.0, 0.03, 22.0], 'cityHallBluestone', {
+      pos: [100.0, 0.172, -51.0],
+      receiveShadow: true,
+    }),
     // Broadway interior promenade & North Gateway spur
     box([3.6, 0.03, 67.0], 'cityHallBluestone', { pos: [75.0, 0.172, -4.5], receiveShadow: true }),
     box([20.0, 0.03, 4.6], 'cityHallBluestone', { pos: [82.0, 0.172, -23.0], receiveShadow: true }),
@@ -144,8 +147,8 @@ export function createCityHallParkBlueprint(): Blueprint {
     [82.6, -23.0, 10.3, 19.0],
     [80.5, 13.1, 6.1, 12.6],
     [103.4, -25.2, 12.0, 14.4],
-    [77.7, -48.2, 7.5, 13.5],
-    [120.2, -48.2, 11.5, 13.5],
+    [78.5, -56.0, 8.5, 22.0],
+    [122.0, -56.0, 12.0, 22.0],
   ];
   for (const [lx, lz, lw, ld] of lawnBeds) {
     parts.push(
@@ -304,10 +307,10 @@ export function createCityHallParkBlueprint(): Blueprint {
     [101.0, -29.5, 1.3],
     [107.0, -23.0, 1.24],
     [102.5, -19.5, 1.18],
-    [75.5, -45.0, 1.28],
-    [78.5, -52.5, 1.32],
-    [117.5, -44.5, 1.28],
-    [122.5, -52.0, 1.32],
+    [75.5, -48.0, 1.28],
+    [78.5, -62.0, 1.32],
+    [120.5, -48.0, 1.28],
+    [124.5, -62.0, 1.32],
     [98.2, 1.5, 1.2],
   ];
   parkTreeCoords.forEach(([tx, tz, sc], idx) => {
@@ -315,10 +318,10 @@ export function createCityHallParkBlueprint(): Blueprint {
   });
 
   // =========================================================================
-  // 5. NEW YORK CITY HALL (pos: [96.0, 0.19, -50.0], FACING SOUTH +Z)
+  // 5. NEW YORK CITY HALL (pos: [100.0, 0.19, -68.0], FACING SOUTH +Z)
   // =========================================================================
-  const chx = 96.0;
-  const chz = -50.0;
+  const chx = 100.0;
+  const chz = -68.0;
   parts.push(
     // Raised Missouri granite rusticated basement & central 2-story classical body
     box([33.2, 2.2, 13.4], 'stPetersSmoothGranite', {
@@ -357,7 +360,7 @@ export function createCityHallParkBlueprint(): Blueprint {
     box([5.4, 0.22, 0.52], 'cityHallBronze', { pos: [chx, 5.6, chz + 6.05] }),
     box([6.0, 5.6, 0.35], 'cityHallMarble', { pos: [chx, 5.1, chz + 5.9] }),
     // Security perimeter fence separating City Hall forecourt (z = -40.5)
-    box([48.0, 1.35, 0.14], 'castIron', { pos: [chx + 2.0, 0.85, -40.5] }),
+    box([48.0, 1.35, 0.14], 'castIron', { pos: [98.0, 0.85, -40.5] }),
   );
 
   for (const px of [74, 82, 90, 102, 110, 118]) {

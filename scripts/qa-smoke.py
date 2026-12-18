@@ -265,6 +265,16 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '19-civic-center-skyline.png').write_bytes(page.screenshot())
 
+                # Broadway North framing Park Place, Murray, Warren, Chambers west streetwall & 280/290 Broadway
+                page.evaluate('() => window.__GAME__?.teleportForQa(64.0, 2.0, -28.0, 0.25, -0.20)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '20-broadway-murray-warren-chambers.png').write_bytes(page.screenshot())
+
+                # City Hall / Civic Center vista framing Tweed, 31 Chambers, 26 Federal Plaza, Municipal Building & Brooklyn Bridge
+                page.evaluate('() => window.__GAME__?.teleportForQa(96.0, 2.0, -28.0, -0.42, -0.22)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '21-municipal-federal-east-vista.png').write_bytes(page.screenshot())
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
             shots_msg = (

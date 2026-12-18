@@ -107,10 +107,11 @@ export const barclayExteriorLevel: LevelDefinition = {
     {
       id: 'brooklyn-bridge',
       blueprintId: 'brooklyn-bridge',
-      pos: [216.0, 0, -172.0],
+      pos: [262.0, 0, -142.0],
       rot: [0, -0.45, 0],
     },
     { id: 'west-skyline-backdrop', blueprintId: 'west-skyline-backdrop' },
+    { id: 'north-broadway-backdrop', blueprintId: 'north-broadway-backdrop' },
     { id: 'civic-center-backdrop', blueprintId: 'civic-center-backdrop' },
     { id: 'block-barricades', blueprintId: 'block-barricades' },
     // Modular Street Props & Vehicles

@@ -2,16 +2,21 @@ import * as THREE from 'three';
 
 import type { ResourceTracker } from '@/world/core/ResourceTracker';
 import {
+  createBroadwayBeauxArtsTexture,
   createBrooklynBridgeGraniteTexture,
   createCityHallBluestoneTexture,
   createCityHallFacadeTexture,
   createDobSunBuildingTexture,
   createEmigrantBankTexture,
+  createJavitsFederalTexture,
+  createModernGlassTowerTexture,
   createMunicipalBuildingTexture,
   createParkRowArtDecoTexture,
   createParkRowBeauxArtsTexture,
   createParkRowRedBrickTexture,
   createParkRowRomanesqueStoneTexture,
+  createSurrogatesCourtTexture,
+  createTedWeissFederalTexture,
   createTweedCourthouseTexture,
 } from '@/world/textures/civicEastTextures';
 import { createGrassTexture } from '@/world/textures/natureTextures';
@@ -221,6 +226,59 @@ export function createCivicEastMaterials(t: ResourceTracker) {
         color: 0xd9d4ca,
         roughness: 0.78,
         flatShading: true,
+      }),
+    javitsFederalFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createJavitsFederalTexture(t, 6, 16),
+        emissive: 0xffce82,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 12, 839, 5, 10),
+        emissiveIntensity: 0.54,
+        roughness: 0.78,
+        metalness: 0.08,
+      }),
+    javitsDarkGranite: () =>
+      new THREE.MeshStandardMaterial({
+        map: createFederalLimestoneTexture(t, 2, 2),
+        color: 0x30343b,
+        roughness: 0.72,
+        metalness: 0.12,
+        flatShading: true,
+      }),
+    tedWeissGraniteFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createTedWeissFederalTexture(t, 4, 14),
+        emissive: 0xffcf85,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 10, 853, 4, 10),
+        emissiveIntensity: 0.56,
+        roughness: 0.76,
+        metalness: 0.08,
+      }),
+    surrogatesCourtFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createSurrogatesCourtTexture(t, 5, 4),
+        emissive: 0xffcf82,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 4, 863, 4, 3),
+        emissiveIntensity: 0.54,
+        roughness: 0.76,
+        metalness: 0.05,
+      }),
+    broadway250Glass: () =>
+      new THREE.MeshStandardMaterial({
+        map: createModernGlassTowerTexture(t, 5, 12),
+        emissive: 0xffd188,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 10, 877, 4, 9),
+        emissiveIntensity: 0.62,
+        roughness: 0.42,
+        metalness: 0.35,
+      }),
+    broadwayBeauxArtsMarble: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBroadwayBeauxArtsTexture(t, 4, 10),
+        emissive: 0xffcc7c,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 8, 887, 3, 7),
+        emissiveIntensity: 0.56,
+        roughness: 0.76,
+        metalness: 0.05,
       }),
   } satisfies Record<string, () => THREE.Material>;
 }

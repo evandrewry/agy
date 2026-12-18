@@ -5,6 +5,7 @@ import { createBarclayTowerBlueprint } from '@/world/buildings/BarclayTower';
 import { createBrooklynBridgeBlueprint } from '@/world/buildings/BrooklynBridge';
 import { createCityHallParkBlueprint } from '@/world/buildings/CityHallPark';
 import { createFourSeasonsHotelBlueprint } from '@/world/buildings/FourSeasonsHotel';
+import { createNorthBroadwayBackdropBlueprint } from '@/world/buildings/NorthBroadwayBackdrop';
 import { createParkPlaceAnnexBlueprint } from '@/world/buildings/ParkPlaceAnnex';
 import { createParkRowFacadesBlueprint } from '@/world/buildings/ParkRowFacades';
 import { createPublicPlazaParkBlueprint } from '@/world/buildings/PublicPlazaPark';
@@ -43,6 +44,7 @@ export const BARCLAY_EXTERIOR_BLUEPRINTS = {
   'west-skyline-backdrop': createWestSkylineBackdropBlueprint,
   'barclay-roadway': createBarclayRoadwayBlueprint,
   'block-barricades': createBlockBarricadesBlueprint,
+  'north-broadway-backdrop': createNorthBroadwayBackdropBlueprint,
   'civic-center-backdrop': createCivicCenterBackdropBlueprint,
   'gothic-gargoyle': createGothicGargoyleBlueprint,
   'gothic-owl': createGothicOwlBlueprint,

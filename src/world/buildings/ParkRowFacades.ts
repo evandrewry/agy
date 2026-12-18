@@ -12,6 +12,7 @@ import {
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { createStreetLampBlueprint } from '@/world/prefabs/StreetLamp';
+import { createCornerStreetSignBlueprint } from '@/world/prefabs/StreetSignPost';
 
 /**
  * Historic Park Row & Newspaper Row building row east of City Hall Park:
@@ -33,10 +34,10 @@ export function createParkRowFacadesBlueprint(): Blueprint {
   // 1. PARK ROW STREET, EAST SIDEWALK, CURB, CROSSWALKS & STREETLAMPS
   // =========================================================================
   parts.push(
-    box([126.0, 0.15, 3.2], 'sidewalkConcrete', { pos: [48.0, 0.075, -1.6], receiveShadow: true }),
-    box([126.0, 0.16, 0.22], 'graniteCurb', { pos: [48.0, 0.08, -3.2] }),
-    box([124.0, 0.014, 0.16], 'roadPaintYellow', { pos: [48.0, 0.008, -9.22] }),
-    box([124.0, 0.014, 0.16], 'roadPaintYellow', { pos: [48.0, 0.008, -9.58] }),
+    box([140.0, 0.15, 3.2], 'sidewalkConcrete', { pos: [55.0, 0.075, -1.6], receiveShadow: true }),
+    box([140.0, 0.16, 0.22], 'graniteCurb', { pos: [55.0, 0.08, -3.2] }),
+    box([140.0, 0.014, 0.16], 'roadPaintYellow', { pos: [55.0, 0.008, -9.22] }),
+    box([140.0, 0.014, 0.16], 'roadPaintYellow', { pos: [55.0, 0.008, -9.58] }),
   );
   colliders.push(collider([48.0, 0.075, -1.6], [63.0, 0.075, 1.6]));
 
@@ -47,9 +48,13 @@ export function createParkRowFacadesBlueprint(): Blueprint {
     }
   }
 
-  for (const lx of [4, 24, 44, 66, 86]) {
+  for (const lx of [4, 24, 44, 66, 86, 108]) {
     children.push(child(streetLamp, [lx, 0, -3.0], [0, Math.PI, 0]));
   }
+  children.push(
+    child(createCornerStreetSignBlueprint('PARK ROW', 'BEEKMAN ST'), [46.5, 0, -2.9]),
+    child(createCornerStreetSignBlueprint('PARK ROW', 'SPRUCE ST'), [84.0, 0, -2.9]),
+  );
 
   // =========================================================================
   // 2. 1–11 PARK ROW (SW CORNER COMMERCIAL ANCHOR)

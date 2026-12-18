@@ -323,3 +323,157 @@ export function createMunicipalBuildingTexture(
 
   return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
+
+/**
+ * 26 Federal Plaza (Jacob K. Javits Federal Building):
+ * Irregular modernist checkerboard of pale Alabama limestone panels,
+ * dark charcoal Minnesota granite panels, and recessed office windows.
+ */
+export function createJavitsFederalTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#d0ccc4', '#bfbbb2', 0.36);
+  stippleRect(ctx, 0, 0, 64, 64, ['#e2dfd8', '#7d7a74'], 0.14, 557);
+
+  for (let row = 0; row < 4; row += 1) {
+    const y0 = row * 16;
+    rect(ctx, 0, y0, 64, 3, '#dedad2');
+    rect(ctx, 0, y0 + 14, 64, 2, '#9e9a92');
+    for (let col = 0; col < 4; col += 1) {
+      const x0 = col * 16;
+      const isDarkPier = (row + col * 2) % 3 === 1 || (row % 2 === 1 && col === 2);
+      if (isDarkPier) {
+        ditherRect(ctx, x0, y0, 5, 16, '#2c3036', '#1f2228', 0.45);
+      } else {
+        ditherRect(ctx, x0, y0, 5, 16, '#d4d0c8', '#b8b4ac', 0.35);
+      }
+      rect(ctx, x0 + 5, y0 + 3, 11, 11, '#1e242c');
+      ditherRect(ctx, x0 + 6, y0 + 4, 4, 9, '#46586b', '#2e3c4a', 0.42);
+      ditherRect(ctx, x0 + 11, y0 + 4, 4, 9, '#46586b', '#2e3c4a', 0.42);
+      rect(ctx, x0 + 10, y0 + 3, 1, 11, '#9ca2aa');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 290 Broadway (Ted Weiss Federal Building):
+ * Deer Isle warm grey-pink granite panelized grid with punched aluminum-framed windows.
+ */
+export function createTedWeissFederalTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#c9beb6', '#b6aaa1', 0.38);
+  stippleRect(ctx, 0, 0, 64, 64, ['#dad0c8', '#8f847c'], 0.14, 571);
+
+  for (let row = 0; row < 4; row += 1) {
+    const y0 = row * 16;
+    rect(ctx, 0, y0, 64, 3, '#d6ccc4');
+    rect(ctx, 0, y0 + 14, 64, 2, '#968b83');
+    for (let x = 0; x < 64; x += 16) {
+      rect(ctx, x, y0, 3, 16, '#d2c8bf');
+      rect(ctx, x + 3, y0, 1, 16, '#877d75');
+      rect(ctx, x + 4, y0 + 3, 12, 11, '#262d36');
+      ditherRect(ctx, x + 5, y0 + 4, 4, 9, '#4a5c6e', '#324252', 0.45);
+      ditherRect(ctx, x + 11, y0 + 4, 4, 9, '#4a5c6e', '#324252', 0.45);
+      rect(ctx, x + 9, y0 + 3, 2, 11, '#aeb4bc');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 31 Chambers Street (Surrogate's Courthouse / Hall of Records):
+ * Pale Hallowell Maine granite Beaux-Arts piers with recessed classical sash bays.
+ */
+export function createSurrogatesCourtTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#d8d3c9', '#c7c1b5', 0.36);
+  stippleRect(ctx, 0, 0, 64, 64, ['#eae6dc', '#9b9589'], 0.14, 587);
+
+  for (let row = 0; row < 2; row += 1) {
+    const y0 = row * 32;
+    rect(ctx, 0, y0, 64, 3, '#e8e4da');
+    rect(ctx, 0, y0 + 29, 64, 3, '#b5afa2');
+    for (let x = 2; x < 62; x += 16) {
+      rect(ctx, x, y0 + 5, 12, 3, '#eae6dc');
+      rect(ctx, x + 1, y0 + 8, 10, 18, '#232a32');
+      ditherRect(ctx, x + 2, y0 + 9, 8, 16, '#435568', '#2a3746', 0.42);
+      rect(ctx, x + 5, y0 + 9, 2, 16, '#dcd7cd');
+      rect(ctx, x + 2, y0 + 16, 8, 1, '#dcd7cd');
+      rect(ctx, x, y0 + 26, 12, 2, '#9b9589');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 250 Broadway (Emery Roth 1962 International Style):
+ * Dark slate glass curtain wall with crisp vertical silver aluminum mullions & grey metal spandrels.
+ */
+export function createModernGlassTowerTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#26313d', '#1d252e', 0.42);
+  stippleRect(ctx, 0, 0, 64, 64, ['#3a4a5c', '#151b22'], 0.16, 601);
+
+  for (let y0 = 0; y0 < 64; y0 += 16) {
+    // Dark charcoal metal spandrel band
+    ditherRect(ctx, 0, y0 + 11, 64, 5, '#343b44', '#262b33', 0.4);
+    rect(ctx, 0, y0 + 11, 64, 1, '#58626e');
+    // Glazed curtain-wall ribbon with cool sky reflection hint
+    ditherRect(ctx, 0, y0, 64, 11, '#334659', '#24313f', 0.45);
+  }
+
+  // Thin vertical silver aluminum mullions
+  for (let x = 0; x < 64; x += 8) {
+    rect(ctx, x, 0, 1, 64, '#aeb6bf');
+    rect(ctx, x + 1, 0, 1, 64, '#56606b');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * West Broadway historic white marble & limestone towers (Home Life 256, Postal Telegraph 253, etc.).
+ */
+export function createBroadwayBeauxArtsTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#ebe4d6', '#ddd4c3', 0.36);
+  stippleRect(ctx, 0, 0, 64, 64, ['#f5efe3', '#b3aa98'], 0.12, 619);
+
+  for (let x = 0; x < 64; x += 16) {
+    rect(ctx, x, 0, 4, 64, '#f2ece0');
+    rect(ctx, x + 3, 0, 1, 64, '#a69d8c');
+    for (let y = 0; y < 64; y += 16) {
+      rect(ctx, x + 4, y, 12, 2, '#f5efe3');
+      rect(ctx, x + 5, y + 2, 10, 12, '#242b34');
+      ditherRect(ctx, x + 6, y + 3, 3, 10, '#44576b', '#2b3847', 0.42);
+      ditherRect(ctx, x + 11, y + 3, 3, 10, '#44576b', '#2b3847', 0.42);
+      rect(ctx, x + 9, y + 2, 2, 12, '#e3dccd');
+      rect(ctx, x + 4, y + 14, 12, 2, '#b8af9e');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
