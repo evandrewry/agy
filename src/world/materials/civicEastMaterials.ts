@@ -1,0 +1,172 @@
+import * as THREE from 'three';
+
+import type { ResourceTracker } from '@/world/core/ResourceTracker';
+import {
+  createBrooklynBridgeGraniteTexture,
+  createCityHallBluestoneTexture,
+  createCityHallFacadeTexture,
+  createParkRowArtDecoTexture,
+  createParkRowBeauxArtsTexture,
+  createParkRowRedBrickTexture,
+  createParkRowRomanesqueStoneTexture,
+} from '@/world/textures/civicEastTextures';
+import { createGrassTexture } from '@/world/textures/natureTextures';
+import {
+  createBarclayLimestoneTexture,
+  createBronzePatinaTexture,
+  createFederalLimestoneTexture,
+  createTowerWindowEmissiveTexture,
+} from '@/world/textures/sharedArchitecturalTextures';
+
+export function createCivicEastMaterials(t: ResourceTracker) {
+  return {
+    cityHallLawn: () =>
+      new THREE.MeshStandardMaterial({
+        map: createGrassTexture(t, 10, 14),
+        roughness: 0.94,
+      }),
+    cityHallLimestone: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBarclayLimestoneTexture(t, 3, 2),
+        color: 0xe3ddcf,
+        roughness: 0.78,
+        flatShading: true,
+      }),
+    cityHallBluestone: () =>
+      new THREE.MeshStandardMaterial({
+        map: createCityHallBluestoneTexture(t, 6, 6),
+        roughness: 0.78,
+        metalness: 0.04,
+      }),
+    cityHallMarble: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBarclayLimestoneTexture(t, 2, 2),
+        color: 0xefeae0,
+        roughness: 0.72,
+        metalness: 0.04,
+        flatShading: true,
+      }),
+    cityHallFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createCityHallFacadeTexture(t, 4, 2),
+        emissive: 0xffcf82,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 4, 701, 4, 2),
+        emissiveIntensity: 0.58,
+        roughness: 0.78,
+        metalness: 0.04,
+      }),
+    cityHallBronze: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBronzePatinaTexture(t, 1, 1),
+        color: 0x36473d,
+        roughness: 0.48,
+        metalness: 0.62,
+        flatShading: true,
+      }),
+    parkRowBeauxArts: () =>
+      new THREE.MeshStandardMaterial({
+        map: createParkRowBeauxArtsTexture(t, 4, 14),
+        emissive: 0xffc978,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 10, 711, 3, 7),
+        emissiveIntensity: 0.64,
+        roughness: 0.78,
+        metalness: 0.05,
+      }),
+    parkRowLimestone: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBarclayLimestoneTexture(t, 3, 2),
+        color: 0xdcd0bc,
+        roughness: 0.8,
+        metalness: 0.04,
+        flatShading: true,
+      }),
+    parkRowArtDeco: () =>
+      new THREE.MeshStandardMaterial({
+        map: createParkRowArtDecoTexture(t, 4, 18),
+        emissive: 0xffd28c,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 12, 723, 3, 9),
+        emissiveIntensity: 0.68,
+        roughness: 0.66,
+        metalness: 0.14,
+      }),
+    parkRowCopperScreen: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBronzePatinaTexture(t, 2, 8),
+        color: 0x594235,
+        emissive: 0x3d2415,
+        emissiveIntensity: 0.2,
+        roughness: 0.52,
+        metalness: 0.58,
+        flatShading: true,
+      }),
+    parkRowRedBrick: () =>
+      new THREE.MeshStandardMaterial({
+        map: createParkRowRedBrickTexture(t, 4, 9),
+        emissive: 0xffc270,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 8, 737, 3, 6),
+        emissiveIntensity: 0.62,
+        roughness: 0.84,
+        metalness: 0.04,
+      }),
+    parkRowTerracotta: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBarclayLimestoneTexture(t, 2, 2),
+        color: 0xb85638,
+        roughness: 0.78,
+        metalness: 0.04,
+        flatShading: true,
+      }),
+    parkRowRomanesque: () =>
+      new THREE.MeshStandardMaterial({
+        map: createParkRowRomanesqueStoneTexture(t, 4, 10),
+        emissive: 0xffc778,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 8, 751, 3, 6),
+        emissiveIntensity: 0.58,
+        roughness: 0.8,
+        metalness: 0.05,
+      }),
+    paceConcrete: () =>
+      new THREE.MeshStandardMaterial({
+        map: createFederalLimestoneTexture(t, 4, 4),
+        color: 0xc7c2b8,
+        emissive: 0xffcb80,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 4, 769, 3, 3),
+        emissiveIntensity: 0.5,
+        roughness: 0.84,
+        metalness: 0.05,
+      }),
+    brooklynBridgeGranite: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBrooklynBridgeGraniteTexture(t, 3, 6),
+        roughness: 0.86,
+        metalness: 0.04,
+        flatShading: true,
+      }),
+    brooklynBridgeCable: () =>
+      new THREE.MeshStandardMaterial({
+        color: 0xaeb4bc,
+        emissive: 0x3e4552,
+        emissiveIntensity: 0.25,
+        roughness: 0.55,
+        metalness: 0.45,
+        flatShading: true,
+      }),
+    brooklynBridgeDeck: () =>
+      new THREE.MeshStandardMaterial({
+        color: 0x363b42,
+        emissive: 0x21242b,
+        emissiveIntensity: 0.15,
+        roughness: 0.65,
+        metalness: 0.55,
+        flatShading: true,
+      }),
+    brooklynBridgeBeacon: () =>
+      new THREE.MeshStandardMaterial({
+        color: 0xff6842,
+        emissive: 0xff4422,
+        emissiveIntensity: 2.2,
+        roughness: 0.2,
+        flatShading: true,
+      }),
+  } satisfies Record<string, () => THREE.Material>;
+}

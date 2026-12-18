@@ -1,7 +1,8 @@
 import type { PhysicsPropKind } from '@/entities/PhysicsProp';
 import type { ColliderSpec, Vec3 } from '@/world/core/Blueprint';
 import type { InteractableDefinition } from '@/world/core/InteractableSystem';
-import type { BlueprintId } from '@/world/core/PrefabRegistry';
+import type { MaterialPackFactory } from '@/world/core/MaterialLibrary';
+import type { BlueprintFactoryMap, BlueprintId } from '@/world/core/PrefabRegistry';
 
 export const LEVEL_ID = {
   barclayExterior: 'barclay-exterior',
@@ -15,6 +16,14 @@ export const BUILDING_ID = {
 } as const;
 
 export type BuildingId = (typeof BUILDING_ID)[keyof typeof BUILDING_ID];
+
+export type ZoneKind = 'exterior' | 'interior' | 'underground';
+
+export interface SpawnPoint {
+  position: Vec3;
+  yaw: number;
+  cameraYaw?: number;
+}
 
 export interface LevelPlacement {
   id: string;
@@ -72,16 +81,21 @@ export interface MenuShowcaseConfig {
 export interface LevelDefinition {
   id: LevelId;
   name: string;
+  zoneKind: ZoneKind;
   sky: LevelSkyConfig;
   lighting: LevelLightingConfig;
-  playerSpawn: {
-    position: Vec3;
-    yaw: number;
-  };
+  playerSpawn: SpawnPoint;
+  spawnPoints?: Readonly<Record<string, SpawnPoint>>;
   menuShowcaseRig: MenuShowcaseConfig;
   placements: readonly LevelPlacement[];
   boundaryColliders: readonly ColliderSpec[];
   landmarks: readonly LandmarkSpec[];
   interactables: readonly InteractableDefinition[];
   initialProps: readonly InitialPropSpec[];
+}
+
+export interface LevelModule {
+  readonly level: LevelDefinition;
+  readonly materialPacks: readonly MaterialPackFactory[];
+  readonly blueprintFactories: BlueprintFactoryMap;
 }

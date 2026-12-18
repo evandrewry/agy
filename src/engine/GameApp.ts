@@ -6,11 +6,13 @@ import { GameStateManager } from '@/engine/GameStateManager';
 import { Renderer, WebGLUnavailableError } from '@/engine/Renderer';
 import { SceneManager } from '@/engine/SceneManager';
 import { SettingsStore } from '@/engine/SettingsStore';
+import { WorldStateStore } from '@/engine/WorldStateStore';
 import { InputManager } from '@/input/InputManager';
 import type { WorldScene } from '@/scenes/WorldScene';
 import type { GameEvents } from '@/types/events';
 import type { DebugSnapshot, SceneStats } from '@/types/game';
 import { UIManager } from '@/ui/UIManager';
+import type { LevelId } from '@/world/core/LevelDefinition';
 
 export interface GameAppElements {
   container: HTMLElement;
@@ -23,6 +25,7 @@ export class GameApp {
   readonly settingsStore: SettingsStore;
   readonly stateManager: GameStateManager;
   readonly assets = new AssetManager();
+  readonly worldState = new WorldStateStore();
   readonly input: InputManager;
   readonly audio: AudioManager;
   readonly sceneManager: SceneManager;
@@ -31,10 +34,12 @@ export class GameApp {
   private readonly canvas: HTMLCanvasElement;
   private readonly renderer: Renderer;
   private readonly loop: GameLoop;
+  private worldSceneCtor: typeof WorldScene | null = null;
   private sandboxScene: WorldScene | null = null;
 
   private lastDebugUpdateMs = 0;
   private pausedFromUnlockAtMs = -1000;
+  private isTransitioningLevel = false;
   private disposed = false;
 
   constructor(elements: GameAppElements) {
@@ -155,26 +160,44 @@ export class GameApp {
   }
 
   async init(onStatus?: (message: string) => void): Promise<void> {
-    onStatus?.('Loading physics engine & 10 Barclay St...');
-    const [{ WorldScene }, { barclayExteriorLevel }] = await Promise.all([
-      import('@/scenes/WorldScene'),
-      import('@/world/levels/barclayExterior.level'),
-    ]);
+    const { LEVEL_ID } = await import('@/world/core/LevelDefinition');
+    await this.loadLevel(LEVEL_ID.barclayExterior, undefined, onStatus);
+    this.stateManager.setState('menu');
+    this.loop.start();
+  }
 
-    onStatus?.('Initializing Rapier3D physics...');
-    const sandbox = new WorldScene(
+  async loadLevel(
+    levelId: LevelId,
+    spawnId?: string,
+    onStatus?: (message: string) => void,
+  ): Promise<void> {
+    onStatus?.('Loading physics engine & zone...');
+    const [worldSceneMod, { loadLevelModule }] = await Promise.all([
+      this.worldSceneCtor
+        ? Promise.resolve({ WorldScene: this.worldSceneCtor })
+        : import('@/scenes/WorldScene'),
+      import('@/world/levels/LevelRegistry'),
+    ]);
+    this.worldSceneCtor = worldSceneMod.WorldScene;
+
+    const levelModule = await loadLevelModule(levelId);
+    onStatus?.(`Initializing ${levelModule.level.name}...`);
+
+    const scene = new this.worldSceneCtor(
       {
         eventBus: this.eventBus,
         stateManager: this.stateManager,
         settingsStore: this.settingsStore,
         input: this.input,
         assets: this.assets,
+        worldState: this.worldState,
       },
-      barclayExteriorLevel,
+      levelModule,
+      { spawnId },
     );
 
-    await this.sceneManager.loadScene(sandbox);
-    this.sandboxScene = sandbox;
+    await this.sceneManager.loadScene(scene);
+    this.sandboxScene = scene;
 
     const size = this.canvas.getBoundingClientRect();
     this.sceneManager.onResize(
@@ -182,11 +205,33 @@ export class GameApp {
       Math.max(1, size.height || window.innerHeight),
     );
 
-    const stats = sandbox.getStats();
+    const stats = scene.getStats();
     this.ui.updateBeaconCount(stats.beaconsCollected, stats.beaconsTotal);
+  }
 
-    this.stateManager.setState('menu');
-    this.loop.start();
+  private async transitionToLevel(
+    targetLevel: LevelId,
+    targetSpawn?: string,
+    label?: string,
+  ): Promise<void> {
+    if (this.isTransitioningLevel) return;
+    this.isTransitioningLevel = true;
+    try {
+      this.ui.setInteractPrompt(null);
+      this.input.clearAll();
+      await this.loadLevel(targetLevel, targetSpawn);
+      if (this.sandboxScene) {
+        this.ui.showToast(`Entered ${this.sandboxScene.name}`, 'success');
+      } else if (label) {
+        this.ui.showToast(`Entered ${label}`, 'success');
+      }
+      if (!this.stateManager.isPlaying) {
+        this.stateManager.setState('playing');
+      }
+      this.canvas.focus();
+    } finally {
+      this.isTransitioningLevel = false;
+    }
   }
 
   getDebugSnapshot(): DebugSnapshot | null {
@@ -211,6 +256,7 @@ export class GameApp {
     this.canvas.removeEventListener('click', this.handleCanvasClick);
     this.loop.stop();
     this.sceneManager.dispose();
+    this.sandboxScene = null;
     this.ui.dispose();
     this.input.dispose();
     this.audio.dispose();
@@ -270,9 +316,13 @@ export class GameApp {
       this.ui.setInteractPrompt(text);
     });
 
-    this.eventBus.on('door:interacted', ({ label }) => {
+    this.eventBus.on('door:interacted', ({ label, targetLevel, targetSpawn }) => {
       this.audio.playCollect(2);
       this.input.rumble({ durationMs: 65, strongMagnitude: 0.2, weakMagnitude: 0.45 });
+      if (targetLevel) {
+        void this.transitionToLevel(targetLevel, targetSpawn, label);
+        return;
+      }
       this.ui.showToast(`${label} — Lobby interior coming in the next phase`, 'info');
     });
 

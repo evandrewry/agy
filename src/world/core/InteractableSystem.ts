@@ -13,6 +13,7 @@ export interface InteractableDefinition {
   position: Vec3;
   radius: number;
   targetLevel?: LevelId;
+  targetSpawn?: string;
 }
 
 export class InteractableSystem {
@@ -73,6 +74,8 @@ export class InteractableSystem {
       this.eventBus.emit('door:interacted', {
         buildingId: closest.buildingId,
         label: closest.label,
+        targetLevel: closest.targetLevel,
+        targetSpawn: closest.targetSpawn,
       });
     }
   }

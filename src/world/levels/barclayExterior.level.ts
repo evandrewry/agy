@@ -34,6 +34,7 @@ const streetLampPlacements: LevelPlacement[] = [
 export const barclayExteriorLevel: LevelDefinition = {
   id: LEVEL_ID.barclayExterior,
   name: '10 Barclay Street — Exterior',
+  zoneKind: 'exterior',
   sky: {
     backgroundColor: 0x524b59,
     fogColor: 0x6d616b,
@@ -63,6 +64,18 @@ export const barclayExteriorLevel: LevelDefinition = {
       PLAYER_CONFIG.spawnPosition.z,
     ],
     yaw: 0,
+  },
+  spawnPoints: {
+    'from-10-barclay-lobby': {
+      position: [0, 1.15, 10.6],
+      yaw: Math.PI,
+      cameraYaw: 0,
+    },
+    'from-woolworth-arcade': {
+      position: [37.4, 1.15, -7.2],
+      yaw: 0,
+      cameraYaw: Math.PI,
+    },
   },
   menuShowcaseRig: {
     centerX: 0,

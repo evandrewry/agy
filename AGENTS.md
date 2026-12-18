@@ -4,16 +4,17 @@ Follow these repository conventions for every change in `/home/antigravity/evand
 
 ## 1. Declarative 3D World Architecture
 
-Keep the 3D scene data modular and declarative under `src/world/`, leaving runtime execution generic in [`src/scenes/WorldScene.ts`](src/scenes/WorldScene.ts):
+Keep the 3D scene data modular and declarative under `src/world/`, leaving runtime execution generic in [`src/scenes/WorldScene.ts`](src/scenes/WorldScene.ts) and pluggable runtime systems in `src/systems/`:
 
 - **Reusable props** (trees, lamps, cars, benches, fixtures): `src/world/prefabs/<Name>.ts`
-- **Buildings, landmarks, street segments, rooms**: `src/world/buildings/<Name>.ts`
-- **Procedural pixel textures**: `src/world/textures/{architecturalTextures,streetTextures,natureTextures}.ts`
-- **Shared materials**: add texture/material factories inside [`src/world/core/MaterialLibrary.ts`](src/world/core/MaterialLibrary.ts) (`MaterialId` is derived automatically from `createMaterialFactories` and re-exported from [`src/world/core/Blueprint.ts`](src/world/core/Blueprint.ts); use `SIGN_FINISH` and `PART_TAG` constants for sign finishes and part tags)
-- **Prefab catalog**: register every kebab-case prefab factory inside `BLUEPRINT_FACTORIES` in [`src/world/core/PrefabRegistry.ts`](src/world/core/PrefabRegistry.ts) (`BlueprintId` is derived from its keys)
-- **Levels & interiors**: register `LEVEL_ID` / `BUILDING_ID` constants in [`src/world/core/LevelDefinition.ts`](src/world/core/LevelDefinition.ts) and compose placements, lighting, landmarks, interactables, and boundary colliders in `src/world/levels/<id>.level.ts`
+- **Buildings, landmarks, street segments, rooms, tunnels**: `src/world/buildings/<Name>.ts`
+- **Procedural pixel textures**: domain modules under `src/world/textures/` (`sharedArchitecturalTextures.ts`, `barclayTextures.ts`, `woolworthTextures.ts`, `civicEastTextures.ts`, `streetTextures.ts`, `natureTextures.ts`)
+- **Material packs**: register texture/material factories inside domain packs under `src/world/materials/` (`sharedMaterials.ts`, `barclayMaterials.ts`, `woolworthMaterials.ts`, `civicEastMaterials.ts`) and compose pack types in [`src/world/core/MaterialLibrary.ts`](src/world/core/MaterialLibrary.ts) (`MaterialId` is derived via type-only imports and re-exported from [`src/world/core/Blueprint.ts`](src/world/core/Blueprint.ts); use `SIGN_FINISH` and `PART_TAG` constants)
+- **Zone packs & registries**: group blueprints + material packs into lazy-loadable bundles under `src/world/packs/` (`sharedProps.pack.ts`, `barclayExterior.pack.ts`, …) registered in [`src/world/levels/LevelRegistry.ts`](src/world/levels/LevelRegistry.ts); keep `BlueprintId` derived via type-only pack imports in [`src/world/core/PrefabRegistry.ts`](src/world/core/PrefabRegistry.ts)
+- **Levels, interiors & underground zones**: register `LEVEL_ID` / `BUILDING_ID` constants in [`src/world/core/LevelDefinition.ts`](src/world/core/LevelDefinition.ts) and declare `zoneKind`, named `spawnPoints`, placements, lighting, landmarks, interactables (`targetLevel`/`targetSpawn`), and boundary colliders in `src/world/levels/<id>.level.ts`
+- **Modular runtime systems & state**: author gameplay behaviors (NPCs, doors, traffic, landmarks, water) as [`WorldSystem`](src/world/core/WorldSystem.ts) modules under `src/systems/` and persist cross-zone progress in [`WorldStateStore`](src/engine/WorldStateStore.ts)
 
-**Strict Rule**: Never write imperative Three.js scene builders or import `three` or `@dimforge/rapier3d-compat` inside `src/world/prefabs/`, `src/world/buildings/`, or `src/world/levels/`. Always compose `Blueprint` records with helper constructors (`box`, `cylinder`, `cone`, `plane`, `octahedron`, `dodecahedron`, `trianglePrism`, `collider`, `pointLight`, `halo`, `child`).
+**Strict Rule**: Never write imperative Three.js scene builders or import `three` or `@dimforge/rapier3d-compat` inside `src/world/prefabs/`, `src/world/buildings/`, or `src/world/levels/`. Always compose `Blueprint` records with helper constructors (`box`, `cylinder`, `cone`, `plane`, `octahedron`, `dodecahedron`, `trianglePrism`, `pointedArch`, `collider`, `pointLight`, `halo`, `child`).
 
 ## 2. Art Direction (_Queen's Domain_ Retro Pixel-Art)
 
@@ -28,10 +29,10 @@ Keep the 3D scene data modular and declarative under `src/world/`, leaving runti
 
 ## 4. Physics, Memory & Bundling
 
-- Track every dynamically created Three.js geometry, material, and texture through `ResourceTracker` / `MaterialLibrary` / `BlueprintBuilder` so scene transitions dispose all GPU memory cleanly.
+- `BlueprintBuilder` automatically batches repeated untagged static geometry/material parts into `THREE.InstancedMesh` draw calls and tracks geometries, materials, textures, and instanced batches in `ResourceTracker` so zone transitions dispose all GPU memory cleanly.
 - Declare static colliders inside `Blueprint.colliders` so `BlueprintBuilder` automatically transforms centers, scales half-extents, and composes nested rotations into Rapier world space.
 - Keep walkable pedestrian paths unobstructed (for example, Public Plaza Park north entrance at `z = -9.75`, 10 Barclay Street colonnade, St. Peter's granite steps) and cover them in `src/__tests__/WorldArchitecture.test.ts`.
-- Keep `WorldScene` and level manifests dynamically imported in `src/engine/GameApp.ts` so Rapier WASM stays lazy-loaded in an async chunk.
+- Keep `WorldScene` and level modules (`loadLevelModule` in `src/world/levels/LevelRegistry.ts`) dynamically imported in `src/engine/GameApp.ts` so Rapier WASM and per-zone packs stay lazy-loaded in async chunks.
 
 ## 5. Verification & Release Workflow
 

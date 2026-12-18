@@ -17,19 +17,22 @@ import {
 } from '@/world/core/Blueprint';
 import { BlueprintBuilder } from '@/world/core/BlueprintBuilder';
 import { InteractableSystem } from '@/world/core/InteractableSystem';
-import { BUILDING_ID, type BuildingId } from '@/world/core/LevelDefinition';
+import { BUILDING_ID, type BuildingId, LEVEL_ID } from '@/world/core/LevelDefinition';
 import {
   getSignMaterialKey,
   MaterialLibrary,
   resolveSignSurface,
 } from '@/world/core/MaterialLibrary';
-import {
-  BLUEPRINT_FACTORIES,
-  type BlueprintId,
-  defaultPrefabRegistry,
-} from '@/world/core/PrefabRegistry';
+import { PrefabRegistry } from '@/world/core/PrefabRegistry';
 import { ResourceTracker } from '@/world/core/ResourceTracker';
 import { barclayExteriorLevel } from '@/world/levels/barclayExterior.level';
+import { loadLevelModule } from '@/world/levels/LevelRegistry';
+import {
+  BARCLAY_EXTERIOR_BLUEPRINTS,
+  BARCLAY_EXTERIOR_MATERIAL_PACKS,
+  barclayExteriorModule,
+} from '@/world/packs/barclayExterior.pack';
+import { SHARED_PROP_BLUEPRINTS } from '@/world/packs/sharedProps.pack';
 
 function createStubMaterialLibrary(tracker: ResourceTracker): MaterialLibrary {
   const defaultMat = tracker.trackMaterial(new THREE.MeshBasicMaterial());
@@ -63,7 +66,7 @@ describe('WorldArchitecture', () => {
     physics = null;
   });
 
-  it('deduplicates repeated geometries and indexes tagged meshes across nested Blueprints', () => {
+  it('batches repeated untagged static parts into InstancedMesh while keeping tagged parts individual', () => {
     tracker = new ResourceTracker();
     const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
 
@@ -88,8 +91,22 @@ describe('WorldArchitecture', () => {
     const result = builder.build(rootBlueprint);
 
     expect(result.meshCount).toBe(7);
+    expect(result.instancedBatchCount).toBe(1);
+    expect(result.drawCallCount).toBe(5);
     expect(result.geometryCacheSize).toBe(3);
     expect(result.taggedMeshes.get(PART_TAG.water)).toHaveLength(3);
+
+    // Negative determinant (mirrored scale) falls back cleanly to individual Mesh instances
+    const mirrored = builder.build({
+      name: 'MirroredPair',
+      parts: [
+        box([1, 2, 1], 'barclayLimestone', { pos: [-2, 1, 0] }),
+        box([1, 2, 1], 'barclayLimestone', { pos: [2, 1, 0], scale: [-1, 1, 1] }),
+      ],
+    });
+    expect(mirrored.meshCount).toBe(2);
+    expect(mirrored.instancedBatchCount).toBe(0);
+    expect(mirrored.drawCallCount).toBe(2);
   });
 
   it('transforms nested rotated and scaled colliders into Rapier world space', async () => {
@@ -174,17 +191,24 @@ describe('WorldArchitecture', () => {
     expect(prompts).toEqual(['Press E · Enter 10 Barclay Lobby', null]);
   });
 
-  it('validates every registered blueprint, MaterialId reference, and sign label', () => {
+  it('validates every pack blueprint, MaterialId reference, sign label, and async LevelRegistry loader', async () => {
     tracker = new ResourceTracker();
-    const realMaterials = new MaterialLibrary(tracker);
+    const loadedModule = await loadLevelModule(LEVEL_ID.barclayExterior);
+    expect(loadedModule).toBe(barclayExteriorModule);
+
+    const realMaterials = new MaterialLibrary(tracker, BARCLAY_EXTERIOR_MATERIAL_PACKS);
+    const registry = new PrefabRegistry({
+      ...SHARED_PROP_BLUEPRINTS,
+      ...BARCLAY_EXTERIOR_BLUEPRINTS,
+    });
     const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
 
-    const blueprintIds = Object.keys(BLUEPRINT_FACTORIES) as BlueprintId[];
-    expect(blueprintIds.length).toBeGreaterThanOrEqual(25);
+    const blueprintIds = registry.ids();
+    expect(blueprintIds.length).toBeGreaterThanOrEqual(41);
 
     for (const id of blueprintIds) {
-      expect(defaultPrefabRegistry.has(id)).toBe(true);
-      const bp = defaultPrefabRegistry.get(id);
+      expect(registry.has(id)).toBe(true);
+      const bp = registry.get(id);
       expect(bp.name.length).toBeGreaterThan(0);
 
       const built = builder.build(bp);
@@ -220,8 +244,9 @@ describe('WorldArchitecture', () => {
     });
     expect(marqueeKey).not.toBe(standardKey);
 
+    const registry = new PrefabRegistry(barclayExteriorModule.blueprintFactories);
     const fourSeasonsParts: MeshPartSpec[] = [];
-    collectPartMaterials(defaultPrefabRegistry.get('four-seasons-hotel'), fourSeasonsParts);
+    collectPartMaterials(registry.get('four-seasons-hotel'), fourSeasonsParts);
     const marqueePart = fourSeasonsParts.find(
       (part) => typeof part.material !== 'string' && part.material.sign.label === 'FOUR SEASONS',
     );
@@ -231,11 +256,15 @@ describe('WorldArchitecture', () => {
     }
   });
 
-  it('validates barclayExteriorLevel unique IDs, tagged water meshes, and walkable entrances', async () => {
+  it('validates barclayExteriorLevel unique IDs, batched draw calls, tagged water meshes, and walkable entrances', async () => {
     const rapier = await initRapier();
     physics = new PhysicsWorld(rapier);
     tracker = new ResourceTracker();
+    const registry = new PrefabRegistry(barclayExteriorModule.blueprintFactories);
     const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+
+    expect(barclayExteriorLevel.zoneKind).toBe('exterior');
+    expect(barclayExteriorLevel.spawnPoints?.['from-10-barclay-lobby']).toBeDefined();
 
     const placementIds = barclayExteriorLevel.placements.map((p) => p.id);
     expect(new Set(placementIds).size).toBe(placementIds.length);
@@ -255,13 +284,17 @@ describe('WorldArchitecture', () => {
     const levelBlueprint: Blueprint = {
       name: `${barclayExteriorLevel.id}_TestRoot`,
       children: barclayExteriorLevel.placements.map((p) =>
-        child(defaultPrefabRegistry.get(p.blueprintId), p.pos, p.rot, p.scale),
+        child(registry.get(p.blueprintId), p.pos, p.rot, p.scale),
       ),
     };
 
     const built = builder.build(levelBlueprint, physics);
     builder.buildStaticColliders(barclayExteriorLevel.boundaryColliders, physics);
     physics.step(0);
+
+    // InstancedMesh batching cuts static architectural draw calls by >50%
+    expect(built.instancedBatchCount).toBeGreaterThan(20);
+    expect(built.drawCallCount).toBeLessThan(built.meshCount * 0.5);
 
     // 10 Barclay fountain + Public Plaza fountains + City Hall Jacob Wrey Mould Fountain pools
     expect((built.taggedMeshes.get(PART_TAG.water) ?? []).length).toBeGreaterThanOrEqual(5);

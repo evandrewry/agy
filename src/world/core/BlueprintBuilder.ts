@@ -15,6 +15,8 @@ export interface BlueprintBuildResult {
   root: THREE.Group;
   taggedMeshes: Map<PartTag, THREE.Mesh[]>;
   meshCount: number;
+  drawCallCount: number;
+  instancedBatchCount: number;
   geometryCacheSize: number;
   colliderCount: number;
 }
@@ -24,16 +26,44 @@ interface PendingCollider {
   spec: ColliderSpec;
 }
 
+interface PendingStaticPart {
+  node: THREE.Object3D;
+  part: MeshPartSpec;
+  geomKey: string;
+  geom: THREE.BufferGeometry;
+  material: THREE.Material;
+}
+
+interface StaticBatchEntry {
+  node: THREE.Object3D;
+  part: MeshPartSpec;
+  worldMatrix: THREE.Matrix4;
+}
+
+interface StaticBatchBucket {
+  geom: THREE.BufferGeometry;
+  material: THREE.Material;
+  castShadow: boolean;
+  receiveShadow: boolean;
+  entries: StaticBatchEntry[];
+}
+
 const _decompPos = new THREE.Vector3();
 const _decompQuat = new THREE.Quaternion();
 const _decompScale = new THREE.Vector3();
 const _worldCenter = new THREE.Vector3();
 const _localQuat = new THREE.Quaternion();
 const _euler = new THREE.Euler();
+const _localPos = new THREE.Vector3();
+const _localScale = new THREE.Vector3();
+const _batchQuat = new THREE.Quaternion();
+const _batchEuler = new THREE.Euler();
+const _localMatrix = new THREE.Matrix4();
 
 /**
  * Instantiates declarative Blueprint trees into optimized Three.js hierarchies
- * with automatic BufferGeometry deduplication and world-transformed Rapier colliders.
+ * with automatic BufferGeometry deduplication, static InstancedMesh draw-call
+ * batching, and world-transformed Rapier colliders.
  */
 export class BlueprintBuilder {
   private readonly tracker: ResourceTracker;
@@ -53,9 +83,16 @@ export class BlueprintBuilder {
   build(blueprint: Blueprint, physics?: PhysicsWorld): BlueprintBuildResult {
     const taggedMeshes = new Map<PartTag, THREE.Mesh[]>();
     const pendingColliders: PendingCollider[] = [];
-    const stats = { meshCount: 0 };
+    const pendingStaticParts: PendingStaticPart[] = [];
+    const stats = { meshCount: 0, individualMeshCount: 0, instancedBatchCount: 0 };
 
-    const root = this.buildNode(blueprint, taggedMeshes, pendingColliders, stats);
+    const root = this.buildNode(
+      blueprint,
+      taggedMeshes,
+      pendingColliders,
+      pendingStaticParts,
+      stats,
+    );
     root.updateMatrixWorld(true);
 
     let colliderCount = 0;
@@ -66,10 +103,82 @@ export class BlueprintBuilder {
       }
     }
 
+    const materialIds = new Map<THREE.Material, number>();
+    const getMaterialId = (mat: THREE.Material): number => {
+      let id = materialIds.get(mat);
+      if (id === undefined) {
+        id = materialIds.size;
+        materialIds.set(mat, id);
+      }
+      return id;
+    };
+
+    const buckets = new Map<string, StaticBatchBucket>();
+    for (const entry of pendingStaticParts) {
+      const { part, geomKey, geom, material, node } = entry;
+      const p = part.pos;
+      const r = part.rot;
+      const s = part.scale;
+      _localPos.set(p ? p[0] : 0, p ? p[1] : 0, p ? p[2] : 0);
+      if (r) {
+        _batchEuler.set(r[0], r[1], r[2], 'XYZ');
+        _batchQuat.setFromEuler(_batchEuler);
+      } else {
+        _batchQuat.identity();
+      }
+      _localScale.set(s ? s[0] : 1, s ? s[1] : 1, s ? s[2] : 1);
+      _localMatrix.compose(_localPos, _batchQuat, _localScale);
+
+      const worldMatrix = new THREE.Matrix4().multiplyMatrices(node.matrixWorld, _localMatrix);
+      if (worldMatrix.determinant() < 0) {
+        node.add(this.createStaticMesh(part, geom, material));
+        stats.meshCount += 1;
+        stats.individualMeshCount += 1;
+        continue;
+      }
+
+      const castShadow = Boolean(part.castShadow);
+      const receiveShadow = Boolean(part.receiveShadow);
+      const batchKey = `${geomKey}|${getMaterialId(material)}|${castShadow ? 1 : 0}|${receiveShadow ? 1 : 0}`;
+      let bucket = buckets.get(batchKey);
+      if (!bucket) {
+        bucket = { geom, material, castShadow, receiveShadow, entries: [] };
+        buckets.set(batchKey, bucket);
+      }
+      bucket.entries.push({ node, part, worldMatrix });
+    }
+
+    for (const bucket of buckets.values()) {
+      if (bucket.entries.length === 1) {
+        const only = bucket.entries[0];
+        only.node.add(this.createStaticMesh(only.part, bucket.geom, bucket.material));
+        stats.meshCount += 1;
+        stats.individualMeshCount += 1;
+        continue;
+      }
+
+      const instanced = this.tracker.trackDisposable(
+        new THREE.InstancedMesh(bucket.geom, bucket.material, bucket.entries.length),
+      );
+      instanced.castShadow = bucket.castShadow;
+      instanced.receiveShadow = bucket.receiveShadow;
+      for (let i = 0; i < bucket.entries.length; i += 1) {
+        instanced.setMatrixAt(i, bucket.entries[i].worldMatrix);
+      }
+      instanced.instanceMatrix.needsUpdate = true;
+      instanced.computeBoundingBox();
+      instanced.computeBoundingSphere();
+      root.add(instanced);
+      stats.meshCount += bucket.entries.length;
+      stats.instancedBatchCount += 1;
+    }
+
     return {
       root,
       taggedMeshes,
       meshCount: stats.meshCount,
+      drawCallCount: stats.individualMeshCount + stats.instancedBatchCount,
+      instancedBatchCount: stats.instancedBatchCount,
       geometryCacheSize: this.geometryCache.size,
       colliderCount,
     };
@@ -88,38 +197,49 @@ export class BlueprintBuilder {
     return count;
   }
 
+  private createStaticMesh(
+    part: MeshPartSpec,
+    geom: THREE.BufferGeometry,
+    mat: THREE.Material,
+  ): THREE.Mesh {
+    const mesh = new THREE.Mesh(geom, mat);
+    if (part.pos) mesh.position.set(part.pos[0], part.pos[1], part.pos[2]);
+    if (part.rot) mesh.rotation.set(part.rot[0], part.rot[1], part.rot[2]);
+    if (part.scale) mesh.scale.set(part.scale[0], part.scale[1], part.scale[2]);
+    if (part.castShadow) mesh.castShadow = true;
+    if (part.receiveShadow) mesh.receiveShadow = true;
+    return mesh;
+  }
+
   private buildNode(
     blueprint: Blueprint,
     taggedMeshes: Map<PartTag, THREE.Mesh[]>,
     pendingColliders: PendingCollider[],
-    stats: { meshCount: number },
+    pendingStaticParts: PendingStaticPart[],
+    stats: { meshCount: number; individualMeshCount: number },
   ): THREE.Group {
     const group = new THREE.Group();
     group.name = blueprint.name;
 
     if (blueprint.parts) {
       for (const part of blueprint.parts) {
-        const geom = this.getOrCreateGeometry(part);
+        const { key: geomKey, geometry: geom } = this.getOrCreateGeometry(part);
         const mat = this.materials.get(part.material);
-        const mesh = new THREE.Mesh(geom, mat);
-
-        if (part.pos) mesh.position.set(part.pos[0], part.pos[1], part.pos[2]);
-        if (part.rot) mesh.rotation.set(part.rot[0], part.rot[1], part.rot[2]);
-        if (part.scale) mesh.scale.set(part.scale[0], part.scale[1], part.scale[2]);
-        if (part.castShadow) mesh.castShadow = true;
-        if (part.receiveShadow) mesh.receiveShadow = true;
 
         if (part.tag) {
+          const mesh = this.createStaticMesh(part, geom, mat);
           let list = taggedMeshes.get(part.tag);
           if (!list) {
             list = [];
             taggedMeshes.set(part.tag, list);
           }
           list.push(mesh);
+          group.add(mesh);
+          stats.meshCount += 1;
+          stats.individualMeshCount += 1;
+        } else {
+          pendingStaticParts.push({ node: group, part, geomKey, geom, material: mat });
         }
-
-        group.add(mesh);
-        stats.meshCount += 1;
       }
     }
 
@@ -157,6 +277,7 @@ export class BlueprintBuilder {
           childSpec.blueprint,
           taggedMeshes,
           pendingColliders,
+          pendingStaticParts,
           stats,
         );
         if (childSpec.pos) {
@@ -233,10 +354,13 @@ export class BlueprintBuilder {
     return mat;
   }
 
-  private getOrCreateGeometry(part: MeshPartSpec): THREE.BufferGeometry {
+  private getOrCreateGeometry(part: MeshPartSpec): {
+    key: string;
+    geometry: THREE.BufferGeometry;
+  } {
     const key = this.geometryKey(part);
     const cached = this.geometryCache.get(key);
-    if (cached) return cached;
+    if (cached) return { key, geometry: cached };
 
     let geometry: THREE.BufferGeometry;
     switch (part.kind) {
@@ -336,7 +460,7 @@ export class BlueprintBuilder {
 
     const tracked = this.tracker.trackGeometry(geometry);
     this.geometryCache.set(key, tracked);
-    return tracked;
+    return { key, geometry: tracked };
   }
 
   private geometryKey(part: MeshPartSpec): string {

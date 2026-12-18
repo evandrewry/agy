@@ -8,6 +8,7 @@ export class ResourceTracker {
   private readonly geometries = new Set<THREE.BufferGeometry>();
   private readonly materials = new Set<THREE.Material>();
   private readonly textures = new Set<THREE.Texture>();
+  private readonly disposables = new Set<{ dispose(): void }>();
 
   trackGeometry<T extends THREE.BufferGeometry>(geometry: T): T {
     this.geometries.add(geometry);
@@ -24,7 +25,17 @@ export class ResourceTracker {
     return texture;
   }
 
+  trackDisposable<T extends { dispose(): void }>(resource: T): T {
+    this.disposables.add(resource);
+    return resource;
+  }
+
   disposeAll(): void {
+    for (const disposable of this.disposables) {
+      disposable.dispose();
+    }
+    this.disposables.clear();
+
     for (const geometry of this.geometries) {
       geometry.dispose();
     }
