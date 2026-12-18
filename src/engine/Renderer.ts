@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RetroPostProcess, type RetroPostOptions } from '@/engine/RetroPostProcess';
 import type { RenderStats, ShadowQuality } from '@/types/game';
 
 export class WebGLUnavailableError extends Error {
@@ -31,6 +32,7 @@ export class Renderer {
   readonly webgl: THREE.WebGLRenderer;
   private readonly canvas: HTMLCanvasElement;
   private readonly container: HTMLElement;
+  private readonly postProcess: RetroPostProcess;
   private readonly resizeObserver: ResizeObserver | null = null;
   private readonly onResizeCallback?: (width: number, height: number) => void;
   private readonly onContextLostCallback?: () => void;
@@ -59,7 +61,7 @@ export class Renderer {
     try {
       this.webgl = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: false,
         powerPreference: 'high-performance',
       });
     } catch (err) {
@@ -69,11 +71,11 @@ export class Renderer {
     }
 
     this.webgl.outputColorSpace = THREE.SRGBColorSpace;
-    this.webgl.toneMapping = THREE.ACESFilmicToneMapping;
-    this.webgl.toneMappingExposure = 1.05;
+    this.webgl.toneMapping = THREE.NoToneMapping;
     this.webgl.shadowMap.type = THREE.PCFShadowMap;
     this.webgl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
+    this.postProcess = new RetroPostProcess(this.webgl);
     this.applyShadowState();
     this.resize();
 
@@ -100,15 +102,21 @@ export class Renderer {
     this.applyShadowState();
   }
 
+  setRetroMode(options: RetroPostOptions): void {
+    this.postProcess.setOptions(options);
+  }
+
   render(scene: THREE.Scene, camera: THREE.Camera): void {
-    this.webgl.render(scene, camera);
+    this.postProcess.render(this.webgl, scene, camera);
   }
 
   resize(): void {
     const width = Math.max(1, this.container.clientWidth || window.innerWidth);
     const height = Math.max(1, this.container.clientHeight || window.innerHeight);
-    this.webgl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    this.webgl.setPixelRatio(pixelRatio);
     this.webgl.setSize(width, height, false);
+    this.postProcess.resize(width, height, pixelRatio);
     this.onResizeCallback?.(width, height);
   }
 
@@ -127,6 +135,7 @@ export class Renderer {
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost);
     this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored);
     this.resizeObserver?.disconnect();
+    this.postProcess.dispose();
     this.webgl.dispose();
   }
 
@@ -153,7 +162,7 @@ export class Renderer {
   private supportsWebGL2(canvas: HTMLCanvasElement): boolean {
     try {
       const ctx = canvas.getContext('webgl2', {
-        antialias: true,
+        antialias: false,
         powerPreference: 'high-performance',
       });
       return ctx !== null;

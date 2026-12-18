@@ -45,6 +45,8 @@ describe('SettingsStore', () => {
       sfxVolume: 2.0,
       invertY: true,
       shadowQuality: 'high',
+      retroResolution: false,
+      retroDither: false,
     });
 
     expect(updated.mouseSensitivity).toBe(3.0);
@@ -52,6 +54,8 @@ describe('SettingsStore', () => {
     expect(updated.sfxVolume).toBe(1);
     expect(updated.invertY).toBe(true);
     expect(updated.shadowQuality).toBe('high');
+    expect(updated.retroResolution).toBe(false);
+    expect(updated.retroDither).toBe(false);
     expect(onChanged).toHaveBeenCalledTimes(1);
 
     const reloaded = new SettingsStore(undefined, storage);
@@ -69,7 +73,12 @@ describe('SettingsStore', () => {
   it('resets back to default settings', () => {
     const storage = new MemoryStorage();
     const store = new SettingsStore(undefined, storage);
-    store.update({ muted: true, mouseSensitivity: 2.5 });
+    store.update({
+      muted: true,
+      mouseSensitivity: 2.5,
+      retroResolution: false,
+      retroDither: false,
+    });
     const reset = store.reset();
     expect(reset).toEqual(DEFAULT_SETTINGS);
   });

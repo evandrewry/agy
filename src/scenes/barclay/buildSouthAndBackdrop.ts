@@ -3,26 +3,30 @@ import * as THREE from 'three';
 
 import type { PhysicsWorld } from '@/physics/PhysicsWorld';
 import {
+  createBarclayLimestoneTexture,
   createFederalLimestoneTexture,
+  createGrassTexture,
   createSevenWtcGlassTexture,
   createStPetersGraniteTexture,
+  createTowerWindowEmissiveTexture,
   createTransportationFacadeTexture,
+  createWoodSlatTexture,
 } from '@/scenes/barclay/BarclayTextures';
+import { buildRetroTree, createRetroTreeAssets } from '@/scenes/barclay/buildRetroTree';
 import type { ResourceTracker } from '@/scenes/barclay/ResourceTracker';
 
 /**
  * Builds the remaining South-side neighbors flanking 10 Barclay Street and the
  * cross-street urban bookends across Broadway (East) and Church Street (West):
- * - 225 Broadway (Transportation Building) at x in [+19, +48]
- * - 22 Barclay Street (St. Peter's Roman Catholic Church) at x in [-46, -19] with 5 climbable steps & 6 Ionic columns
- * - East across Broadway: City Hall Park lawn, fence, trees, and City Hall silhouette
- * - West across Church Street: 90 Church St, 100 Church St, 7 WTC, and One WTC spire
+ * - 225 Broadway (Transportation Building) with pixel brick & dusk windows
+ * - 22 Barclay Street (St. Peter's Roman Catholic Church) with weathered Quincy granite steps & 6 Ionic columns
+ * - East across Broadway: City Hall Park pixel lawn, fence, retro pixel-card trees, & City Hall silhouette
+ * - West across Church Street: 90 Church St, 100 Church St, 7 WTC, & One WTC spire with dusk glow
  */
 export function buildSouthAndBackdrop(
   parent: THREE.Group,
   physics: PhysicsWorld,
   tracker: ResourceTracker,
-  anisotropy: number,
 ): RAPIER.Collider[] {
   const group = new THREE.Group();
   group.name = 'South_Flanks_And_Backdrop';
@@ -41,6 +45,8 @@ export function buildSouthAndBackdrop(
     colliders.push(collider);
   };
 
+  const treeAssets = createRetroTreeAssets(tracker);
+
   // =========================================================================
   // 1. 225 BROADWAY (Transportation Building, x in [+19, +48], ~156m)
   // =========================================================================
@@ -48,30 +54,37 @@ export function buildSouthAndBackdrop(
   transGroup.name = '225_Broadway_Transportation';
   group.add(transGroup);
 
+  const limestoneTex = createBarclayLimestoneTexture(tracker, 3, 2);
   const transLimestoneMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xddd0bc,
-      roughness: 0.74,
+      map: limestoneTex,
+      color: 0xd9cbb5,
+      roughness: 0.82,
       metalness: 0.04,
+      flatShading: true,
     }),
   );
-  const transShaftTex = createTransportationFacadeTexture(tracker, anisotropy, 5, 13);
+  const transShaftTex = createTransportationFacadeTexture(tracker, 5, 13);
+  const transGlowTex = createTowerWindowEmissiveTexture(tracker, 4, 8, 404, 3, 7);
   const transShaftMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: transShaftTex,
-      roughness: 0.68,
-      metalness: 0.06,
+      emissive: 0xffc675,
+      emissiveMap: transGlowTex,
+      emissiveIntensity: 0.65,
+      roughness: 0.78,
+      metalness: 0.05,
     }),
   );
   const darkMetalMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x2a2f36,
-      roughness: 0.42,
-      metalness: 0.72,
+      color: 0x24282e,
+      roughness: 0.52,
+      metalness: 0.65,
+      flatShading: true,
     }),
   );
 
-  // Ground arched podium (y = 0..10m)
   const transPodium = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(29.0, 10.0, 20.4)),
     transLimestoneMat,
@@ -81,14 +94,13 @@ export function buildSouthAndBackdrop(
   transPodium.receiveShadow = true;
   transGroup.add(transPodium);
 
-  // Ground storefront window bays facing Barclay St (-Z)
   const transStoreGlassMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: 0x2f3b47,
-      emissive: 0x7a5c32,
-      emissiveIntensity: 0.28,
-      roughness: 0.22,
-      metalness: 0.3,
+      emissive: 0x99703b,
+      emissiveIntensity: 0.48,
+      roughness: 0.28,
+      metalness: 0.25,
     }),
   );
   const storefrontGeom = tracker.trackGeometry(new THREE.BoxGeometry(4.4, 6.4, 0.24));
@@ -98,7 +110,6 @@ export function buildSouthAndBackdrop(
     transGroup.add(sf);
   }
 
-  // Main Renaissance Revival shaft (y = 10..96m) & setbacks (y = 96..156m)
   const transShaft = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(28.4, 86.0, 19.6)),
     transShaftMat,
@@ -126,45 +137,51 @@ export function buildSouthAndBackdrop(
 
   // =========================================================================
   // 2. ST. PETER'S ROMAN CATHOLIC CHURCH (22 Barclay St, x in [-46, -19])
-  //    1836 Greek Revival granite temple-front, 5 climbable steps, 6 Ionic columns
   // =========================================================================
   const churchGroup = new THREE.Group();
   churchGroup.name = 'St_Peters_Church';
   group.add(churchGroup);
 
-  const graniteTex = createStPetersGraniteTexture(tracker, anisotropy, 4, 2);
+  const graniteTex = createStPetersGraniteTexture(tracker, 4, 2);
   const churchGraniteMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: graniteTex,
-      roughness: 0.72,
-      metalness: 0.05,
+      roughness: 0.84,
+      metalness: 0.04,
+      flatShading: true,
     }),
   );
+  const stepGraniteTex = createStPetersGraniteTexture(tracker, 2, 1);
   const smoothGraniteMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xa5a9ad,
-      roughness: 0.56,
-      metalness: 0.06,
+      map: stepGraniteTex,
+      color: 0xb2b6ba,
+      roughness: 0.72,
+      metalness: 0.05,
+      flatShading: true,
     }),
   );
+  const woodTex = createWoodSlatTexture(tracker, 1, 2);
   const darkWoodMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x3b2618,
-      roughness: 0.64,
-      metalness: 0.08,
+      map: woodTex,
+      color: 0x5c4230,
+      roughness: 0.78,
+      metalness: 0.06,
+      flatShading: true,
     }),
   );
   const goldMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: 0xd9b359,
       emissive: 0x6b5119,
-      emissiveIntensity: 0.3,
-      roughness: 0.28,
-      metalness: 0.85,
+      emissiveIntensity: 0.35,
+      roughness: 0.34,
+      metalness: 0.82,
+      flatShading: true,
     }),
   );
 
-  // Five Climbable Granite Steps (z = 9.75..12.50, y = 0.16..1.06m, width x in [-40.5, -24.5])
   const stepWidth = 16.0;
   for (let i = 0; i < 5; i += 1) {
     const stepTopY = 0.34 + i * 0.18;
@@ -189,7 +206,6 @@ export function buildSouthAndBackdrop(
     );
   }
 
-  // Portico Upper Granite Platform (z = 12.50..15.8, y = 1.06m)
   const porticoDeck = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(20.8, 1.06, 3.6)),
     smoothGraniteMat,
@@ -199,7 +215,6 @@ export function buildSouthAndBackdrop(
   churchGroup.add(porticoDeck);
   addStaticBox(-32.5, 0.53, 14.15, 10.4, 0.53, 1.8);
 
-  // Black Wrought-Iron Stair Handrails (center + flanking)
   const railPostGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6));
   const railBarGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.05, 0.05, 2.95));
   for (const rx of [-40.1, -32.5, -24.9]) {
@@ -217,9 +232,9 @@ export function buildSouthAndBackdrop(
     churchGroup.add(bar);
   }
 
-  // Six Monumental Smooth Pale-Gray Granite Ionic Columns (z = 12.95)
+  // Six Monumental Faceted Granite Ionic Columns
   const colBaseGeom = tracker.trackGeometry(new THREE.BoxGeometry(1.15, 0.42, 1.15));
-  const colShaftGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.42, 0.5, 8.6, 16));
+  const colShaftGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.42, 0.5, 8.6, 8));
   const colCapitalGeom = tracker.trackGeometry(new THREE.BoxGeometry(1.22, 0.52, 1.08));
   const columnXs = [-39.0, -36.4, -33.8, -31.2, -28.6, -26.0];
 
@@ -241,7 +256,6 @@ export function buildSouthAndBackdrop(
     addStaticBox(cx, 5.5, 12.95, 0.55, 4.5, 0.55);
   }
 
-  // Main Sanctuary Granite Nave Building (z = 15.6..31.0, width x in [-43, -19.5], height ~16.5m)
   const naveBody = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(23.5, 14.2, 16.0)),
     churchGraniteMat,
@@ -251,7 +265,6 @@ export function buildSouthAndBackdrop(
   naveBody.receiveShadow = true;
   churchGroup.add(naveBody);
 
-  // Three Dark-Wood Sanctuary Double Doors inside the Portico
   const doorGeom = tracker.trackGeometry(new THREE.BoxGeometry(2.1, 4.1, 0.28));
   const lintelGeom = tracker.trackGeometry(new THREE.BoxGeometry(2.6, 0.45, 0.42));
   for (const dx of [-36.4, -32.5, -28.6]) {
@@ -264,7 +277,6 @@ export function buildSouthAndBackdrop(
     churchGroup.add(lintel);
   }
 
-  // Classical Portico Entablature & Broad Triangular Pediment + Gold Cross
   const churchArchitrave = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(20.6, 1.5, 4.6)),
     smoothGraniteMat,
@@ -290,9 +302,8 @@ export function buildSouthAndBackdrop(
   pedimentMesh.castShadow = true;
   churchGroup.add(pedimentMesh);
 
-  // Niche Plaque & Gold Cross on Apex
   const nicheOval = new THREE.Mesh(
-    tracker.trackGeometry(new THREE.CylinderGeometry(0.85, 0.85, 0.25, 16)),
+    tracker.trackGeometry(new THREE.CylinderGeometry(0.85, 0.85, 0.25, 10)),
     churchGraniteMat,
   );
   nicheOval.rotation.x = Math.PI * 0.5;
@@ -313,7 +324,6 @@ export function buildSouthAndBackdrop(
   crossH.position.set(-32.5, 16.85, 12.5);
   churchGroup.add(crossH);
 
-  // Low Granite Curb + Black Wrought-Iron Perimeter Fence along West Church St Yard (x in [-46, -42.5])
   const yardCurb = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(5.6, 0.45, 20.5)),
     smoothGraniteMat,
@@ -345,10 +355,11 @@ export function buildSouthAndBackdrop(
   chpGroup.name = 'City_Hall_Park';
   group.add(chpGroup);
 
+  const grassTex = createGrassTexture(tracker, 10, 14);
   const lawnMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x4b7741,
-      roughness: 0.92,
+      map: grassTex,
+      roughness: 0.94,
     }),
   );
   const parkLawn = new THREE.Mesh(
@@ -359,7 +370,6 @@ export function buildSouthAndBackdrop(
   parkLawn.receiveShadow = true;
   chpGroup.add(parkLawn);
 
-  // Park Perimeter Granite Wall & Black Iron Fence + Stone Piers facing Broadway (x = 68.5)
   const parkCurb = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(0.65, 0.55, 72.0)),
     smoothGraniteMat,
@@ -381,16 +391,8 @@ export function buildSouthAndBackdrop(
     chpGroup.add(pier);
   }
 
-  // Park Trees (no shadows on foliage)
-  const parkTrunkMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ color: 0x56473a, roughness: 0.92 }),
-  );
-  const parkLeafMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ color: 0x4d7e3c, roughness: 0.85 }),
-  );
-  const pTrunkGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.24, 0.34, 5.2, 8));
-  const pCrownGeom = tracker.trackGeometry(new THREE.DodecahedronGeometry(3.6, 1));
-  for (const [tx, tz] of [
+  // Retro Pixel-Card Park Trees
+  const parkTreeCoords = [
     [74, -22],
     [76, -8],
     [75, 10],
@@ -398,20 +400,18 @@ export function buildSouthAndBackdrop(
     [86, -15],
     [87, 15],
     [90, 0],
-  ] as const) {
-    const t = new THREE.Mesh(pTrunkGeom, parkTrunkMat);
-    t.position.set(tx, 2.7, tz);
-    chpGroup.add(t);
+  ] as const;
+  parkTreeCoords.forEach(([tx, tz], idx) => {
+    buildRetroTree(chpGroup, treeAssets, tx, 0.2, tz, 1.35, idx % 3 === 0);
+  });
 
-    const c = new THREE.Mesh(pCrownGeom, parkLeafMat);
-    c.scale.set(1.15, 0.85, 1.15);
-    c.position.set(tx, 7.1, tz);
-    chpGroup.add(c);
-  }
-
-  // Historic City Hall Classical Building Silhouette across Park (x = +106)
   const cityHallMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ color: 0xe3ddcf, roughness: 0.72 }),
+    new THREE.MeshStandardMaterial({
+      map: limestoneTex,
+      color: 0xe3ddcf,
+      roughness: 0.78,
+      flatShading: true,
+    }),
   );
   const chBody = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(16.0, 18.0, 44.0)),
@@ -421,7 +421,7 @@ export function buildSouthAndBackdrop(
   chpGroup.add(chBody);
 
   const chCupola = new THREE.Mesh(
-    tracker.trackGeometry(new THREE.CylinderGeometry(2.6, 3.4, 12.0, 12)),
+    tracker.trackGeometry(new THREE.CylinderGeometry(2.6, 3.4, 12.0, 8)),
     cityHallMat,
   );
   chCupola.position.set(104.0, 23.0, 0);
@@ -429,18 +429,20 @@ export function buildSouthAndBackdrop(
 
   // =========================================================================
   // 4. WEST ACROSS CHURCH STREET: 90 CHURCH, 100 CHURCH, 7 WTC & ONE WTC
-  //    (castShadow = false)
   // =========================================================================
   const westGroup = new THREE.Group();
   westGroup.name = 'West_Church_Street_Backdrop';
   group.add(westGroup);
 
-  // 90 Church Street (Federal Office Building, x in [-94, -68], z in [-44, -8])
-  const fedTex = createFederalLimestoneTexture(tracker, anisotropy, 6, 8);
+  const fedTex = createFederalLimestoneTexture(tracker, 6, 8);
+  const fedGlow = createTowerWindowEmissiveTexture(tracker, 6, 8, 505, 3, 4);
   const fedMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: fedTex,
-      roughness: 0.72,
+      emissive: 0xffc675,
+      emissiveMap: fedGlow,
+      emissiveIntensity: 0.55,
+      roughness: 0.78,
       metalness: 0.06,
     }),
   );
@@ -458,12 +460,17 @@ export function buildSouthAndBackdrop(
   fedPenthouse.position.set(-81.0, 78.0, -26.0);
   westGroup.add(fedPenthouse);
 
-  // 100 Church Street / Southwest Corner Office Building (x in [-96, -68], z in [+10, +46])
+  const office100Tex = createSevenWtcGlassTexture(tracker, 5, 10);
+  const office100Glow = createTowerWindowEmissiveTexture(tracker, 6, 10, 541, 3, 6);
   const office100Mat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x3b444f,
-      roughness: 0.34,
-      metalness: 0.45,
+      map: office100Tex,
+      color: 0x4e5966,
+      emissive: 0xffca80,
+      emissiveMap: office100Glow,
+      emissiveIntensity: 0.62,
+      roughness: 0.42,
+      metalness: 0.4,
     }),
   );
   const office100 = new THREE.Mesh(
@@ -473,13 +480,16 @@ export function buildSouthAndBackdrop(
   office100.position.set(-82.0, 43.0, 28.0);
   westGroup.add(office100);
 
-  // 7 World Trade Center (52 stories, silver-blue reflective glass behind 90 Church)
-  const sevenTex = createSevenWtcGlassTexture(tracker, anisotropy, 6, 16);
+  const sevenTex = createSevenWtcGlassTexture(tracker, 6, 16);
+  const sevenGlow = createTowerWindowEmissiveTexture(tracker, 6, 12, 606, 3, 8);
   const sevenMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: sevenTex,
-      roughness: 0.18,
-      metalness: 0.58,
+      emissive: 0xffcf88,
+      emissiveMap: sevenGlow,
+      emissiveIntensity: 0.6,
+      roughness: 0.28,
+      metalness: 0.5,
     }),
   );
   const sevenWtc = new THREE.Mesh(
@@ -489,12 +499,16 @@ export function buildSouthAndBackdrop(
   sevenWtc.position.set(-122.0, 96.0, -28.0);
   westGroup.add(sevenWtc);
 
-  // One World Trade Center Spire Silhouette on Southwest Skyline (within 560m farPlane!)
+  const oneWtcTex = createSevenWtcGlassTexture(tracker, 4, 16);
   const oneWtcMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x7ba4ca,
-      roughness: 0.18,
-      metalness: 0.65,
+      map: oneWtcTex,
+      color: 0x89b3d9,
+      emissive: 0x628eb8,
+      emissiveIntensity: 0.35,
+      roughness: 0.25,
+      metalness: 0.55,
+      flatShading: true,
     }),
   );
   const oneWtcBody = new THREE.Mesh(
@@ -505,9 +519,18 @@ export function buildSouthAndBackdrop(
   oneWtcBody.position.set(-148.0, 145.0, 42.0);
   westGroup.add(oneWtcBody);
 
+  const spireGlowMat = tracker.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: 0xc8ccd1,
+      emissive: 0xdbeeff,
+      emissiveIntensity: 0.55,
+      roughness: 0.4,
+      flatShading: true,
+    }),
+  );
   const oneWtcSpire = new THREE.Mesh(
-    tracker.trackGeometry(new THREE.CylinderGeometry(0.45, 1.8, 72.0, 8)),
-    smoothGraniteMat,
+    tracker.trackGeometry(new THREE.CylinderGeometry(0.45, 1.8, 72.0, 6)),
+    spireGlowMat,
   );
   oneWtcSpire.position.set(-148.0, 326.0, 42.0);
   westGroup.add(oneWtcSpire);

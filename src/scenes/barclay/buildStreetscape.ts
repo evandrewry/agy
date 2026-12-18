@@ -4,23 +4,26 @@ import * as THREE from 'three';
 import type { PhysicsWorld } from '@/physics/PhysicsWorld';
 import {
   createAsphaltRoadTexture,
+  createCarBodyTexture,
+  createGlowHaloTexture,
   createSidewalkTexture,
+  createStPetersGraniteTexture,
   createStreetSignTexture,
 } from '@/scenes/barclay/BarclayTextures';
+import { buildRetroTree, createRetroTreeAssets } from '@/scenes/barclay/buildRetroTree';
 import type { ResourceTracker } from '@/scenes/barclay/ResourceTracker';
 
 /**
- * Builds the Manhattan streetscape for Barclay Street between Broadway and Church Street:
- * - Barclay St westbound one-way roadway + Broadway & Church St intersections + zebra crosswalks
- * - Pedestrian sidewalks + granite curbs (leaving North plaza entrance at z=-9.75 wide open)
- * - NYC black cast-iron pendant streetlamps, curbed trees, DOT green signs, ONE WAY <- signs
- * - Fire hydrants, Citi Bike dock, curbside NYC Yellow Cab & town car, boundary colliders
+ * Builds the Manhattan streetscape in crisp retro pixel-art aesthetic:
+ * - Coarse tarmac roadways, zebra crosswalks, pixel concrete sidewalks & granite curbs
+ * - NYC black cast-iron streetlamps with warm additive pixel halo sprites
+ * - Low-poly pixel-card Honey Locust street trees
+ * - Textured NYC Yellow Cab (checker stripe + headlights/taillights) & town car
  */
 export function buildStreetscape(
   parent: THREE.Group,
   physics: PhysicsWorld,
   tracker: ResourceTracker,
-  anisotropy: number,
 ): RAPIER.Collider[] {
   const group = new THREE.Group();
   group.name = 'Manhattan_Streetscape';
@@ -40,12 +43,12 @@ export function buildStreetscape(
   };
 
   // 1. Roadway Base Slab (walkable floor at y = 0.0)
-  const asphaltTex = createAsphaltRoadTexture(tracker, anisotropy, 16, 12);
+  const asphaltTex = createAsphaltRoadTexture(tracker, 16, 12);
   const asphaltMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: asphaltTex,
-      roughness: 0.84,
-      metalness: 0.04,
+      roughness: 0.9,
+      metalness: 0.03,
     }),
   );
 
@@ -58,21 +61,19 @@ export function buildStreetscape(
   group.add(baseEarth);
   addStaticBox(0, -0.5, 0, 140.0, 0.5, 100.0);
 
-  // Road Markings (crosswalks, lane dashes, Broadway double yellow)
   const paintWhiteMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xe6e4de,
-      roughness: 0.72,
+      color: 0xdedbd2,
+      roughness: 0.82,
     }),
   );
   const paintYellowMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xe0aa2b,
-      roughness: 0.68,
+      color: 0xd9a026,
+      roughness: 0.78,
     }),
   );
 
-  // Zebra crosswalk stripes on Broadway (x = +48.5) & Church St (x = -48.5) across Barclay
   const zebraBarclayGeom = tracker.trackGeometry(new THREE.BoxGeometry(2.8, 0.015, 0.55));
   for (const cx of [-49.2, 49.2]) {
     for (let z = -4.2; z <= 4.2; z += 1.2) {
@@ -82,7 +83,6 @@ export function buildStreetscape(
     }
   }
 
-  // Zebra crosswalks across Broadway & Church St aligned to North & South sidewalks
   const zebraCrossAveGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.65, 0.015, 3.0));
   for (const cz of [-7.5, 7.5]) {
     for (let x = 50.0; x <= 66.0; x += 1.4) {
@@ -97,7 +97,6 @@ export function buildStreetscape(
     }
   }
 
-  // Barclay St westbound center dashed white lane line
   const laneDashGeom = tracker.trackGeometry(new THREE.BoxGeometry(2.6, 0.014, 0.16));
   for (let x = -44; x <= 44; x += 6.5) {
     const dash = new THREE.Mesh(laneDashGeom, paintWhiteMat);
@@ -105,7 +104,6 @@ export function buildStreetscape(
     group.add(dash);
   }
 
-  // Broadway double-yellow centerline (x = 58.0) & Church St dashed lines (x = -58.0)
   const doubleYellowGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.16, 0.014, 96.0));
   for (const dx of [-0.2, 0.2]) {
     const yl = new THREE.Mesh(doubleYellowGeom, paintYellowMat);
@@ -113,23 +111,25 @@ export function buildStreetscape(
     group.add(yl);
   }
 
-  // 2. Pedestrian Sidewalks (y = 0.14m so capsules smoothly step up curbs from street!)
-  const sidewalkTex = createSidewalkTexture(tracker, anisotropy, 16, 3);
+  // 2. Pedestrian Sidewalks
+  const sidewalkTex = createSidewalkTexture(tracker, 16, 3);
   const sidewalkMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: sidewalkTex,
-      roughness: 0.78,
+      roughness: 0.86,
       metalness: 0.02,
     }),
   );
+  const graniteTex = createStPetersGraniteTexture(tracker, 12, 1);
   const graniteCurbMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x878b8f,
-      roughness: 0.56,
+      map: graniteTex,
+      color: 0x8d9296,
+      roughness: 0.68,
+      flatShading: true,
     }),
   );
 
-  // South Sidewalk (x in [-48, +48], z in [+5.25, +9.95], top y = 0.15m)
   const southWalk = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(96.0, 0.15, 4.7)),
     sidewalkMat,
@@ -146,7 +146,6 @@ export function buildStreetscape(
   southCurb.position.set(0, 0.08, 5.25);
   group.add(southCurb);
 
-  // North Sidewalk (x in [-48, +48], z in [-9.95, -5.25], top y = 0.15m)
   const northWalk = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(96.0, 0.15, 4.7)),
     sidewalkMat,
@@ -163,7 +162,6 @@ export function buildStreetscape(
   northCurb.position.set(0, 0.08, -5.25);
   group.add(northCurb);
 
-  // Wrapping East (Broadway) & West (Church St) block return sidewalks along corners
   const aveSidewalkGeom = tracker.trackGeometry(new THREE.BoxGeometry(2.6, 0.15, 22.0));
   for (const [sx, sz] of [
     [-47.3, -21.0],
@@ -178,7 +176,6 @@ export function buildStreetscape(
     addStaticBox(sx, 0.075, sz, 1.3, 0.075, 11.0);
   }
 
-  // Far sidewalks across Broadway & Church Street
   const farWalkGeom = tracker.trackGeometry(new THREE.BoxGeometry(4.0, 0.15, 92.0));
   for (const fx of [-70.0, 70.0]) {
     const fw = new THREE.Mesh(farWalkGeom, sidewalkMat);
@@ -187,28 +184,40 @@ export function buildStreetscape(
     group.add(fw);
   }
 
-  // 3. NYC Black Cast-Iron Pendant Streetlamps (castShadow = false)
+  // 3. NYC Black Cast-Iron Pendant Streetlamps + Pixel Halo Sprites
   const castIronMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: 0x1e2226,
-      roughness: 0.42,
-      metalness: 0.72,
+      roughness: 0.5,
+      metalness: 0.68,
+      flatShading: true,
     }),
   );
   const lampBulbMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: 0xfff3d1,
-      emissive: 0xffd58f,
-      emissiveIntensity: 1.15,
+      emissive: 0xffd185,
+      emissiveIntensity: 1.45,
       roughness: 0.2,
     }),
   );
+  const haloTex = createGlowHaloTexture(tracker);
+  const haloSpriteMat = tracker.trackMaterial(
+    new THREE.SpriteMaterial({
+      map: haloTex,
+      color: 0xffcb7a,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+    }),
+  );
 
-  const lampBaseGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.18, 0.26, 1.0, 8));
-  const lampPostGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.08, 0.11, 5.4, 8));
+  const lampBaseGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.18, 0.26, 1.0, 6));
+  const lampPostGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.08, 0.11, 5.4, 6));
   const lampArmGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.12, 0.12, 1.25));
-  const lampShadeGeom = tracker.trackGeometry(new THREE.ConeGeometry(0.3, 0.22, 10));
-  const lampGlassGeom = tracker.trackGeometry(new THREE.SphereGeometry(0.16, 10, 8));
+  const lampShadeGeom = tracker.trackGeometry(new THREE.ConeGeometry(0.3, 0.22, 7));
+  const lampGlassGeom = tracker.trackGeometry(new THREE.OctahedronGeometry(0.16, 0));
 
   const streetLamps = [
     { x: -36.0, z: 5.85, armDir: -1 },
@@ -241,86 +250,53 @@ export function buildStreetscape(
     const bulb = new THREE.Mesh(lampGlassGeom, lampBulbMat);
     bulb.position.set(sl.x, 6.08, sl.z + sl.armDir * 1.1);
     group.add(bulb);
+
+    const halo = new THREE.Sprite(haloSpriteMat);
+    halo.position.set(sl.x, 6.08, sl.z + sl.armDir * 1.1);
+    halo.scale.set(1.75, 1.75, 1);
+    group.add(halo);
   }
 
-  // 4. Curbed Sidewalk Street Trees
-  const streetTrunkMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ color: 0x5c4c3d, roughness: 0.92 }),
-  );
-  const streetLeafMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ color: 0x548540, roughness: 0.84 }),
-  );
+  // 4. Curbed Sidewalk Retro Pixel-Card Street Trees
+  const treeAssets = createRetroTreeAssets(tracker);
   const pitRimGeom = tracker.trackGeometry(new THREE.BoxGeometry(1.6, 0.14, 1.4));
-  const streetTrunkGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.14, 0.2, 3.6, 8));
-  const streetCrownGeom = tracker.trackGeometry(new THREE.DodecahedronGeometry(2.05, 1));
-
-  for (const [tx, tz] of [
+  const streetTreePositions = [
     [-21.5, 6.25],
     [22.5, 6.25],
     [-34.5, -6.25],
     [24.5, -6.25],
-  ] as const) {
+  ] as const;
+
+  streetTreePositions.forEach(([tx, tz], idx) => {
     const pit = new THREE.Mesh(pitRimGeom, castIronMat);
     pit.position.set(tx, 0.21, tz);
     group.add(pit);
 
-    const trunk = new THREE.Mesh(streetTrunkGeom, streetTrunkMat);
-    trunk.position.set(tx, 1.95, tz);
-    group.add(trunk);
+    buildRetroTree(group, treeAssets, tx, 0.2, tz, 0.88, idx % 2 === 1);
+  });
 
-    const crown = new THREE.Mesh(streetCrownGeom, streetLeafMat);
-    crown.scale.set(1.15, 0.82, 1.15);
-    crown.position.set(tx, 4.45, tz);
-    group.add(crown);
-  }
-
-  // 5. NYC DOT Street Signs & "ONE WAY <-" (westbound toward Church St)
-  const poleSignGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.045, 0.045, 3.4, 8));
+  // 5. NYC DOT Pixel Street Signs & "ONE WAY <-"
+  const poleSignGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.045, 0.045, 3.4, 6));
   const bladeGeom = tracker.trackGeometry(new THREE.BoxGeometry(1.4, 0.36, 0.04));
 
-  const barclayGreenTex = createStreetSignTexture(
-    tracker,
-    'BARCLAY ST',
-    '#135c38',
-    '#ffffff',
-    anisotropy,
-  );
-  const broadwayGreenTex = createStreetSignTexture(
-    tracker,
-    'BROADWAY',
-    '#135c38',
-    '#ffffff',
-    anisotropy,
-  );
-  const churchGreenTex = createStreetSignTexture(
-    tracker,
-    'CHURCH ST',
-    '#135c38',
-    '#ffffff',
-    anisotropy,
-  );
-  const oneWayTex = createStreetSignTexture(
-    tracker,
-    '<- ONE WAY',
-    '#ffffff',
-    '#15181c',
-    anisotropy,
-  );
+  const barclayGreenTex = createStreetSignTexture(tracker, 'BARCLAY ST', '#135c38', '#ffffff');
+  const broadwayGreenTex = createStreetSignTexture(tracker, 'BROADWAY', '#135c38', '#ffffff');
+  const churchGreenTex = createStreetSignTexture(tracker, 'CHURCH ST', '#135c38', '#ffffff');
+  const oneWayTex = createStreetSignTexture(tracker, '<- ONE WAY', '#ffffff', '#15181c');
 
   const barclaySignMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ map: barclayGreenTex, roughness: 0.4 }),
+    new THREE.MeshStandardMaterial({ map: barclayGreenTex, roughness: 0.45 }),
   );
   const broadwaySignMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ map: broadwayGreenTex, roughness: 0.4 }),
+    new THREE.MeshStandardMaterial({ map: broadwayGreenTex, roughness: 0.45 }),
   );
   const churchSignMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ map: churchGreenTex, roughness: 0.4 }),
+    new THREE.MeshStandardMaterial({ map: churchGreenTex, roughness: 0.45 }),
   );
   const oneWayMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ map: oneWayTex, roughness: 0.4 }),
+    new THREE.MeshStandardMaterial({ map: oneWayTex, roughness: 0.45 }),
   );
 
-  // Corner Sign Assemblies (Broadway & Barclay at x=+46.8; Church & Barclay at x=-46.8)
   for (const corner of [
     { x: 46.8, z: -5.85, aveMat: broadwaySignMat },
     { x: -46.8, z: 5.85, aveMat: churchSignMat },
@@ -346,11 +322,16 @@ export function buildStreetscape(
     group.add(oneWay);
   }
 
-  // 6. NYC Red Fire Hydrants, Citi Bike Dock & Curbside NYC Yellow Cab + Town Car
+  // 6. Hydrants, Citi Bike Dock & Pixel-Textured NYC Yellow Cab + Town Car
   const hydrantMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ color: 0xb82924, roughness: 0.36, metalness: 0.45 }),
+    new THREE.MeshStandardMaterial({
+      color: 0xa62621,
+      roughness: 0.48,
+      metalness: 0.4,
+      flatShading: true,
+    }),
   );
-  const hydrantGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.14, 0.16, 0.78, 10));
+  const hydrantGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.14, 0.16, 0.78, 7));
   for (const [hx, hz] of [
     [29.5, 5.7],
     [-29.5, -5.7],
@@ -360,9 +341,13 @@ export function buildStreetscape(
     group.add(hyd);
   }
 
-  // Citi Bike Dock along North Curb near Broadway (x = +39..+45, z = -5.85)
   const citiBlueMat = tracker.trackMaterial(
-    new THREE.MeshStandardMaterial({ color: 0x0f5ba7, roughness: 0.38, metalness: 0.55 }),
+    new THREE.MeshStandardMaterial({
+      color: 0x0f5ba7,
+      roughness: 0.48,
+      metalness: 0.5,
+      flatShading: true,
+    }),
   );
   const citiRail = new THREE.Mesh(
     tracker.trackGeometry(new THREE.BoxGeometry(6.2, 0.14, 0.36)),
@@ -371,7 +356,7 @@ export function buildStreetscape(
   citiRail.position.set(42.0, 0.22, -5.85);
   group.add(citiRail);
 
-  const bikeWheelGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 12));
+  const bikeWheelGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 8));
   const bikeFrameGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.08, 0.52, 0.75));
   for (let bx = 39.6; bx <= 44.4; bx += 1.2) {
     const wf = new THREE.Mesh(bikeWheelGeom, castIronMat);
@@ -384,27 +369,45 @@ export function buildStreetscape(
     group.add(frame);
   }
 
-  // Parked NYC Yellow Cab on South Curbside Barclay St (x = -12, z = 2.8, facing west -X)
-  const buildVehicle = (vx: number, vz: number, bodyColor: number, isTaxi: boolean): void => {
+  const headlightMat = tracker.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: 0xfff2bd,
+      emissive: 0xffe494,
+      emissiveIntensity: 1.5,
+    }),
+  );
+  const taillightMat = tracker.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: 0xd9261c,
+      emissive: 0xb81a14,
+      emissiveIntensity: 1.15,
+    }),
+  );
+  const lightBoxGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.08, 0.18, 0.3));
+
+  const buildVehicle = (vx: number, vz: number, isTaxi: boolean): void => {
     const carGroup = new THREE.Group();
     carGroup.position.set(vx, 0, vz);
     group.add(carGroup);
 
+    const bodyTex = createCarBodyTexture(tracker, isTaxi);
     const carPaintMat = tracker.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: bodyColor,
-        roughness: 0.24,
-        metalness: 0.65,
+        map: bodyTex,
+        roughness: 0.38,
+        metalness: 0.52,
+        flatShading: true,
       }),
     );
     const tireMat = tracker.trackMaterial(
-      new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.88 }),
+      new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.9, flatShading: true }),
     );
     const cabinGlassMat = tracker.trackMaterial(
       new THREE.MeshStandardMaterial({
         color: 0x1f2833,
-        roughness: 0.14,
+        roughness: 0.24,
         metalness: 0.45,
+        flatShading: true,
       }),
     );
 
@@ -439,7 +442,18 @@ export function buildStreetscape(
       carGroup.add(medallionTop);
     }
 
-    const wheelGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 12));
+    // Westbound (-X) headlights & east (+X) ruby taillights
+    for (const lz of [-0.62, 0.62]) {
+      const hl = new THREE.Mesh(lightBoxGeom, headlightMat);
+      hl.position.set(-2.24, 0.64, lz);
+      carGroup.add(hl);
+
+      const tl = new THREE.Mesh(lightBoxGeom, taillightMat);
+      tl.position.set(2.24, 0.64, lz);
+      carGroup.add(tl);
+    }
+
+    const wheelGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 8));
     for (const [wx, wz] of [
       [-1.4, -0.88],
       [-1.4, 0.88],
@@ -455,10 +469,10 @@ export function buildStreetscape(
     addStaticBox(vx, 0.82, vz, 2.25, 0.82, 0.96);
   };
 
-  buildVehicle(-12.5, 3.0, 0xf2b705, true);
-  buildVehicle(-26.0, -3.1, 0x1e2228, false);
+  buildVehicle(-12.5, 3.0, true);
+  buildVehicle(-26.0, -3.1, false);
 
-  // 7. Invisible Block Perimeter Boundary Colliders (keep player inside Broadway-Church St corridor)
+  // 7. Block Perimeter Boundary Colliders
   addStaticBox(0, 6.0, 42.0, 68.0, 6.0, 1.0);
   addStaticBox(0, 6.0, -42.0, 68.0, 6.0, 1.0);
   addStaticBox(64.0, 6.0, 0, 1.0, 6.0, 44.0);

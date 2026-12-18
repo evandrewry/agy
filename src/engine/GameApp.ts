@@ -118,7 +118,12 @@ export class GameApp {
         },
       },
     );
-    this.renderer.setShadowQuality(this.settingsStore.get().shadowQuality);
+    const initialSettings = this.settingsStore.get();
+    this.renderer.setShadowQuality(initialSettings.shadowQuality);
+    this.renderer.setRetroMode({
+      retroResolution: initialSettings.retroResolution,
+      retroDither: initialSettings.retroDither,
+    });
 
     this.loop = new GameLoop({
       isSimulationActive: () => this.stateManager.isPlaying,
@@ -213,6 +218,10 @@ export class GameApp {
   private wireSubsystems(): void {
     this.settingsStore.subscribe((settings) => {
       this.renderer.setShadowQuality(settings.shadowQuality);
+      this.renderer.setRetroMode({
+        retroResolution: settings.retroResolution,
+        retroDither: settings.retroDither,
+      });
     });
 
     this.eventBus.on('game:stateChanged', ({ current }) => {

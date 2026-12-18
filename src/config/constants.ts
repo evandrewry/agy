@@ -79,6 +79,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   muted: false,
   shadowQuality: 'medium',
   showControlsHint: true,
+  retroResolution: true,
+  retroDither: true,
 };
 
 export const DEFAULT_BINDINGS: Record<InputAction, readonly string[]> = {

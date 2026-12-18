@@ -1,397 +1,271 @@
-import * as THREE from 'three';
+import type * as THREE from 'three';
 
+import {
+  createPixelCanvas,
+  ditherRect,
+  finalizePixelTexture,
+  hash2d,
+  px,
+  rect,
+  stippleRect,
+} from '@/scenes/barclay/PixelArtCanvas';
 import type { ResourceTracker } from '@/scenes/barclay/ResourceTracker';
 
-function makeCanvas(
-  width: number,
-  height: number,
-): {
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-} {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Could not acquire 2D context for procedural architectural texture');
-  }
-  return { canvas, ctx };
-}
-
-function finalizeTexture(
-  canvas: HTMLCanvasElement,
-  tracker: ResourceTracker,
-  anisotropy: number,
-  repeatX = 1,
-  repeatY = 1,
-  transparent = false,
-): THREE.CanvasTexture {
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(8, Math.max(1, anisotropy));
-  texture.wrapS = repeatX === 1 && transparent ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-  texture.wrapT = repeatY === 1 && transparent ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-  texture.repeat.set(repeatX, repeatY);
-  texture.needsUpdate = true;
-  return tracker.trackTexture(texture);
-}
-
 /**
- * 10 Barclay Street (Barclay Tower): pale warm cream/buff precast limestone piers,
- * dark bronze window frames, blue-sky glass, and horizontal PTAC louver bands.
+ * 10 Barclay Street (Barclay Tower): crisp low-res pixel-art pale warm cream precast limestone,
+ * recessed dark-bronze mullions, sky-blue faceted glass, and horizontal PTAC louver bands.
  */
 export function createBarclayShaftTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#dfd5c5';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#dfd3be', '#d4c6af', 0.35);
+  stippleRect(ctx, 0, 0, 64, 64, ['#e9decb', '#c6b69d'], 0.08, 11);
 
-  // Subtle limestone grain + precast joint lines
-  for (let y = 0; y < 512; y += 32) {
-    ctx.fillStyle = y % 64 === 0 ? 'rgba(130,115,96,0.22)' : 'rgba(155,140,120,0.12)';
-    ctx.fillRect(0, y, 512, 2);
-  }
-  for (let x = 0; x < 512; x += 64) {
-    ctx.fillStyle = 'rgba(128,113,94,0.18)';
-    ctx.fillRect(x, 0, 2, 512);
-  }
-
-  // 2 bays wide x 4 floors tall
   const rows = 4;
-  const rowH = 512 / rows;
-  const bayStarts = [26, 282];
-  const bayWidth = 204;
+  const rowH = 16;
+  const bayStarts = [4, 36];
+  const bayW = 24;
 
   for (let r = 0; r < rows; r += 1) {
     const y0 = r * rowH;
-
-    // Stone floor band + chamfered spandrel highlight
-    ctx.fillStyle = '#e7dfd0';
-    ctx.fillRect(0, y0, 512, 8);
-    ctx.fillStyle = '#cfc3b0';
-    ctx.fillRect(0, y0 + rowH - 8, 512, 8);
+    rect(ctx, 0, y0, 64, 1, '#efe6d6');
+    rect(ctx, 0, y0 + rowH - 1, 64, 1, '#b8a88e');
 
     for (const bx of bayStarts) {
-      // PTAC louver strip beneath window
-      ctx.fillStyle = '#6f6557';
-      ctx.fillRect(bx + 12, y0 + rowH - 30, bayWidth - 24, 15);
-      ctx.fillStyle = '#4e473e';
-      for (let lx = bx + 16; lx < bx + bayWidth - 18; lx += 6) {
-        ctx.fillRect(lx, y0 + rowH - 28, 3, 11);
+      // PTAC louver grille under window
+      rect(ctx, bx + 2, y0 + 12, bayW - 4, 3, '#574e43');
+      for (let lx = bx + 3; lx < bx + bayW - 4; lx += 2) {
+        rect(ctx, lx, y0 + 13, 1, 1, '#332d26');
       }
 
-      // Dark bronze window outer frame
-      ctx.fillStyle = '#332b24';
-      ctx.fillRect(bx, y0 + 16, bayWidth, 74);
+      // Dark bronze window surround
+      rect(ctx, bx, y0 + 2, bayW, 9, '#2b231c');
+      // Dusk sky-tinted glass
+      ditherRect(ctx, bx + 1, y0 + 3, bayW - 2, 7, '#456380', '#344c63', 0.4);
+      // 1px sky glint highlight
+      px(ctx, bx + 2, y0 + 4, '#8db1d1');
+      px(ctx, bx + 3, y0 + 4, '#6e92b5');
+      px(ctx, bx + bayW - 4, y0 + 4, '#8db1d1');
 
-      // Sky-blue reflective glazing
-      const glassGrad = ctx.createLinearGradient(bx, y0 + 18, bx, y0 + 88);
-      glassGrad.addColorStop(0, '#537391');
-      glassGrad.addColorStop(0.45, '#7ba0bf');
-      glassGrad.addColorStop(0.65, '#435e78');
-      glassGrad.addColorStop(1, '#2d4154');
-      ctx.fillStyle = glassGrad;
-      ctx.fillRect(bx + 5, y0 + 21, bayWidth - 10, 64);
-
-      // Interior drapery silhouette hint
-      ctx.fillStyle = 'rgba(235, 224, 206, 0.16)';
-      ctx.fillRect(bx + 8, y0 + 22, 34, 62);
-      ctx.fillRect(bx + bayWidth - 42, y0 + 22, 34, 62);
-
-      // Crisp dark bronze vertical mullions (3-pane bay)
-      ctx.fillStyle = '#2d2620';
-      ctx.fillRect(bx + bayWidth * 0.33, y0 + 18, 5, 70);
-      ctx.fillRect(bx + bayWidth * 0.66, y0 + 18, 5, 70);
-      ctx.fillRect(bx + 5, y0 + 62, bayWidth - 10, 4);
+      // Bronze mullions
+      rect(ctx, bx + 8, y0 + 3, 1, 7, '#29211b');
+      rect(ctx, bx + 15, y0 + 3, 1, 7, '#29211b');
+      rect(ctx, bx + 1, y0 + 7, bayW - 2, 1, '#29211b');
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  // Subtle vertical precast seam
+  rect(ctx, 31, 0, 1, 64, '#bfb098');
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * Pale warm cream/buff ashlar limestone for 10 Barclay podium piers and frieze.
+ * Pale warm cream ashlar limestone pixel blocks for 10 Barclay podium piers and frieze.
  */
 export function createBarclayLimestoneTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#e2d8c7';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  rect(ctx, 0, 0, 64, 64, '#dfd3be');
 
-  const courseH = 64;
+  const courseH = 8;
   for (let row = 0; row < 8; row += 1) {
     const y = row * courseH;
-    const shade = (row % 3) * 4 - 4;
-    ctx.fillStyle = `rgb(${226 + shade}, ${216 + shade}, ${199 + shade})`;
-    ctx.fillRect(0, y, 512, courseH);
+    const base = row % 2 === 0 ? '#e3d8c4' : '#dad0bb';
+    ditherRect(ctx, 0, y, 64, courseH, base, '#cfc2aa', 0.25);
+    stippleRect(ctx, 0, y, 64, courseH, ['#eee4d3', '#c2b399'], 0.09, 21 + row);
 
-    // Subtle limestone veining
-    ctx.fillStyle = 'rgba(170, 156, 134, 0.12)';
-    ctx.fillRect(0, y + courseH * 0.45, 512, 3);
+    // Light top lip & dark mortar crevice
+    rect(ctx, 0, y, 64, 1, '#f0e6d6');
+    rect(ctx, 0, y + courseH - 1, 64, 1, '#9e8f77');
 
-    // Horizontal course joint
-    ctx.fillStyle = 'rgba(118, 106, 90, 0.32)';
-    ctx.fillRect(0, y, 512, 2);
-
-    // Staggered vertical stone joints
-    const offset = row % 2 === 0 ? 0 : 128;
-    for (let x = offset; x < 512; x += 256) {
-      ctx.fillRect(x, y, 2, courseH);
+    const offset = row % 2 === 0 ? 0 : 16;
+    for (let x = offset; x < 64; x += 32) {
+      rect(ctx, x, y, 1, courseH, '#9e8f77');
+      rect(ctx, (x + 1) % 64, y + 1, 1, courseH - 2, '#f0e6d6');
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * Cast-bronze crisscrossed diamond-and-rosette transom lattice frieze spanning 10 Barclay colonnade.
+ * Cast-bronze crisscrossed diamond-and-rosette transom lattice grille (alpha-cutout).
  */
 export function createBronzeLatticeTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 256);
-  ctx.clearRect(0, 0, 512, 256);
+  const { canvas, ctx } = createPixelCanvas(64, 32);
+  ctx.clearRect(0, 0, 64, 32);
 
-  // Subtle dark tinted upper transom glass backing
-  ctx.fillStyle = 'rgba(22, 26, 32, 0.32)';
-  ctx.fillRect(0, 0, 512, 256);
+  // Top & bottom bronze rail bars
+  rect(ctx, 0, 0, 64, 2, '#3d2d1d');
+  rect(ctx, 0, 2, 64, 1, '#8c693e');
+  rect(ctx, 0, 29, 64, 1, '#8c693e');
+  rect(ctx, 0, 30, 64, 2, '#3d2d1d');
 
-  // Top and bottom bronze channel borders
-  ctx.fillStyle = '#4f3c26';
-  ctx.fillRect(0, 0, 512, 18);
-  ctx.fillRect(0, 238, 512, 18);
-  ctx.fillStyle = '#8b6a43';
-  ctx.fillRect(0, 18, 512, 5);
-  ctx.fillRect(0, 233, 512, 5);
-
-  // Diagonal lattice bars
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = '#5f472d';
-  const step = 128;
-  for (let x = -256; x <= 768; x += step) {
-    ctx.beginPath();
-    ctx.moveTo(x, 12);
-    ctx.lineTo(x + 256, 244);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(x + 256, 12);
-    ctx.lineTo(x, 244);
-    ctx.stroke();
-  }
-
-  // Warm metallic highlight strokes
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#99764a';
-  for (let x = -256; x <= 768; x += step) {
-    ctx.beginPath();
-    ctx.moveTo(x - 2, 12);
-    ctx.lineTo(x + 254, 244);
-    ctx.stroke();
-  }
-
-  // Bronze rosette medallions at intersections
-  for (let x = 0; x <= 512; x += step) {
-    for (const cy of [128]) {
-      ctx.fillStyle = '#4d3a24';
-      ctx.beginPath();
-      ctx.arc(x, cy, 18, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#b18a57';
-      ctx.beginPath();
-      ctx.arc(x, cy, 12, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#5d462b';
-      ctx.beginPath();
-      ctx.arc(x, cy, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY, false);
-}
-
-/**
- * Polished taupe-gray granite colonnade paving framed with charcoal reveal borders.
- */
-export function createColonnadeFloorTexture(
-  tracker: ResourceTracker,
-  anisotropy: number,
-  repeatX = 1,
-  repeatY = 1,
-): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#8b8276';
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Subtle granite speckle
-  for (let i = 0; i < 1600; i += 1) {
-    const px = (i * 197) % 512;
-    const py = (i * 313) % 512;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(225,215,202,0.16)' : 'rgba(55,50,45,0.16)';
-    ctx.fillRect(px, py, 2, 2);
-  }
-
-  // Border frame bands inside tile
-  ctx.strokeStyle = '#3b3530';
-  ctx.lineWidth = 24;
-  ctx.strokeRect(12, 12, 488, 488);
-
-  // Brass/bronze reveal accent line
-  ctx.strokeStyle = '#9c7e52';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(32, 32, 448, 448);
-
-  // Inner ashlar stone grid
-  ctx.strokeStyle = 'rgba(58, 52, 46, 0.35)';
-  ctx.lineWidth = 3;
-  for (let p = 128; p < 512; p += 128) {
-    ctx.beginPath();
-    ctx.moveTo(p, 24);
-    ctx.lineTo(p, 488);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(24, p);
-    ctx.lineTo(488, p);
-    ctx.stroke();
-  }
-
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
-}
-
-/**
- * Recessed dark green-teal glazed mosaic niche tile for 10 Barclay west fountain alcove.
- */
-export function createTealMosaicTexture(
-  tracker: ResourceTracker,
-  anisotropy: number,
-  repeatX = 1,
-  repeatY = 1,
-): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(256, 256);
-  ctx.fillStyle = '#0f2b2a';
-  ctx.fillRect(0, 0, 256, 256);
-
-  const palette = ['#174a47', '#1e5b58', '#143c3a', '#246c68', '#1b514e'];
-  const tile = 16;
-  for (let y = 0; y < 256; y += tile) {
-    for (let x = 0; x < 256; x += tile) {
-      const idx = (x * 7 + y * 13) % palette.length;
-      ctx.fillStyle = palette[idx];
-      ctx.fillRect(x + 1, y + 1, tile - 2, tile - 2);
-      ctx.fillStyle = 'rgba(180, 245, 240, 0.14)';
-      ctx.fillRect(x + 2, y + 2, tile - 6, 2);
-    }
-  }
-
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
-}
-
-/**
- * Raised brushed gold "10" address numeral plaque above the revolving door.
- */
-export function createAddressTenTexture(
-  tracker: ResourceTracker,
-  anisotropy: number,
-): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(256, 256);
-  ctx.clearRect(0, 0, 256, 256);
-
-  // Subtle bronze backing shadow
-  ctx.fillStyle = 'rgba(20, 16, 12, 0.55)';
-  ctx.font = '700 164px Georgia, "Times New Roman", serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('10', 131, 134);
-
-  const goldGrad = ctx.createLinearGradient(0, 48, 0, 208);
-  goldGrad.addColorStop(0, '#f4dc9c');
-  goldGrad.addColorStop(0.5, '#d5af5d');
-  goldGrad.addColorStop(1, '#9c7834');
-  ctx.fillStyle = goldGrad;
-  ctx.fillText('10', 128, 130);
-
-  return finalizeTexture(canvas, tracker, anisotropy, 1, 1, true);
-}
-
-/**
- * Four Seasons Hotel / 30 Park Place: RAMSA pale Indiana limestone with fluted pilasters
- * and dark oiled-bronze recessed casement windows.
- */
-export function createFourSeasonsLimestoneTexture(
-  tracker: ResourceTracker,
-  anisotropy: number,
-  repeatX = 1,
-  repeatY = 1,
-): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#e7ddc9';
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Vertical pilaster grooves
-  for (let x = 0; x < 512; x += 256) {
-    ctx.fillStyle = '#ede4d3';
-    ctx.fillRect(x, 0, 38, 512);
-    ctx.fillStyle = 'rgba(130, 118, 100, 0.22)';
-    ctx.fillRect(x + 10, 0, 4, 512);
-    ctx.fillRect(x + 22, 0, 4, 512);
-    ctx.fillStyle = '#ede4d3';
-    ctx.fillRect(x + 218, 0, 38, 512);
-  }
-
-  const rows = 4;
-  const rowH = 512 / rows;
-  for (let r = 0; r < rows; r += 1) {
-    const y0 = r * rowH;
-
-    // Classical cornice / belt course
-    ctx.fillStyle = '#efe7d7';
-    ctx.fillRect(0, y0, 512, 10);
-    ctx.fillStyle = '#cbbca3';
-    ctx.fillRect(0, y0 + 10, 512, 4);
-
-    for (const bx of [54, 310]) {
-      const bw = 148;
-      // Dark bronze frame + Juliette balcony bar
-      ctx.fillStyle = '#292420';
-      ctx.fillRect(bx, y0 + 22, bw, 88);
-
-      const glassGrad = ctx.createLinearGradient(bx, y0 + 26, bx, y0 + 106);
-      glassGrad.addColorStop(0, '#44596b');
-      glassGrad.addColorStop(0.5, '#68849c');
-      glassGrad.addColorStop(1, '#314252');
-      ctx.fillStyle = glassGrad;
-      ctx.fillRect(bx + 5, y0 + 27, bw - 10, 78);
-
-      // Bronze French casement mullions
-      ctx.fillStyle = '#26211d';
-      ctx.fillRect(bx + bw * 0.5 - 2, y0 + 26, 4, 80);
-      ctx.fillRect(bx + 4, y0 + 58, bw - 8, 4);
-      // Lower Juliette rail
-      ctx.fillStyle = '#1f1b18';
-      ctx.fillRect(bx + 2, y0 + 82, bw - 4, 4);
-      for (let gx = bx + 14; gx < bx + bw - 10; gx += 14) {
-        ctx.fillRect(gx, y0 + 82, 2, 24);
+  // Crisp pixel diagonal diamond grid (period 16x32)
+  for (let x = -32; x < 96; x += 16) {
+    for (let i = 0; i < 32; i += 1) {
+      const px1 = x + Math.floor(i * 0.5);
+      const px2 = x + 16 - Math.floor(i * 0.5);
+      if (px1 >= 0 && px1 < 64) {
+        px(ctx, px1, i, '#59422a');
+        if (px1 + 1 < 64) px(ctx, px1 + 1, i, '#8c693e');
+      }
+      if (px2 >= 0 && px2 < 64) {
+        px(ctx, px2, i, '#59422a');
+        if (px2 + 1 < 64) px(ctx, px2 + 1, i, '#3d2d1d');
       }
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  // Gold-bronze rosette medallions at intersections
+  for (let cx = 8; cx < 64; cx += 16) {
+    rect(ctx, cx - 2, 14, 5, 5, '#463420');
+    rect(ctx, cx - 1, 15, 3, 3, '#c89e5c');
+    px(ctx, cx, 16, '#f2d99b');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY, { alphaCutout: true });
+}
+
+/**
+ * Polished taupe-gray & charcoal-bordered pixel granite colonnade floor.
+ */
+export function createColonnadeFloorTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#8d8274', '#7e7365', 0.4);
+  stippleRect(ctx, 0, 0, 64, 64, ['#a49889', '#6b6155'], 0.12, 33);
+
+  // Dark charcoal border frame
+  rect(ctx, 0, 0, 64, 3, '#332d28');
+  rect(ctx, 0, 61, 64, 3, '#332d28');
+  rect(ctx, 0, 0, 3, 64, '#332d28');
+  rect(ctx, 61, 0, 3, 64, '#332d28');
+
+  // Antique brass pixel reveal line
+  rect(ctx, 4, 4, 56, 1, '#b18c54');
+  rect(ctx, 4, 59, 56, 1, '#b18c54');
+  rect(ctx, 4, 4, 1, 56, '#b18c54');
+  rect(ctx, 59, 4, 1, 56, '#b18c54');
+
+  // Ashlar inner paver joints
+  for (let p = 16; p < 64; p += 16) {
+    rect(ctx, p, 5, 1, 54, '#5a5147');
+    rect(ctx, 5, p, 54, 1, '#5a5147');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Glazed dark green-teal glass mosaic tesserae for 10 Barclay fountain alcove.
+ */
+export function createTealMosaicTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  rect(ctx, 0, 0, 32, 32, '#0d2625');
+  const palette = ['#164b48', '#1e5f5b', '#27746f', '#123d3a', '#1b5551'];
+
+  for (let y = 0; y < 32; y += 4) {
+    for (let x = 0; x < 32; x += 4) {
+      const idx = Math.floor(hash2d(x, y, 47) * palette.length) % palette.length;
+      rect(ctx, x, y, 3, 3, palette[idx]);
+      px(ctx, x, y, '#65b8b3');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Raised pixel-art brushed-gold "10" plaque centered above revolving door.
+ */
+export function createAddressTenTexture(tracker: ResourceTracker): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  ctx.clearRect(0, 0, 32, 32);
+
+  // Pixel glyph '1' (x=6..11, y=7..24) and '0' (x=15..25, y=7..24)
+  const drawTen = (ox: number, oy: number, fill: string): void => {
+    // '1'
+    rect(ctx, 7 + ox, 7 + oy, 3, 18, fill);
+    rect(ctx, 5 + ox, 9 + oy, 2, 2, fill);
+    rect(ctx, 5 + ox, 23 + oy, 7, 2, fill);
+    // '0'
+    rect(ctx, 16 + ox, 7 + oy, 8, 2, fill);
+    rect(ctx, 16 + ox, 23 + oy, 8, 2, fill);
+    rect(ctx, 15 + ox, 8 + oy, 3, 16, fill);
+    rect(ctx, 22 + ox, 8 + oy, 3, 16, fill);
+  };
+
+  drawTen(1, 1, '#3b2910');
+  drawTen(0, 0, '#d8b058');
+  // Top metallic glint pixels
+  rect(ctx, 7, 7, 3, 1, '#fff0be');
+  rect(ctx, 16, 7, 8, 1, '#fff0be');
+
+  return finalizePixelTexture(canvas, tracker, 1, 1, { alphaCutout: true, clamp: true });
+}
+
+/**
+ * Four Seasons Hotel / 30 Park Place: RAMSA pale Indiana limestone with fluted pixel pilasters
+ * and dark oiled-bronze French casements.
+ */
+export function createFourSeasonsLimestoneTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#e7dcc8', '#dbceb6', 0.35);
+
+  // Fluted pilaster columns
+  for (let x = 0; x < 64; x += 32) {
+    rect(ctx, x, 0, 5, 64, '#efe5d3');
+    rect(ctx, x + 1, 0, 1, 64, '#b8aa91');
+    rect(ctx, x + 3, 0, 1, 64, '#b8aa91');
+    rect(ctx, x + 27, 0, 5, 64, '#efe5d3');
+    rect(ctx, x + 28, 0, 1, 64, '#b8aa91');
+    rect(ctx, x + 30, 0, 1, 64, '#b8aa91');
+  }
+
+  for (let r = 0; r < 4; r += 1) {
+    const y0 = r * 16;
+    rect(ctx, 0, y0, 64, 2, '#f2eadb');
+    rect(ctx, 0, y0 + 2, 64, 1, '#b6a68c');
+
+    for (const bx of [7, 39]) {
+      const bw = 18;
+      rect(ctx, bx, y0 + 4, bw, 11, '#26211c');
+      ditherRect(ctx, bx + 1, y0 + 5, bw - 2, 9, '#3e5469', '#2c3d4f', 0.45);
+      px(ctx, bx + 2, y0 + 6, '#84a2bd');
+      px(ctx, bx + 11, y0 + 6, '#84a2bd');
+      rect(ctx, bx + 8, y0 + 5, 1, 9, '#241f1a');
+      rect(ctx, bx + 1, y0 + 9, bw - 2, 1, '#241f1a');
+      // Juliette railing pixel bars
+      rect(ctx, bx, y0 + 12, bw, 1, '#181512');
+      for (let rx = bx + 2; rx < bx + bw; rx += 3) {
+        rect(ctx, rx, y0 + 12, 1, 3, '#181512');
+      }
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
@@ -399,353 +273,587 @@ export function createFourSeasonsLimestoneTexture(
  */
 export function createPlazaPaverTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#9ca1a6';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
 
-  const bandH = 64;
   for (let row = 0; row < 8; row += 1) {
-    const y = row * bandH;
-    const isLightBand = row % 4 === 0;
-    ctx.fillStyle = isLightBand ? '#b9bec2' : row % 2 === 0 ? '#93989e' : '#8a8f95';
-    ctx.fillRect(0, y, 512, bandH);
+    const y = row * 8;
+    const isLight = row % 4 === 0;
+    const colorA = isLight ? '#b7bcc1' : row % 2 === 0 ? '#91969c' : '#82878e';
+    const colorB = isLight ? '#a6abb0' : '#7a7f86';
+    ditherRect(ctx, 0, y, 64, 8, colorA, colorB, 0.35);
+    stippleRect(ctx, 0, y, 64, 8, ['#cbd0d4', '#63686f'], 0.08, 60 + row);
 
-    // Subtle granite speckle
-    for (let x = 0; x < 512; x += 12) {
-      ctx.fillStyle = (x + row * 7) % 3 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(30,34,40,0.08)';
-      ctx.fillRect(x, y + ((x * 5) % bandH), 3, 2);
-    }
-
-    ctx.fillStyle = 'rgba(48, 52, 58, 0.38)';
-    ctx.fillRect(0, y, 512, 2);
-    const shift = (row % 2) * 64;
-    for (let x = shift; x < 512; x += 128) {
-      ctx.fillRect(x, y, 2, bandH);
+    rect(ctx, 0, y, 64, 1, '#585d63');
+    const shift = (row % 2) * 8;
+    for (let x = shift; x < 64; x += 16) {
+      rect(ctx, x, y, 1, 8, '#585d63');
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * The Woolworth Building: creamy-ivory glazed architectural terracotta piers,
- * Gothic tracery window arches, and gold-on-cobalt-blue glazed spandrel panels.
+ * The Woolworth Building: creamy-ivory glazed Gothic terracotta piers, pointed tracery,
+ * and gold-on-cobalt-blue glazed spandrel panels.
  */
 export function createWoolworthTerracottaTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#ece4d0';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#ece2cc', '#ddd2b8', 0.3);
 
-  // Continuous beveled Gothic vertical piers
-  const pierCols = [0, 128, 256, 384];
-  for (const px of pierCols) {
-    // Pier core
-    ctx.fillStyle = '#f2ebd9';
-    ctx.fillRect(px + 2, 0, 34, 512);
-    // Bevel shadow strips creating Gothic depth
-    ctx.fillStyle = '#cfc4ac';
-    ctx.fillRect(px + 36, 0, 6, 512);
-    ctx.fillStyle = '#d7ccb4';
-    ctx.fillRect(px, 0, 4, 512);
+  const piers = [0, 16, 32, 48];
+  for (const pxPos of piers) {
+    rect(ctx, pxPos, 0, 1, 64, '#b8ac92');
+    rect(ctx, pxPos + 1, 0, 4, 64, '#f5eedc');
+    rect(ctx, pxPos + 5, 0, 1, 64, '#c7bba1');
   }
 
-  const rows = 4;
-  const rowH = 512 / rows;
-  for (let r = 0; r < rows; r += 1) {
-    const y0 = r * rowH;
+  for (let r = 0; r < 4; r += 1) {
+    const y0 = r * 16;
+    for (const pxPos of piers) {
+      const wx = pxPos + 6;
+      const ww = 9;
 
-    for (const px of pierCols) {
-      const wx = px + 44;
-      const ww = 76;
+      // Cobalt-blue & gold Gothic spandrel panel
+      rect(ctx, wx, y0, ww, 4, '#1b3564');
+      rect(ctx, wx + 1, y0 + 1, 2, 2, '#d5ad4b');
+      rect(ctx, wx + 6, y0 + 1, 2, 2, '#d5ad4b');
+      px(ctx, wx + 4, y0 + 2, '#f5da82');
 
-      // Cobalt-blue & gold Gothic glazed spandrel panel below each floor's window
-      ctx.fillStyle = '#1f3b6d';
-      ctx.fillRect(wx, y0 + 2, ww, 30);
-
-      // Gold tracery foilwork over cobalt blue
-      ctx.strokeStyle = '#cda74a';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(wx + 4, y0 + 5, ww - 8, 24);
-      ctx.beginPath();
-      ctx.arc(wx + ww * 0.3, y0 + 17, 7, 0, Math.PI * 2);
-      ctx.arc(wx + ww * 0.7, y0 + 17, 7, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Recessed Gothic window void
-      ctx.fillStyle = '#242a31';
-      ctx.fillRect(wx, y0 + 34, ww, 88);
-
-      const glassGrad = ctx.createLinearGradient(wx, y0 + 36, wx, y0 + 118);
-      glassGrad.addColorStop(0, '#465d73');
-      glassGrad.addColorStop(0.55, '#64809a');
-      glassGrad.addColorStop(1, '#2b3947');
-      ctx.fillStyle = glassGrad;
-      ctx.fillRect(wx + 5, y0 + 40, ww - 10, 78);
-
-      // Cream terracotta center mullion + pointed cusp arch accent
-      ctx.fillStyle = '#e5dcc5';
-      ctx.fillRect(wx + ww * 0.5 - 3, y0 + 34, 6, 88);
-      ctx.fillStyle = '#f2ebd9';
-      ctx.beginPath();
-      ctx.moveTo(wx, y0 + 34);
-      ctx.lineTo(wx + ww * 0.25, y0 + 44);
-      ctx.lineTo(wx + ww * 0.5, y0 + 34);
-      ctx.lineTo(wx + ww * 0.75, y0 + 44);
-      ctx.lineTo(wx + ww, y0 + 34);
-      ctx.closePath();
-      ctx.fill();
+      // Gothic window + terracotta tracery cusp
+      rect(ctx, wx, y0 + 4, ww, 11, '#232930');
+      ditherRect(ctx, wx + 1, y0 + 5, ww - 2, 10, '#445d75', '#2d3f50', 0.4);
+      rect(ctx, wx + 4, y0 + 4, 1, 11, '#e8dfc9');
+      // Pointed cusp silhouette
+      rect(ctx, wx, y0 + 4, 2, 1, '#f3ebd8');
+      rect(ctx, wx + 7, y0 + 4, 2, 1, '#f3ebd8');
+      px(ctx, wx + 2, y0 + 5, '#86a6c4');
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * 225 Broadway (Transportation Building): tan-buff brick and pale limestone trim bands.
+ * 225 Broadway (Transportation Building): weathered tan-buff pixel brick and limestone belts.
  */
 export function createTransportationFacadeTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#c5aa85';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#c2a47c', '#b09169', 0.45);
+  stippleRect(ctx, 0, 0, 64, 64, ['#d4b994', '#8f724f'], 0.12, 88);
 
-  // Subtle brick horizontal lines
-  for (let y = 0; y < 512; y += 16) {
-    ctx.fillStyle = 'rgba(110, 82, 52, 0.14)';
-    ctx.fillRect(0, y, 512, 2);
-  }
+  for (let r = 0; r < 4; r += 1) {
+    const y0 = r * 16;
+    rect(ctx, 0, y0, 64, 2, '#dfd2bc');
+    rect(ctx, 0, y0 + 2, 64, 1, '#8c7252');
 
-  const rows = 4;
-  const rowH = 512 / rows;
-  for (let r = 0; r < rows; r += 1) {
-    const y0 = r * rowH;
-    // Limestone belt band
-    ctx.fillStyle = '#ded1bc';
-    ctx.fillRect(0, y0, 512, 12);
-
-    for (let x = 22; x < 500; x += 98) {
-      ctx.fillStyle = '#e3d8c5';
-      ctx.fillRect(x - 4, y0 + 22, 68, 86);
-      ctx.fillStyle = '#333b44';
-      ctx.fillRect(x, y0 + 26, 60, 78);
-      ctx.fillStyle = '#60768a';
-      ctx.fillRect(x + 4, y0 + 30, 24, 70);
-      ctx.fillRect(x + 32, y0 + 30, 24, 70);
+    for (let x = 3; x < 62; x += 12) {
+      rect(ctx, x, y0 + 4, 8, 10, '#dfd2bc');
+      rect(ctx, x + 1, y0 + 5, 6, 9, '#2b333c');
+      rect(ctx, x + 2, y0 + 6, 2, 7, '#4c657d');
+      rect(ctx, x + 5, y0 + 6, 1, 7, '#4c657d');
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * St. Peter's Church (22 Barclay St): pale gray Greek Revival Quincy granite ashlar.
+ * St. Peter's Church (22 Barclay St): weathered pale-gray Quincy granite pixel ashlar.
  */
 export function createStPetersGraniteTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#a0a4a8';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  rect(ctx, 0, 0, 64, 64, '#959a9f');
 
-  const courseH = 64;
   for (let row = 0; row < 8; row += 1) {
-    const y = row * courseH;
-    const tone = (row % 3) * 6 - 6;
-    ctx.fillStyle = `rgb(${158 + tone}, ${162 + tone}, ${166 + tone})`;
-    ctx.fillRect(0, y, 512, courseH);
+    const y = row * 8;
+    const base = row % 2 === 0 ? '#9da2a7' : '#8d9297';
+    ditherRect(ctx, 0, y, 64, 8, base, '#7e8389', 0.35);
+    stippleRect(ctx, 0, y, 64, 8, ['#b6bbc0', '#5d6268'], 0.14, 104 + row);
+    rect(ctx, 0, y, 64, 1, '#b6bbc0');
+    rect(ctx, 0, y + 7, 64, 1, '#585d63');
 
-    // Granite speckle
-    for (let i = 0; i < 90; i += 1) {
-      const sx = (i * 53 + row * 17) % 512;
-      const sy = y + ((i * 29) % courseH);
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(40,44,48,0.2)' : 'rgba(235,238,240,0.2)';
-      ctx.fillRect(sx, sy, 2, 2);
-    }
-
-    ctx.fillStyle = 'rgba(55, 58, 62, 0.36)';
-    ctx.fillRect(0, y, 512, 2);
-    const offset = row % 2 === 0 ? 0 : 128;
-    for (let x = offset; x < 512; x += 256) {
-      ctx.fillRect(x, y, 2, courseH);
+    const offset = row % 2 === 0 ? 0 : 16;
+    for (let x = offset; x < 64; x += 32) {
+      rect(ctx, x, y, 1, 8, '#585d63');
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * 90 Church Street (Federal Office Building): stripped-classical pale limestone + vertical window slots.
+ * 90 Church Street (Federal Office Building): stripped-classical pale limestone + dark vertical slots.
  */
 export function createFederalLimestoneTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#cdc8bc';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#ccc6ba', '#bcb6aa', 0.35);
 
-  for (let x = 28; x < 512; x += 64) {
-    ctx.fillStyle = '#333b44';
-    ctx.fillRect(x, 0, 26, 512);
-    ctx.fillStyle = '#4e6378';
-    ctx.fillRect(x + 4, 0, 18, 512);
-
-    // Recessed metal spandrel bars
-    ctx.fillStyle = '#6d6960';
-    for (let y = 0; y < 512; y += 128) {
-      ctx.fillRect(x, y, 26, 36);
+  for (let x = 3; x < 64; x += 8) {
+    rect(ctx, x, 0, 3, 64, '#272f38');
+    ditherRect(ctx, x + 1, 0, 1, 64, '#475b70', '#334457', 0.5);
+    for (let y = 0; y < 64; y += 16) {
+      rect(ctx, x, y, 3, 4, '#6b675d');
     }
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * 7 World Trade Center: high-reflectivity blue-silver curtain wall glass with crisp spandrels.
+ * 7 World Trade Center: high-contrast blue-silver pixel curtain wall glass & steel fins.
  */
 export function createSevenWtcGlassTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  const bg = ctx.createLinearGradient(0, 0, 512, 512);
-  bg.addColorStop(0, '#6a8fb3');
-  bg.addColorStop(0.5, '#9ec1de');
-  bg.addColorStop(1, '#587898');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#6286a8', '#4f6f8f', 0.4);
 
-  for (let y = 0; y < 512; y += 128) {
-    ctx.fillStyle = '#3b5169';
-    ctx.fillRect(0, y, 512, 16);
-    ctx.fillStyle = '#d3e4f2';
-    ctx.fillRect(0, y + 16, 512, 4);
+  for (let y = 0; y < 64; y += 16) {
+    rect(ctx, 0, y, 64, 2, '#2d3f52');
+    rect(ctx, 0, y + 2, 64, 1, '#c3daed');
   }
-  for (let x = 0; x < 512; x += 64) {
-    ctx.fillStyle = 'rgba(225, 240, 255, 0.25)';
-    ctx.fillRect(x, 0, 3, 512);
+  for (let x = 0; x < 64; x += 8) {
+    rect(ctx, x, 0, 1, 64, '#7ba2c4');
   }
+  stippleRect(ctx, 0, 0, 64, 64, ['#9ec2e0'], 0.06, 130);
 
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * NYC asphalt roadway texture with fine aggregate grain and subtle lane wear.
+ * NYC asphalt roadway texture on a 64x64 coarse tarmac pixel grid.
  */
 export function createAsphaltRoadTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#2f3237';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#2c2f36', '#24272d', 0.45);
+  stippleRect(ctx, 0, 0, 64, 64, ['#3a3e47', '#1a1c21'], 0.16, 151);
 
-  for (let i = 0; i < 4200; i += 1) {
-    const px = (i * 173) % 512;
-    const py = (i * 293) % 512;
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(215, 220, 225, 0.08)' : 'rgba(12, 14, 18, 0.16)';
-    ctx.fillRect(px, py, 2, 2);
-  }
+  // Tire wear tracks
+  ditherRect(ctx, 0, 16, 64, 8, '#23252b', '#1c1e24', 0.4);
+  ditherRect(ctx, 0, 40, 64, 8, '#23252b', '#1c1e24', 0.4);
 
-  // Subtle longitudinal tire tracks
-  ctx.fillStyle = 'rgba(20, 22, 25, 0.16)';
-  ctx.fillRect(0, 140, 512, 56);
-  ctx.fillRect(0, 316, 512, 56);
-
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * Manhattan brushed concrete sidewalk flags with recessed expansion joints.
+ * Manhattan brushed concrete sidewalk flags with 1px dark expansion seams and grime stipple.
  */
 export function createSidewalkTexture(
   tracker: ResourceTracker,
-  anisotropy: number,
   repeatX = 1,
   repeatY = 1,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#a3a5a6';
-  ctx.fillRect(0, 0, 512, 512);
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#9fa2a6', '#919499', 0.35);
+  stippleRect(ctx, 0, 0, 64, 64, ['#b4b7ba', '#75797e'], 0.12, 173);
 
-  for (let i = 0; i < 2400; i += 1) {
-    const px = (i * 139) % 512;
-    const py = (i * 257) % 512;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(235, 238, 240, 0.1)' : 'rgba(65, 68, 72, 0.1)';
-    ctx.fillRect(px, py, 2, 2);
+  for (let p = 0; p < 64; p += 16) {
+    rect(ctx, p, 0, 1, 64, '#4c5056');
+    rect(ctx, 0, p, 64, 1, '#4c5056');
+    rect(ctx, p + 1, 1, 1, 14, '#b8bbbf');
   }
 
-  ctx.strokeStyle = 'rgba(54, 58, 62, 0.45)';
-  ctx.lineWidth = 4;
-  for (let p = 0; p <= 512; p += 128) {
-    ctx.beginPath();
-    ctx.moveTo(p, 0);
-    ctx.lineTo(p, 512);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(0, p);
-    ctx.lineTo(512, p);
-    ctx.stroke();
-  }
-
-  return finalizeTexture(canvas, tracker, anisotropy, repeatX, repeatY);
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
 
 /**
- * Crisp NYC street signage, ONE WAY plaques, and awning typography.
+ * Crisp retro NYC street signage and awning plaques.
  */
 export function createStreetSignTexture(
   tracker: ResourceTracker,
   label: string,
   backgroundColor: string,
   textColor: string,
-  anisotropy: number,
   subtitle?: string,
 ): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 160);
-  ctx.fillStyle = backgroundColor;
-  ctx.fillRect(0, 0, 512, 160);
-
-  ctx.strokeStyle = textColor;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(8, 8, 496, 144);
+  const { canvas, ctx } = createPixelCanvas(128, 40);
+  rect(ctx, 0, 0, 128, 40, backgroundColor);
+  rect(ctx, 2, 2, 124, 1, textColor);
+  rect(ctx, 2, 37, 124, 1, textColor);
+  rect(ctx, 2, 2, 1, 36, textColor);
+  rect(ctx, 125, 2, 1, 36, textColor);
 
   ctx.fillStyle = textColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   if (subtitle) {
-    ctx.font = '700 44px "Space Grotesk", Arial, sans-serif';
-    ctx.fillText(label, 256, 62);
-    ctx.font = '600 26px "Space Grotesk", Arial, sans-serif';
-    ctx.fillText(subtitle, 256, 114);
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(label, 64, 15);
+    ctx.font = 'bold 7px monospace';
+    ctx.fillText(subtitle, 64, 29);
   } else {
-    ctx.font = '700 54px "Space Grotesk", Arial, sans-serif';
-    ctx.fillText(label, 256, 82);
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText(label, 64, 21);
   }
 
-  return finalizeTexture(canvas, tracker, anisotropy, 1, 1, false);
+  return finalizePixelTexture(canvas, tracker, 1, 1, { clamp: true });
+}
+
+/**
+ * Scattered glowing warm dusk apartment & office window lights on black backing.
+ */
+export function createTowerWindowEmissiveTexture(
+  tracker: ResourceTracker,
+  cols: number,
+  rows: number,
+  seed: number,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const cellW = 8;
+  const cellH = 8;
+  const width = Math.max(16, cols * cellW);
+  const height = Math.max(16, rows * cellH);
+  const { canvas, ctx } = createPixelCanvas(width, height);
+  rect(ctx, 0, 0, width, height, '#000000');
+
+  const warmColors = ['#ffc36e', '#ffe29e', '#f29e57', '#ffd384'];
+
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const litChance = hash2d(c, r, seed);
+      if (litChance < 0.36) {
+        const col = warmColors[Math.floor(hash2d(c + 5, r + 9, seed) * warmColors.length)];
+        const x = c * cellW + 1;
+        const y = r * cellH + 2;
+        rect(ctx, x, y, cellW - 2, cellH - 3, col);
+        // Subtle pixel mullion divider
+        rect(ctx, x + Math.floor((cellW - 2) * 0.5), y, 1, cellH - 3, '#1f160d');
+      }
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Speckled dark tan-brown granite plinth pixel texture for 10 Barclay podium bases.
+ */
+export function createDarkGranitePlinthTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#5a4b3f', '#4b3e33', 0.45);
+  stippleRect(ctx, 0, 0, 64, 64, ['#756252', '#312821', '#8b7765'], 0.22, 211);
+  rect(ctx, 0, 0, 64, 1, '#7a6857');
+  rect(ctx, 0, 31, 64, 1, '#312821');
+  rect(ctx, 31, 0, 1, 64, '#312821');
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Brushed dark architectural bronze pixel patina for doors, mullions, canopies, and fountains.
+ */
+export function createBronzePatinaTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#423221', '#35281a', 0.45);
+  stippleRect(ctx, 0, 0, 64, 64, ['#5e4830', '#241b11', '#785e40'], 0.16, 227);
+  for (let y = 0; y < 64; y += 8) {
+    rect(ctx, 0, y, 64, 1, '#5e4830');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Oxidized verdigris mint-green copper pixel texture for the Woolworth spire roof.
+ */
+export function createVerdigrisCopperTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#569c82', '#44826b', 0.45);
+  stippleRect(ctx, 0, 0, 64, 64, ['#79bfa5', '#346653', '#b8d9c8'], 0.15, 241);
+
+  for (let x = 0; x < 64; x += 8) {
+    rect(ctx, x, 0, 1, 64, '#79bfa5');
+    rect(ctx, x + 1, 0, 1, 64, '#346653');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Craggy vertical pixel tree bark texture.
+ */
+export function createBarkTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 64);
+  ditherRect(ctx, 0, 0, 32, 64, '#544233', '#423327', 0.45);
+
+  for (let x = 2; x < 32; x += 5) {
+    rect(ctx, x, 0, 1, 64, '#2e2219');
+    rect(ctx, x + 1, 0, 1, 64, '#6e5745');
+  }
+  stippleRect(ctx, 0, 0, 32, 64, ['#2e2219', '#6e5745', '#3d4c2d'], 0.18, 257);
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Alpha-cutout crisp pixel-art leafy foliage boughs for retro trees.
+ */
+export function createFoliageCardTexture(
+  tracker: ResourceTracker,
+  variant: 'olive' | 'autumn' = 'olive',
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(48, 48);
+  ctx.clearRect(0, 0, 48, 48);
+
+  const shadowCol = variant === 'autumn' ? '#52341c' : '#244021';
+  const midCol = variant === 'autumn' ? '#8c5a2b' : '#3a6632';
+  const lightCol = variant === 'autumn' ? '#c9883b' : '#5e9145';
+  const highlightCol = variant === 'autumn' ? '#e8b658' : '#85b35d';
+
+  const cx = 24;
+  const cy = 24;
+  for (let y = 0; y < 48; y += 1) {
+    for (let x = 0; x < 48; x += 1) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.hypot(dx, dy);
+      const jitter = (hash2d(Math.floor(x / 2), Math.floor(y / 2), 307) - 0.5) * 9;
+      if (dist + jitter < 19.5) {
+        const shade = -dy * 0.35 + (hash2d(x, y, 311) - 0.5) * 6;
+        if (shade > 5.2) {
+          px(ctx, x, y, highlightCol);
+        } else if (shade > 1.2) {
+          px(ctx, x, y, lightCol);
+        } else if (shade > -3.5) {
+          px(ctx, x, y, midCol);
+        } else {
+          px(ctx, x, y, shadowCol);
+        }
+      }
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, 1, 1, { alphaCutout: true, clamp: true });
+}
+
+/**
+ * Pixel-art climbing Boston ivy texture for the 30 Park Place annex wall.
+ */
+export function createIvyTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(48, 48);
+  ditherRect(ctx, 0, 0, 48, 48, '#2b4d26', '#1e381b', 0.45);
+  stippleRect(ctx, 0, 0, 48, 48, ['#3f6e35', '#5d8e46', '#7a5228', '#152913'], 0.32, 331);
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Dithered pixel park lawn grass for City Hall Park.
+ */
+export function createGrassTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#3e6935', '#315429', 0.45);
+  stippleRect(ctx, 0, 0, 64, 64, ['#588747', '#264220', '#708242'], 0.22, 349);
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Pixelated cedar/oak timber plank texture for plaza benches and street crates.
+ */
+export function createWoodSlatTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 32);
+  ditherRect(ctx, 0, 0, 64, 32, '#875b37', '#734b2b', 0.4);
+  for (let y = 0; y < 32; y += 8) {
+    rect(ctx, 0, y, 64, 1, '#a8784e');
+    rect(ctx, 0, y + 7, 64, 1, '#472d18');
+  }
+  stippleRect(ctx, 0, 0, 64, 32, ['#5c3c22', '#9e6e46'], 0.14, 367);
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Deep burgundy ribbed pixel fabric awning texture for CUT by Wolfgang Puck.
+ */
+export function createAwningStripeTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  ditherRect(ctx, 0, 0, 32, 32, '#691923', '#521119', 0.35);
+  for (let x = 0; x < 32; x += 8) {
+    rect(ctx, x, 0, 2, 32, '#80232e');
+    rect(ctx, x + 2, 0, 1, 32, '#3d0b11');
+  }
+  rect(ctx, 0, 30, 32, 2, '#d4b47a');
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Shimmering pixelated water ripple tile texture for 10 Barclay and Plaza fountains.
+ */
+export function createWaterTileTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  ditherRect(ctx, 0, 0, 32, 32, '#2d7d91', '#215f70', 0.45);
+  stippleRect(ctx, 0, 0, 32, 32, ['#4aa6bd', '#8be0ed', '#174452'], 0.2, 389);
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Pixel-art vehicle bodywork texture (Yellow Cab checker stripe or dark town car).
+ */
+export function createCarBodyTexture(
+  tracker: ResourceTracker,
+  isTaxi: boolean,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 32);
+  if (isTaxi) {
+    ditherRect(ctx, 0, 0, 64, 32, '#e3a519', '#c98d12', 0.35);
+    // Classic NYC taxi pixel checker band along middle
+    for (let x = 0; x < 64; x += 4) {
+      rect(ctx, x, 13, 2, 2, '#1d1e22');
+      rect(ctx, x + 2, 15, 2, 2, '#1d1e22');
+      rect(ctx, x + 2, 13, 2, 2, '#f0eee9');
+      rect(ctx, x, 15, 2, 2, '#f0eee9');
+    }
+    rect(ctx, 0, 22, 64, 2, '#2b2d33');
+  } else {
+    ditherRect(ctx, 0, 0, 64, 32, '#1d222b', '#151920', 0.4);
+    rect(ctx, 0, 14, 64, 1, '#687487');
+    rect(ctx, 0, 22, 64, 2, '#11141a');
+  }
+
+  return finalizePixelTexture(canvas, tracker, 1, 1);
+}
+
+/**
+ * Warm radial dithered pixel glow halo texture for streetlamps and chandeliers.
+ */
+export function createGlowHaloTexture(tracker: ResourceTracker): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  ctx.clearRect(0, 0, 32, 32);
+
+  for (let y = 0; y < 32; y += 1) {
+    for (let x = 0; x < 32; x += 1) {
+      const dist = Math.hypot(x - 15.5, y - 15.5) / 15.5;
+      if (dist <= 1) {
+        const alpha = Math.pow(1 - dist, 2.1);
+        ctx.fillStyle = `rgba(255, 208, 132, ${alpha.toFixed(3)})`;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, 1, 1, { alphaCutout: true, clamp: true });
+}
+
+/**
+ * Moody golden-hour / dusk Manhattan pixel sky dome (256x128) with Bayer-dithered gradient
+ * bands and stylized pixel clouds.
+ */
+export function createSkyDomeTexture(tracker: ResourceTracker): THREE.CanvasTexture {
+  const width = 256;
+  const height = 128;
+  const { canvas, ctx } = createPixelCanvas(width, height);
+
+  const stops = [
+    { y: 0, color: '#1b2745' },
+    { y: 26, color: '#273a61' },
+    { y: 46, color: '#47577a' },
+    { y: 60, color: '#7a6980' },
+    { y: 72, color: '#bd7c66' },
+    { y: 84, color: '#e3a674' },
+    { y: 98, color: '#8f7276' },
+    { y: 128, color: '#4a434b' },
+  ];
+
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+
+  for (let i = 0; i < stops.length - 1; i += 1) {
+    const start = stops[i];
+    const end = stops[i + 1];
+    const span = Math.max(1, end.y - start.y);
+    for (let y = start.y; y < end.y; y += 1) {
+      const t = (y - start.y) / span;
+      for (let x = 0; x < width; x += 1) {
+        const threshold = bayer[y & 3][x & 3] / 16;
+        ctx.fillStyle = t > threshold ? end.color : start.color;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  // Stylized warm dusk pixel cloud ribbons near horizon
+  const clouds = [
+    { x: 24, y: 58, w: 38, h: 6 },
+    { x: 96, y: 52, w: 48, h: 7 },
+    { x: 174, y: 61, w: 42, h: 5 },
+    { x: 215, y: 54, w: 30, h: 6 },
+  ];
+  for (const cl of clouds) {
+    rect(ctx, cl.x + 4, cl.y, cl.w - 8, 2, '#997c8c');
+    rect(ctx, cl.x, cl.y + 2, cl.w, cl.h - 3, '#cf947a');
+    rect(ctx, cl.x + 2, cl.y + cl.h - 1, cl.w - 4, 1, '#f0ba88');
+  }
+
+  return finalizePixelTexture(canvas, tracker, 1, 1, { alphaCutout: true, clamp: true });
 }

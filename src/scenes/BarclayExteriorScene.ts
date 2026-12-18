@@ -9,6 +9,7 @@ import { type MenuShowcaseRig, ThirdPersonCamera } from '@/entities/ThirdPersonC
 import { PhysicsDebugRenderer } from '@/physics/PhysicsDebugRenderer';
 import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
 import type { GameScene, SceneContext } from '@/scenes/GameScene';
+import { createSkyDomeTexture, createWoodSlatTexture } from '@/scenes/barclay/BarclayTextures';
 import { buildBarclayTower } from '@/scenes/barclay/buildBarclayTower';
 import { buildNorthSide } from '@/scenes/barclay/buildNorthSide';
 import { buildSouthAndBackdrop } from '@/scenes/barclay/buildSouthAndBackdrop';
@@ -65,8 +66,8 @@ export class BarclayExteriorScene implements GameScene {
     this.cameraController = new ThirdPersonCamera();
     this.activeCamera = this.cameraController.camera;
 
-    this.threeScene.background = new THREE.Color(0xbad1e5);
-    this.threeScene.fog = new THREE.FogExp2(0xc7dbe9, 0.0022);
+    this.threeScene.background = new THREE.Color(0x524b59);
+    this.threeScene.fog = new THREE.FogExp2(0x6d616b, 0.0044);
   }
 
   get wireframeVisible(): boolean {
@@ -88,20 +89,35 @@ export class BarclayExteriorScene implements GameScene {
 
     this.setupLighting();
 
+    const skyTex = createSkyDomeTexture(this.tracker);
+    const skyMat = this.tracker.trackMaterial(
+      new THREE.MeshBasicMaterial({
+        map: skyTex,
+        side: THREE.BackSide,
+        fog: false,
+        depthWrite: false,
+      }),
+    );
+    const skyDome = new THREE.Mesh(
+      this.tracker.trackGeometry(new THREE.SphereGeometry(460, 20, 12)),
+      skyMat,
+    );
+    skyDome.renderOrder = -1;
+    this.threeScene.add(skyDome);
+
     const worldGroup = new THREE.Group();
     worldGroup.name = 'Barclay_Street_District';
     this.threeScene.add(worldGroup);
 
-    const anisotropy = 4;
-    const barclayResult = buildBarclayTower(worldGroup, this.physics, this.tracker, anisotropy);
+    const barclayResult = buildBarclayTower(worldGroup, this.physics, this.tracker);
     this.lobbyDoorCenter.copy(barclayResult.lobbyDoorCenter);
     this.barclayFountainWater = barclayResult.waterMesh;
 
-    const northResult = buildNorthSide(worldGroup, this.physics, this.tracker, anisotropy);
+    const northResult = buildNorthSide(worldGroup, this.physics, this.tracker);
     this.plazaFountainWater = northResult.plazaWaterMesh;
 
-    buildSouthAndBackdrop(worldGroup, this.physics, this.tracker, anisotropy);
-    buildStreetscape(worldGroup, this.physics, this.tracker, anisotropy);
+    buildSouthAndBackdrop(worldGroup, this.physics, this.tracker);
+    buildStreetscape(worldGroup, this.physics, this.tracker);
 
     this.player = new PlayerController(
       this.physics,
@@ -287,12 +303,12 @@ export class BarclayExteriorScene implements GameScene {
   }
 
   private setupLighting(): void {
-    const hemi = new THREE.HemisphereLight(0xf2f8ff, 0x9b9080, 1.05);
+    const hemi = new THREE.HemisphereLight(0x8fa4cc, 0x3b2f2e, 0.9);
     this.threeScene.add(hemi);
 
-    // Sun positioned northeast-above so north-facing 10 Barclay colonnade receives direct illumination
-    this.sunLight = new THREE.DirectionalLight(0xfff5e4, 2.35);
-    this.sunLight.position.set(48, 72, -38);
+    // Warm low-angle dusk sun casting dramatic canyons & illuminating 10 Barclay colonnade
+    this.sunLight = new THREE.DirectionalLight(0xffbe7b, 2.35);
+    this.sunLight.position.set(56, 46, -42);
     this.sunLight.target.position.set(0, 0, 4);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.camera.left = -58;
@@ -308,8 +324,8 @@ export class BarclayExteriorScene implements GameScene {
     this.threeScene.add(this.sunLight);
     this.threeScene.add(this.sunLight.target);
 
-    const skyFill = new THREE.DirectionalLight(0xd9e8f5, 0.52);
-    skyFill.position.set(-42, 36, 46);
+    const skyFill = new THREE.DirectionalLight(0x6882ad, 0.65);
+    skyFill.position.set(-48, 30, 44);
     this.threeScene.add(skyFill);
   }
 
@@ -381,20 +397,23 @@ export class BarclayExteriorScene implements GameScene {
   }
 
   private buildInitialSidewalkProps(): void {
+    const crateTex = createWoodSlatTexture(this.tracker, 1, 1);
     this.propGeometry = this.tracker.trackGeometry(new THREE.BoxGeometry(0.9, 0.9, 0.9));
-    this.sphereGeometry = this.tracker.trackGeometry(new THREE.SphereGeometry(0.45, 16, 12));
+    this.sphereGeometry = this.tracker.trackGeometry(new THREE.IcosahedronGeometry(0.45, 0));
     this.crateMaterial = this.tracker.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: 0xa67442,
-        roughness: 0.72,
-        metalness: 0.08,
+        map: crateTex,
+        roughness: 0.84,
+        metalness: 0.04,
+        flatShading: true,
       }),
     );
     this.sphereMaterial = this.tracker.trackMaterial(
       new THREE.MeshStandardMaterial({
         color: 0xc26527,
-        roughness: 0.45,
-        metalness: 0.25,
+        roughness: 0.65,
+        metalness: 0.16,
+        flatShading: true,
       }),
     );
 

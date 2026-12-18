@@ -182,6 +182,18 @@ export function PauseModal({
             onChange={(showControlsHint) => onUpdateSettings({ showControlsHint })}
           />
 
+          <ToggleSettingRow
+            label="Retro Resolution (360p)"
+            checked={settings.retroResolution}
+            onChange={(retroResolution) => onUpdateSettings({ retroResolution })}
+          />
+
+          <ToggleSettingRow
+            label="Color Dithering"
+            checked={settings.retroDither}
+            onChange={(retroDither) => onUpdateSettings({ retroDither })}
+          />
+
           <div class="modal-actions-row">
             <button class="btn btn-compact" type="button" onClick={onResetSettings}>
               Reset Defaults

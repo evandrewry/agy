@@ -7,8 +7,13 @@ import {
   createBarclayLimestoneTexture,
   createBarclayShaftTexture,
   createBronzeLatticeTexture,
+  createBronzePatinaTexture,
   createColonnadeFloorTexture,
+  createDarkGranitePlinthTexture,
+  createGlowHaloTexture,
   createTealMosaicTexture,
+  createTowerWindowEmissiveTexture,
+  createWaterTileTexture,
 } from '@/scenes/barclay/BarclayTextures';
 import type { ResourceTracker } from '@/scenes/barclay/ResourceTracker';
 
@@ -19,18 +24,17 @@ export interface BarclayTowerBuildResult {
 }
 
 /**
- * Builds 10 Barclay Street (Barclay Tower):
- * - 3-story walkable limestone colonnade with 6 fluted piers on granite plinths
- * - Bronze lattice frieze, 3 amber hexagonal lantern chandeliers, brushed-gold "10" plaque
+ * Builds 10 Barclay Street (Barclay Tower) in art-directed pixel-art aesthetic:
+ * - 3-story walkable limestone colonnade with 6 fluted piers on speckled dark granite plinths
+ * - Bronze lattice frieze, 3 amber hexagonal lanterns with glow halos, brushed-gold "10" plaque
  * - Bronze revolving door + flanking swing doors + glowing interior lobby vestibule preview
- * - West wall teal mosaic water fountain alcove
- * - 56-story pale warm cream precast limestone + bay-window + mitered-corner tower with setbacks
+ * - West wall teal mosaic water fountain alcove with pixel water shimmer
+ * - 56-story pale cream limestone shaft with glowing dusk windows and setbacks
  */
 export function buildBarclayTower(
   parent: THREE.Group,
   physics: PhysicsWorld,
   tracker: ResourceTracker,
-  anisotropy: number,
 ): BarclayTowerBuildResult {
   const group = new THREE.Group();
   group.name = '10_Barclay_Tower';
@@ -49,84 +53,103 @@ export function buildBarclayTower(
     colliders.push(collider);
   };
 
-  // Materials & Textures
-  const limestoneTex = createBarclayLimestoneTexture(tracker, anisotropy, 3, 2);
+  // Materials & Pixel Textures
+  const limestoneTex = createBarclayLimestoneTexture(tracker, 3, 2);
   const limestoneMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: limestoneTex,
-      roughness: 0.78,
+      roughness: 0.84,
       metalness: 0.04,
+      flatShading: true,
     }),
   );
 
+  const darkPlinthTex = createDarkGranitePlinthTexture(tracker, 1, 1);
   const darkPlinthMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x5c4f44,
-      roughness: 0.34,
+      map: darkPlinthTex,
+      roughness: 0.56,
       metalness: 0.14,
+      flatShading: true,
     }),
   );
 
+  const bronzeTex = createBronzePatinaTexture(tracker, 1, 1);
   const bronzeMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x433322,
-      roughness: 0.35,
-      metalness: 0.78,
+      map: bronzeTex,
+      roughness: 0.45,
+      metalness: 0.65,
+      flatShading: true,
     }),
   );
 
   const brassHighlightMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xc29c52,
-      roughness: 0.28,
-      metalness: 0.86,
+      color: 0xd4a957,
+      roughness: 0.34,
+      metalness: 0.82,
+      flatShading: true,
     }),
   );
 
   const glassDoorMat = tracker.trackMaterial(
     new THREE.MeshPhysicalMaterial({
-      color: 0x89aec9,
-      roughness: 0.08,
-      metalness: 0.12,
+      color: 0x6f94b0,
+      roughness: 0.18,
+      metalness: 0.14,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.46,
     }),
   );
 
   const cofferCeilingMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xd9cfbe,
-      roughness: 0.85,
+      color: 0xcfc2ae,
+      roughness: 0.88,
       metalness: 0.02,
+      flatShading: true,
     }),
   );
 
   const lanternGlowMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xffd58f,
+      color: 0xffd794,
       emissive: 0xffb347,
-      emissiveIntensity: 1.55,
-      roughness: 0.25,
+      emissiveIntensity: 1.7,
+      roughness: 0.3,
+      flatShading: true,
     }),
   );
 
-  const latticeTex = createBronzeLatticeTexture(tracker, anisotropy, 5, 1);
+  const haloTex = createGlowHaloTexture(tracker);
+  const haloSpriteMat = tracker.trackMaterial(
+    new THREE.SpriteMaterial({
+      map: haloTex,
+      color: 0xffca7a,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+    }),
+  );
+
+  const latticeTex = createBronzeLatticeTexture(tracker, 5, 1);
   const latticeMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: latticeTex,
-      transparent: true,
-      alphaTest: 0.08,
-      roughness: 0.4,
-      metalness: 0.75,
+      alphaTest: 0.4,
+      roughness: 0.5,
+      metalness: 0.65,
       side: THREE.DoubleSide,
     }),
   );
 
-  const colonnadeFloorTex = createColonnadeFloorTexture(tracker, anisotropy, 6, 2);
+  const colonnadeFloorTex = createColonnadeFloorTexture(tracker, 6, 2);
   const colonnadeFloorMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: colonnadeFloorTex,
-      roughness: 0.32,
+      roughness: 0.45,
       metalness: 0.08,
     }),
   );
@@ -145,31 +168,30 @@ export function buildBarclayTower(
   const pierCapGeom = tracker.trackGeometry(new THREE.BoxGeometry(1.44, 0.4, 1.32));
   const fluteStripGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.11, 7.1, 0.08));
 
-  for (const px of pierXs) {
+  for (const pxPos of pierXs) {
     const plinth = new THREE.Mesh(plinthGeom, darkPlinthMat);
-    plinth.position.set(px, 0.78, 10.35);
+    plinth.position.set(pxPos, 0.78, 10.35);
     plinth.castShadow = true;
     plinth.receiveShadow = true;
     group.add(plinth);
 
     const shaft = new THREE.Mesh(pierShaftGeom, limestoneMat);
-    shaft.position.set(px, 5.11, 10.35);
+    shaft.position.set(pxPos, 5.11, 10.35);
     shaft.castShadow = true;
     shaft.receiveShadow = true;
     group.add(shaft);
 
     const cap = new THREE.Mesh(pierCapGeom, limestoneMat);
-    cap.position.set(px, 8.66, 10.35);
+    cap.position.set(pxPos, 8.66, 10.35);
     group.add(cap);
 
-    // Fluting strips on front (-Z) & back (+Z) faces
     for (const fx of [-0.36, -0.12, 0.12, 0.36]) {
       const fluteFront = new THREE.Mesh(fluteStripGeom, limestoneMat);
-      fluteFront.position.set(px + fx, 5.05, 9.75);
+      fluteFront.position.set(pxPos + fx, 5.05, 9.75);
       group.add(fluteFront);
     }
 
-    addStaticBox(px, 4.4, 10.35, 0.74, 4.4, 0.69);
+    addStaticBox(pxPos, 4.4, 10.35, 0.74, 4.4, 0.69);
   }
 
   // 3. Cast-Bronze Lattice Transom Frieze & Upper Limestone Entablature
@@ -190,20 +212,19 @@ export function buildBarclayTower(
   corniceLip.position.set(0, 10.48, 9.65);
   group.add(corniceLip);
 
-  // Coffered colonnade soffit & beams
   const soffitGeom = tracker.trackGeometry(new THREE.BoxGeometry(26.6, 0.2, 4.3));
   const soffitMesh = new THREE.Mesh(soffitGeom, cofferCeilingMat);
   soffitMesh.position.set(0, 8.75, 12.15);
   group.add(soffitMesh);
 
   const cofferBeamGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.45, 0.24, 4.2));
-  const downlightGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 12));
+  const downlightGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 8));
   const downlightMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: 0x1e2024,
       emissive: 0xffe4b8,
-      emissiveIntensity: 0.75,
-      roughness: 0.3,
+      emissiveIntensity: 0.85,
+      roughness: 0.35,
     }),
   );
   for (const bx of [-10.4, -6.0, -1.9, 1.9, 6.0, 10.4]) {
@@ -212,8 +233,8 @@ export function buildBarclayTower(
     group.add(beam);
   }
 
-  // 4. Three Glowing Amber Hexagonal Lantern Chandeliers
-  const rodGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.035, 0.035, 2.9, 8));
+  // 4. Three Glowing Amber Hexagonal Lantern Chandeliers + Halo Sprites
+  const rodGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.035, 0.035, 2.9, 6));
   const capGeom = tracker.trackGeometry(new THREE.ConeGeometry(0.42, 0.34, 6));
   const lanternBodyGeom = tracker.trackGeometry(new THREE.CylinderGeometry(0.36, 0.28, 0.72, 6));
   const bottomFinialGeom = tracker.trackGeometry(new THREE.ConeGeometry(0.28, 0.24, 6));
@@ -234,6 +255,11 @@ export function buildBarclayTower(
     glowCore.position.y = 5.38;
     lanternGroup.add(glowCore);
 
+    const halo = new THREE.Sprite(haloSpriteMat);
+    halo.position.set(0, 5.38, 0);
+    halo.scale.set(2.5, 2.5, 1);
+    lanternGroup.add(halo);
+
     const bottomCap = new THREE.Mesh(bottomFinialGeom, bronzeMat);
     bottomCap.rotation.x = Math.PI;
     bottomCap.position.y = 4.92;
@@ -246,30 +272,31 @@ export function buildBarclayTower(
   }
 
   // Warm welcoming colonnade fill light on entrance
-  const colonnadeLight = new THREE.PointLight(0xffcf88, 12, 20, 1.4);
+  const colonnadeLight = new THREE.PointLight(0xffcb80, 15, 22, 1.35);
   colonnadeLight.position.set(0, 5.1, 12.2);
   group.add(colonnadeLight);
 
-  // 5. Colonnade Back Storefront Wall (z = 14.0), Bronze Revolving Door & Gold "10"
+  // 5. Colonnade Back Storefront Wall (z = 14.0), Bronze Revolving Door & Pixel "10"
   const backHeaderGeom = tracker.trackGeometry(new THREE.BoxGeometry(26.8, 1.6, 0.5));
   const backHeader = new THREE.Mesh(backHeaderGeom, bronzeMat);
   backHeader.position.set(0, 4.1, 14.05);
   group.add(backHeader);
 
-  // Upper 2nd/3rd story glass wall inside colonnade with sheer drapery feel
   const backWindowBandGeom = tracker.trackGeometry(new THREE.BoxGeometry(26.4, 3.8, 0.25));
   const sheerDraperyMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xe6dccb,
-      roughness: 0.72,
-      metalness: 0.05,
+      color: 0xd9cdb8,
+      emissive: 0x3b2c1a,
+      emissiveIntensity: 0.2,
+      roughness: 0.8,
+      metalness: 0.04,
+      flatShading: true,
     }),
   );
   const backUpperWall = new THREE.Mesh(backWindowBandGeom, sheerDraperyMat);
   backUpperWall.position.set(0, 6.8, 14.18);
   group.add(backUpperWall);
 
-  // Bronze window mullions across the upper colonnade glazing
   const mullionVGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.14, 3.8, 0.3));
   for (let mx = -12.0; mx <= 12.0; mx += 2.4) {
     const m = new THREE.Mesh(mullionVGeom, bronzeMat);
@@ -277,13 +304,12 @@ export function buildBarclayTower(
     group.add(m);
   }
 
-  // Warm backlit interior lobby vestibule visible behind entrance glass
   const lobbyGlowWallMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: 0x3b2e22,
-      emissive: 0xdca45a,
-      emissiveIntensity: 0.48,
-      roughness: 0.5,
+      emissive: 0xe6a85c,
+      emissiveIntensity: 0.65,
+      roughness: 0.6,
     }),
   );
   const vestibuleGeom = tracker.trackGeometry(new THREE.BoxGeometry(25.8, 3.6, 0.4));
@@ -291,13 +317,13 @@ export function buildBarclayTower(
   vestibuleBackdrop.position.set(0, 1.96, 15.8);
   group.add(vestibuleBackdrop);
 
-  // Lobby marble wall trim + warm reception desk glow visible through revolving doors
   const deskMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x735238,
+      color: 0x6b4b32,
       emissive: 0x452b16,
-      emissiveIntensity: 0.35,
-      roughness: 0.4,
+      emissiveIntensity: 0.38,
+      roughness: 0.52,
+      flatShading: true,
     }),
   );
   const deskMesh = new THREE.Mesh(
@@ -313,7 +339,7 @@ export function buildBarclayTower(
   group.add(drumGroup);
 
   const drumCap = new THREE.Mesh(
-    tracker.trackGeometry(new THREE.CylinderGeometry(1.42, 1.42, 0.34, 24)),
+    tracker.trackGeometry(new THREE.CylinderGeometry(1.42, 1.42, 0.34, 12)),
     bronzeMat,
   );
   drumCap.position.y = 2.88;
@@ -321,7 +347,7 @@ export function buildBarclayTower(
 
   const drumShell = new THREE.Mesh(
     tracker.trackGeometry(
-      new THREE.CylinderGeometry(1.36, 1.36, 2.7, 24, 1, true, Math.PI * 0.18, Math.PI * 0.64),
+      new THREE.CylinderGeometry(1.36, 1.36, 2.7, 12, 1, true, Math.PI * 0.18, Math.PI * 0.64),
     ),
     glassDoorMat,
   );
@@ -346,17 +372,16 @@ export function buildBarclayTower(
     drumGroup.add(stile);
   }
 
-  // Brushed Gold "10" plaque centered above revolving door
-  const tenTex = createAddressTenTexture(tracker, anisotropy);
+  // Pixel-art Brushed Gold "10" plaque centered above revolving door
+  const tenTex = createAddressTenTexture(tracker);
   const tenMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: tenTex,
-      transparent: true,
-      alphaTest: 0.12,
-      roughness: 0.28,
-      metalness: 0.8,
-      emissive: 0x5c4618,
-      emissiveIntensity: 0.25,
+      alphaTest: 0.4,
+      roughness: 0.3,
+      metalness: 0.78,
+      emissive: 0x6b511b,
+      emissiveIntensity: 0.32,
     }),
   );
   const tenMesh = new THREE.Mesh(
@@ -387,7 +412,6 @@ export function buildBarclayTower(
     group.add(pushBar);
   }
 
-  // Side colonnade ground-floor window bays (with mullions)
   const sideGlassGeom = tracker.trackGeometry(new THREE.BoxGeometry(8.8, 3.2, 0.12));
   for (const sx of [-8.2, 8.2]) {
     const sg = new THREE.Mesh(sideGlassGeom, glassDoorMat);
@@ -395,7 +419,6 @@ export function buildBarclayTower(
     group.add(sg);
   }
 
-  // Colliders along entrance line so player stops cleanly at revolving door and wall
   addStaticBox(0, 3.5, 14.35, 13.4, 3.5, 0.45);
   addStaticBox(0, 1.5, 13.65, 1.4, 1.5, 1.0);
 
@@ -407,12 +430,12 @@ export function buildBarclayTower(
   westWall.receiveShadow = true;
   group.add(westWall);
 
-  const mosaicTex = createTealMosaicTexture(tracker, anisotropy, 2, 2);
+  const mosaicTex = createTealMosaicTexture(tracker, 2, 2);
   const mosaicMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: mosaicTex,
-      roughness: 0.26,
-      metalness: 0.14,
+      roughness: 0.36,
+      metalness: 0.16,
     }),
   );
   const nichePanel = new THREE.Mesh(
@@ -422,32 +445,32 @@ export function buildBarclayTower(
   nichePanel.position.set(-12.86, 1.88, 12.1);
   group.add(nichePanel);
 
-  // Patinated bronze tiered fountain basin + water sheen
   const lowerBasin = new THREE.Mesh(
-    tracker.trackGeometry(new THREE.CylinderGeometry(0.68, 0.48, 0.56, 12)),
+    tracker.trackGeometry(new THREE.CylinderGeometry(0.68, 0.48, 0.56, 8)),
     bronzeMat,
   );
   lowerBasin.position.set(-12.48, 0.52, 12.1);
   group.add(lowerBasin);
 
   const upperBasin = new THREE.Mesh(
-    tracker.trackGeometry(new THREE.CylinderGeometry(0.38, 0.22, 0.22, 12)),
+    tracker.trackGeometry(new THREE.CylinderGeometry(0.38, 0.22, 0.22, 8)),
     bronzeMat,
   );
   upperBasin.position.set(-12.64, 1.55, 12.1);
   group.add(upperBasin);
 
+  const waterTex = createWaterTileTexture(tracker, 2, 2);
   const waterMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x5cc4c0,
-      emissive: 0x1e5c5a,
-      emissiveIntensity: 0.45,
-      roughness: 0.12,
+      map: waterTex,
+      emissive: 0x1b5c63,
+      emissiveIntensity: 0.55,
+      roughness: 0.2,
       metalness: 0.25,
     }),
   );
   const waterMesh = new THREE.Mesh(
-    tracker.trackGeometry(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 16)),
+    tracker.trackGeometry(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 10)),
     waterMat,
   );
   waterMesh.position.set(-12.48, 0.79, 12.1);
@@ -479,7 +502,6 @@ export function buildBarclayTower(
     wingPlinth.position.set(sx, 0.78, 20.2);
     group.add(wingPlinth);
 
-    // Side ground-floor bronze retail display bay facing Barclay St (-Z)
     const retailDisplay = new THREE.Mesh(
       tracker.trackGeometry(new THREE.BoxGeometry(3.8, 6.2, 0.25)),
       glassDoorMat,
@@ -490,16 +512,19 @@ export function buildBarclayTower(
     addStaticBox(sx, 4.4, 20.2, 2.95, 4.4, 10.05);
   }
 
-  // Solid podium rear collider behind colonnade (z = 14.5..30)
   addStaticBox(0, 5.4, 22.3, 13.2, 5.4, 7.8);
 
-  // 8. 56-Story Tower Shaft & Setbacks (y = 10.6 to 185m, pale warm cream precast limestone)
-  const lowerShaftTex = createBarclayShaftTexture(tracker, anisotropy, 6, 16);
+  // 8. 56-Story Tower Shaft & Setbacks with Dusk Glowing Window Maps
+  const lowerShaftTex = createBarclayShaftTexture(tracker, 6, 16);
+  const lowerGlowTex = createTowerWindowEmissiveTexture(tracker, 4, 8, 101, 6, 8);
   const lowerShaftMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: lowerShaftTex,
-      roughness: 0.62,
-      metalness: 0.14,
+      emissive: 0xffc675,
+      emissiveMap: lowerGlowTex,
+      emissiveIntensity: 0.74,
+      roughness: 0.72,
+      metalness: 0.1,
     }),
   );
 
@@ -513,12 +538,16 @@ export function buildBarclayTower(
   group.add(lowerShaft);
 
   // Projecting 3-sided bay window columns up the main Barclay Street facade
-  const bayTex = createBarclayShaftTexture(tracker, anisotropy, 1, 16);
+  const bayTex = createBarclayShaftTexture(tracker, 1, 16);
+  const bayGlowTex = createTowerWindowEmissiveTexture(tracker, 2, 8, 113, 1, 8);
   const bayMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: bayTex,
-      roughness: 0.56,
-      metalness: 0.18,
+      emissive: 0xffc675,
+      emissiveMap: bayGlowTex,
+      emissiveIntensity: 0.72,
+      roughness: 0.68,
+      metalness: 0.12,
     }),
   );
   const bayGeom = tracker.trackGeometry(new THREE.CylinderGeometry(1.5, 1.5, 107.0, 4));
@@ -531,18 +560,21 @@ export function buildBarclayTower(
 
   // Vertical limestone pilasters separating bay rhythms
   const pilasterGeom = tracker.trackGeometry(new THREE.BoxGeometry(0.95, 108.0, 0.7));
-  for (const px of [-17.2, -10.2, -3.4, 3.4, 10.2, 17.2]) {
+  for (const pxPos of [-17.2, -10.2, -3.4, 3.4, 10.2, 17.2]) {
     const pil = new THREE.Mesh(pilasterGeom, limestoneMat);
-    pil.position.set(px, 64.6, 10.25);
+    pil.position.set(pxPos, 64.6, 10.25);
     group.add(pil);
   }
 
   // Mitered corner sky-glass accent ribbons on NW and NE edges
   const miterGlassMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0x5c80a1,
-      roughness: 0.18,
-      metalness: 0.45,
+      color: 0x4f6f8f,
+      emissive: 0x1e2c3b,
+      emissiveIntensity: 0.25,
+      roughness: 0.28,
+      metalness: 0.35,
+      flatShading: true,
     }),
   );
   const cornerRibbonGeom = tracker.trackGeometry(new THREE.BoxGeometry(1.3, 107.5, 1.3));
@@ -553,12 +585,16 @@ export function buildBarclayTower(
   }
 
   // First Setback Tier (y = 118.6..154.6m)
-  const setback1Tex = createBarclayShaftTexture(tracker, anisotropy, 5, 6);
+  const setback1Tex = createBarclayShaftTexture(tracker, 5, 6);
+  const setback1GlowTex = createTowerWindowEmissiveTexture(tracker, 4, 6, 127, 4, 4);
   const setback1Mat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: setback1Tex,
-      roughness: 0.62,
-      metalness: 0.14,
+      emissive: 0xffc675,
+      emissiveMap: setback1GlowTex,
+      emissiveIntensity: 0.72,
+      roughness: 0.72,
+      metalness: 0.1,
     }),
   );
   const setback1 = new THREE.Mesh(
@@ -576,12 +612,16 @@ export function buildBarclayTower(
   group.add(setback1Coping);
 
   // Second Setback Crown Tier (y = 154.6..176.6m)
-  const setback2Tex = createBarclayShaftTexture(tracker, anisotropy, 3, 4);
+  const setback2Tex = createBarclayShaftTexture(tracker, 3, 4);
+  const setback2GlowTex = createTowerWindowEmissiveTexture(tracker, 3, 4, 139, 3, 3);
   const setback2Mat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
       map: setback2Tex,
-      roughness: 0.62,
-      metalness: 0.14,
+      emissive: 0xffc675,
+      emissiveMap: setback2GlowTex,
+      emissiveIntensity: 0.7,
+      roughness: 0.72,
+      metalness: 0.1,
     }),
   );
   const setback2 = new THREE.Mesh(
@@ -602,9 +642,10 @@ export function buildBarclayTower(
   // Louvered Mechanical Penthouse Crown (y = 176.6..185.6m)
   const penthouseMat = tracker.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: 0xb7ab98,
-      roughness: 0.72,
-      metalness: 0.2,
+      color: 0xa69884,
+      roughness: 0.82,
+      metalness: 0.16,
+      flatShading: true,
     }),
   );
   const penthouse = new THREE.Mesh(

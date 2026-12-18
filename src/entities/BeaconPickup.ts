@@ -29,27 +29,30 @@ export class BeaconPickup implements Entity {
     this.object3D.name = `Beacon_${id}`;
     this.object3D.position.copy(this.worldPosition);
 
-    const plinthGeo = new THREE.CylinderGeometry(0.68, 0.78, 0.1, 20);
-    const coreGeo = new THREE.OctahedronGeometry(0.36, 0);
-    const ringGeo = new THREE.TorusGeometry(0.56, 0.045, 10, 28);
+    const plinthGeo = new THREE.CylinderGeometry(0.68, 0.78, 0.12, 8);
+    const coreGeo = new THREE.OctahedronGeometry(0.38, 0);
+    const ringGeo = new THREE.TorusGeometry(0.56, 0.045, 6, 12);
     this.geometries.push(plinthGeo, coreGeo, ringGeo);
 
     this.plinthMaterial = new THREE.MeshStandardMaterial({
-      color: 0x3b414c,
-      roughness: 0.7,
-      metalness: 0.25,
+      color: 0x3e424a,
+      roughness: 0.85,
+      metalness: 0.12,
+      flatShading: true,
     });
     this.coreMaterial = new THREE.MeshStandardMaterial({
-      color: 0xf4a236,
-      emissive: 0xc96b10,
-      emissiveIntensity: 0.85,
-      roughness: 0.22,
-      metalness: 0.3,
+      color: 0xffc65c,
+      emissive: 0xd97b16,
+      emissiveIntensity: 1.05,
+      roughness: 0.32,
+      metalness: 0.25,
+      flatShading: true,
     });
     this.ringMaterial = new THREE.MeshStandardMaterial({
-      color: 0xf2dfd0,
-      roughness: 0.3,
-      metalness: 0.7,
+      color: 0xd4b278,
+      roughness: 0.38,
+      metalness: 0.75,
+      flatShading: true,
     });
 
     this.plinthMesh = new THREE.Mesh(plinthGeo, this.plinthMaterial);

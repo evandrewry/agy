@@ -7,6 +7,7 @@ import type { PhysicsWorld } from '@/physics/PhysicsWorld';
 import type { GameEvents } from '@/types/events';
 import type { Vector3Like } from '@/types/game';
 import type { Entity } from './Entity';
+import { createPlayerTextures } from './PlayerTextures';
 
 function moveToward(current: number, target: number, maxDelta: number): number {
   if (Math.abs(target - current) <= maxDelta) return target;
@@ -43,6 +44,7 @@ export class PlayerController implements Entity {
   private readonly rightLegPivot = new THREE.Group();
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
+  private readonly ownedTextures: THREE.Texture[] = [];
 
   private facingYaw: number;
   private readonly initialFacingYaw: number;
@@ -339,8 +341,12 @@ export class PlayerController implements Entity {
     for (const mat of this.ownedMaterials) {
       mat.dispose();
     }
+    for (const tex of this.ownedTextures) {
+      tex.dispose();
+    }
     this.ownedGeometries.length = 0;
     this.ownedMaterials.length = 0;
+    this.ownedTextures.length = 0;
   }
 
   private buildCharacterMesh(): void {
@@ -349,40 +355,85 @@ export class PlayerController implements Entity {
     this.visualRoot.position.set(0, footLevelY, 0);
     this.object3D.add(this.visualRoot);
 
-    const jacketMat = new THREE.MeshStandardMaterial({
-      color: 0xc75d38,
-      roughness: 0.62,
-      metalness: 0.05,
+    const textures = createPlayerTextures();
+    this.ownedTextures.push(...textures.all);
+
+    const coatMat = new THREE.MeshStandardMaterial({
+      map: textures.coat,
+      roughness: 0.78,
+      metalness: 0.04,
+      flatShading: true,
     });
     const trouserMat = new THREE.MeshStandardMaterial({
-      color: 0x2b303a,
-      roughness: 0.78,
-      metalness: 0.05,
+      map: textures.trousers,
+      roughness: 0.84,
+      metalness: 0.04,
+      flatShading: true,
+    });
+    const scarfMat = new THREE.MeshStandardMaterial({
+      map: textures.scarf,
+      roughness: 0.86,
+      metalness: 0.02,
+      flatShading: true,
+    });
+    const satchelMat = new THREE.MeshStandardMaterial({
+      map: textures.satchel,
+      roughness: 0.72,
+      metalness: 0.1,
+      flatShading: true,
     });
     const headMat = new THREE.MeshStandardMaterial({
-      color: 0xf1ebe1,
-      roughness: 0.45,
-      metalness: 0.08,
+      map: textures.head,
+      roughness: 0.72,
+      metalness: 0.02,
+      flatShading: true,
     });
-    const visorMat = new THREE.MeshStandardMaterial({
-      color: 0x1e2530,
-      roughness: 0.25,
-      metalness: 0.35,
+    const beanieMat = new THREE.MeshStandardMaterial({
+      map: textures.beanie,
+      roughness: 0.88,
+      metalness: 0.02,
+      flatShading: true,
     });
-    const packMat = new THREE.MeshStandardMaterial({
-      color: 0x5c6672,
-      roughness: 0.55,
-      metalness: 0.2,
+    const gloveMat = new THREE.MeshStandardMaterial({
+      color: 0x261d17,
+      roughness: 0.82,
+      metalness: 0.06,
+      flatShading: true,
     });
-    this.ownedMaterials.push(jacketMat, trouserMat, headMat, visorMat, packMat);
+    this.ownedMaterials.push(
+      coatMat,
+      trouserMat,
+      scarfMat,
+      satchelMat,
+      headMat,
+      beanieMat,
+      gloveMat,
+    );
 
-    const legGeo = new THREE.BoxGeometry(0.18, 0.56, 0.2);
-    const armGeo = new THREE.BoxGeometry(0.15, 0.54, 0.16);
-    const torsoGeo = new THREE.BoxGeometry(0.54, 0.64, 0.34);
-    const packGeo = new THREE.BoxGeometry(0.38, 0.46, 0.16);
-    const headGeo = new THREE.BoxGeometry(0.4, 0.38, 0.4);
-    const visorGeo = new THREE.BoxGeometry(0.32, 0.13, 0.06);
-    this.ownedGeometries.push(legGeo, armGeo, torsoGeo, packGeo, headGeo, visorGeo);
+    const legGeo = new THREE.CylinderGeometry(0.105, 0.085, 0.56, 6);
+    const bootGeo = new THREE.CylinderGeometry(0.095, 0.11, 0.16, 6);
+    const torsoGeo = new THREE.CylinderGeometry(0.23, 0.27, 0.52, 7);
+    const coatHemGeo = new THREE.CylinderGeometry(0.27, 0.34, 0.28, 7);
+    const scarfCollarGeo = new THREE.CylinderGeometry(0.22, 0.24, 0.13, 7);
+    const scarfTailGeo = new THREE.BoxGeometry(0.11, 0.26, 0.06);
+    const armGeo = new THREE.CylinderGeometry(0.082, 0.066, 0.44, 6);
+    const gloveGeo = new THREE.CylinderGeometry(0.066, 0.056, 0.12, 6);
+    const satchelGeo = new THREE.BoxGeometry(0.32, 0.36, 0.15);
+    const headGeo = new THREE.CylinderGeometry(0.175, 0.16, 0.31, 7);
+    const beanieGeo = new THREE.CylinderGeometry(0.155, 0.195, 0.18, 7);
+    this.ownedGeometries.push(
+      legGeo,
+      bootGeo,
+      torsoGeo,
+      coatHemGeo,
+      scarfCollarGeo,
+      scarfTailGeo,
+      armGeo,
+      gloveGeo,
+      satchelGeo,
+      headGeo,
+      beanieGeo,
+    );
 
     const createPart = (
       geo: THREE.BufferGeometry,
@@ -396,28 +447,49 @@ export class PlayerController implements Entity {
       return mesh;
     };
 
-    // Legs pivoted at hip height (y = 0.56).
-    this.leftLegPivot.position.set(-0.14, 0.56, 0);
-    this.rightLegPivot.position.set(0.14, 0.56, 0);
-    this.leftLegPivot.add(createPart(legGeo, trouserMat, [0, -0.28, 0]));
-    this.rightLegPivot.add(createPart(legGeo, trouserMat, [0, -0.28, 0]));
+    // Faceted legs pivoted at hip height (y = 0.56).
+    this.leftLegPivot.position.set(-0.13, 0.56, 0);
+    this.rightLegPivot.position.set(0.13, 0.56, 0);
+    this.leftLegPivot.add(
+      createPart(legGeo, trouserMat, [0, -0.28, 0]),
+      createPart(bootGeo, gloveMat, [0, -0.48, 0.02]),
+    );
+    this.rightLegPivot.add(
+      createPart(legGeo, trouserMat, [0, -0.28, 0]),
+      createPart(bootGeo, gloveMat, [0, -0.48, 0.02]),
+    );
     this.visualRoot.add(this.leftLegPivot, this.rightLegPivot);
 
-    // Torso group holds chest, backpack, arms, and head.
+    // Coat torso, flared hem skirt, scarf, courier satchel, tapered sleeves & knit cap head.
     this.torsoGroup.position.set(0, 0, 0);
     this.visualRoot.add(this.torsoGroup);
 
-    this.torsoGroup.add(createPart(torsoGeo, jacketMat, [0, 0.88, 0]));
-    this.torsoGroup.add(createPart(packGeo, packMat, [0, 0.9, -0.24]));
+    const coatTorso = createPart(torsoGeo, coatMat, [0, 0.92, 0]);
+    const coatHem = createPart(coatHemGeo, coatMat, [0, 0.62, 0]);
+    const collar = createPart(scarfCollarGeo, scarfMat, [0, 1.19, 0]);
+    const scarfTail = createPart(scarfTailGeo, scarfMat, [0.1, 1.05, 0.21]);
+    scarfTail.rotation.z = -0.14;
 
-    this.leftArmPivot.position.set(-0.36, 1.12, 0);
-    this.rightArmPivot.position.set(0.36, 1.12, 0);
-    this.leftArmPivot.add(createPart(armGeo, jacketMat, [0, -0.24, 0]));
-    this.rightArmPivot.add(createPart(armGeo, jacketMat, [0, -0.24, 0]));
+    const satchel = createPart(satchelGeo, satchelMat, [0, 0.85, -0.25]);
+    satchel.rotation.z = 0.08;
+
+    this.torsoGroup.add(coatTorso, coatHem, collar, scarfTail, satchel);
+
+    this.leftArmPivot.position.set(-0.31, 1.13, 0);
+    this.rightArmPivot.position.set(0.31, 1.13, 0);
+    this.leftArmPivot.add(
+      createPart(armGeo, coatMat, [0, -0.22, 0]),
+      createPart(gloveGeo, gloveMat, [0, -0.46, 0]),
+    );
+    this.rightArmPivot.add(
+      createPart(armGeo, coatMat, [0, -0.22, 0]),
+      createPart(gloveGeo, gloveMat, [0, -0.46, 0]),
+    );
     this.torsoGroup.add(this.leftArmPivot, this.rightArmPivot);
 
-    const head = createPart(headGeo, headMat, [0, 1.44, 0]);
-    const visor = createPart(visorGeo, visorMat, [0, 1.45, 0.19]);
-    this.torsoGroup.add(head, visor);
+    const head = createPart(headGeo, headMat, [0, 1.4, 0]);
+    const beanie = createPart(beanieGeo, beanieMat, [0, 1.54, -0.02]);
+    beanie.rotation.x = -0.16;
+    this.torsoGroup.add(head, beanie);
   }
 }

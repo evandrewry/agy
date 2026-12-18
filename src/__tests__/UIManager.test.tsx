@@ -140,10 +140,18 @@ describe('UIManager (Preact)', () => {
     const checkboxes = Array.from(root.getElementsByTagName('input')).filter(
       (input) => input.type === 'checkbox',
     );
-    expect(checkboxes).toHaveLength(3);
+    expect(checkboxes).toHaveLength(5);
     checkboxes[0].checked = true;
     checkboxes[0].dispatchEvent(new Event('change', { bubbles: true }));
     expect(settingsStore.get().invertY).toBe(true);
+
+    checkboxes[3].checked = false;
+    checkboxes[3].dispatchEvent(new Event('change', { bubbles: true }));
+    expect(settingsStore.get().retroResolution).toBe(false);
+
+    checkboxes[4].checked = false;
+    checkboxes[4].dispatchEvent(new Event('change', { bubbles: true }));
+    expect(settingsStore.get().retroDither).toBe(false);
 
     findButton(root, 'Reset Defaults').click();
     expect(settingsStore.get()).toEqual(DEFAULT_SETTINGS);

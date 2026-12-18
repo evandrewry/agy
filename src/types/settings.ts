@@ -9,4 +9,6 @@ export interface GameSettings {
   muted: boolean;
   shadowQuality: ShadowQuality;
   showControlsHint: boolean;
+  retroResolution: boolean;
+  retroDither: boolean;
 }

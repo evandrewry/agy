@@ -42,6 +42,12 @@ function sanitizeSettings(raw: Partial<GameSettings> | null | undefined): GameSe
       typeof src.showControlsHint === 'boolean'
         ? src.showControlsHint
         : DEFAULT_SETTINGS.showControlsHint,
+    retroResolution:
+      typeof src.retroResolution === 'boolean'
+        ? src.retroResolution
+        : DEFAULT_SETTINGS.retroResolution,
+    retroDither:
+      typeof src.retroDither === 'boolean' ? src.retroDither : DEFAULT_SETTINGS.retroDither,
   };
 }
 

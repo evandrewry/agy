@@ -58,6 +58,8 @@ body {
   height: 100%;
   outline: none;
   touch-action: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 #ui-root {
