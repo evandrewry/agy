@@ -7,6 +7,10 @@ import type { BlueprintFactoryMap, BlueprintId } from '@/world/core/PrefabRegist
 
 export const LEVEL_ID = {
   barclayExterior: 'barclay-exterior',
+  barclayLobby: '10-barclay-lobby',
+  woolworthLobby: 'woolworth-lobby',
+  fourSeasonsLobby: 'four-seasons-lobby',
+  stPetersInterior: 'st-peters-interior',
 } as const;
 
 export type LevelId = (typeof LEVEL_ID)[keyof typeof LEVEL_ID];
@@ -14,6 +18,8 @@ export type LevelId = (typeof LEVEL_ID)[keyof typeof LEVEL_ID];
 export const BUILDING_ID = {
   barclayTower: '10-barclay',
   woolworth: 'woolworth',
+  fourSeasons: 'four-seasons',
+  stPetersChurch: 'st-peters-church',
 } as const;
 
 export type BuildingId = (typeof BUILDING_ID)[keyof typeof BUILDING_ID];
@@ -24,6 +30,7 @@ export interface SpawnPoint {
   position: Vec3;
   yaw: number;
   cameraYaw?: number;
+  cameraDistance?: number;
 }
 
 export interface LevelPlacement {

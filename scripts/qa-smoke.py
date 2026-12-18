@@ -146,20 +146,14 @@ def main() -> int:
             interact_prompt = page.locator('.hud-interact-prompt')
             interact_prompt.wait_for(state='visible', timeout=8000)
             prompt_text = interact_prompt.inner_text()
-            if 'Enter 10 Barclay Lobby' not in prompt_text:
+            if 'Enter 10 Barclay Street Lobby' not in prompt_text:
                 raise AssertionError(f'Unexpected interact prompt text: {prompt_text!r}')
 
             page.wait_for_timeout(250)
             if screenshots_dir is not None:
                 (screenshots_dir / '02-colonnade.png').write_bytes(page.screenshot())
 
-            # Trigger lobby interaction via E
-            page.keyboard.press('KeyE')
-            page.locator('.toast', has_text='10 Barclay').first.wait_for(
-                state='visible', timeout=8000
-            )
-
-            # Pause hides interact prompt, Resume restores it
+            # Pause hides interact prompt, Resume restores it (before KeyE transitions levels)
             page.keyboard.press('Escape')
             page.locator('#pause-title').wait_for(state='visible', timeout=8000)
             page.wait_for_function(
@@ -196,7 +190,7 @@ def main() -> int:
             )
             interact_prompt.wait_for(state='visible', timeout=8000)
             wool_prompt = interact_prompt.inner_text()
-            if 'Woolworth Gothic Arcade' not in wool_prompt:
+            if 'Woolworth Building Lobby' not in wool_prompt:
                 raise AssertionError(f'Unexpected Woolworth prompt text: {wool_prompt!r}')
 
             # Teleport across Broadway into City Hall Park Fountain Plaza (landmark 4)
@@ -339,6 +333,75 @@ def main() -> int:
                 page.evaluate('() => window.__GAME__?.teleportForQa(-41.0, 1.8, 4.2, 1.24, -0.22, 4.8)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '27-100-church-and-barclay-west.png').write_bytes(page.screenshot())
+
+            # Verify real Press-E entry + exit round-trips for all four interiors
+            interior_routes = [
+                (
+                    '10-barclay-lobby',
+                    'Enter 10 Barclay Street Lobby',
+                    (0, 1.15, 11.4, 3.14159, 0.12),
+                    (0, 1.15, 9.4, 0, 0.1),
+                    '31-10-barclay-lobby.png',
+                ),
+                (
+                    'woolworth-lobby',
+                    'Enter Woolworth Building Lobby',
+                    (37.4, 1.15, -8.8, 0, -0.10),
+                    (0, 1.15, 14.3, 0, 0.1),
+                    '32-woolworth-lobby.png',
+                ),
+                (
+                    'four-seasons-lobby',
+                    'Enter Four Seasons Hotel Lobby',
+                    (-26.0, 1.15, -8.0, 0, -0.08),
+                    (0, 1.15, 12.0, 0, 0.1),
+                    '33-four-seasons-lobby.png',
+                ),
+                (
+                    'st-peters-interior',
+                    "Enter St. Peter's Church",
+                    (-32.5, 2.05, 14.0, 3.14159, 0.08),
+                    (0, 1.15, 15.6, 0, 0.1),
+                    '34-st-peters-church-interior.png',
+                ),
+            ]
+            for target_id, expected_prompt, ext_tp, exit_tp, shot_name in interior_routes:
+                ex, ey, ez, eyaw, epitch = ext_tp
+                page.evaluate(
+                    f'() => window.__GAME__?.teleportForQa({ex}, {ey}, {ez}, {eyaw}, {epitch})'
+                )
+                page.wait_for_function(
+                    f"() => document.querySelector('.hud-interact-prompt')?.textContent?.includes({expected_prompt!r})",
+                    timeout=8000,
+                )
+                page.keyboard.press('KeyE')
+                page.wait_for_function(
+                    f"() => window.__GAME__?.getDebugSnapshot?.()?.levelId === '{target_id}'",
+                    timeout=15000,
+                )
+                page.wait_for_timeout(350)
+                interior_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
+                if not interior_stats or interior_stats['physicsBodies'] <= 10:
+                    raise AssertionError(
+                        f'Unexpected stats in interior {target_id}: {interior_stats}'
+                    )
+                if screenshots_dir is not None:
+                    (screenshots_dir / shot_name).write_bytes(page.screenshot())
+
+                ix, iy, iz, iyaw, ipitch = exit_tp
+                page.evaluate(
+                    f'() => window.__GAME__?.teleportForQa({ix}, {iy}, {iz}, {iyaw}, {ipitch})'
+                )
+                page.wait_for_function(
+                    "() => document.querySelector('.hud-interact-prompt')?.textContent?.includes('Exit to Barclay Street')",
+                    timeout=8000,
+                )
+                page.keyboard.press('KeyE')
+                page.wait_for_function(
+                    "() => window.__GAME__?.getDebugSnapshot?.()?.levelId === 'barclay-exterior'",
+                    timeout=15000,
+                )
+                page.wait_for_timeout(200)
 
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             desktop_touch_count = page.locator('.mobile-touch-controls').count()

@@ -16,7 +16,12 @@ import type { SceneStats } from '@/types/game';
 import { type Blueprint, child } from '@/world/core/Blueprint';
 import { BlueprintBuilder } from '@/world/core/BlueprintBuilder';
 import { InteractableSystem } from '@/world/core/InteractableSystem';
-import type { LevelDefinition, LevelModule, LevelMusicConfig } from '@/world/core/LevelDefinition';
+import type {
+  LevelDefinition,
+  LevelId,
+  LevelModule,
+  LevelMusicConfig,
+} from '@/world/core/LevelDefinition';
 import { MaterialLibrary } from '@/world/core/MaterialLibrary';
 import { PrefabRegistry } from '@/world/core/PrefabRegistry';
 import { ResourceTracker } from '@/world/core/ResourceTracker';
@@ -100,6 +105,10 @@ export class WorldScene implements GameScene {
     this.threeScene.fog = new THREE.FogExp2(this.level.sky.fogColor, this.level.sky.fogDensity);
   }
 
+  get levelId(): LevelId {
+    return this.level.id;
+  }
+
   get musicConfig(): LevelMusicConfig | undefined {
     return this.level.music;
   }
@@ -167,7 +176,12 @@ export class WorldScene implements GameScene {
       spawn.yaw,
     );
     this.threeScene.add(this.player.object3D);
-    this.cameraController.resetBehindTarget(this.player.position, spawn.cameraYaw);
+    this.cameraController.resetBehindTarget(
+      this.player.position,
+      spawn.cameraYaw,
+      undefined,
+      spawn.cameraDistance,
+    );
 
     this.systemContext = {
       scene: this.threeScene,

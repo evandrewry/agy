@@ -275,7 +275,12 @@ describe('WorldArchitecture', () => {
 
     const interactableIds = barclayExteriorLevel.interactables.map((i) => i.id);
     expect(new Set(interactableIds).size).toBe(interactableIds.length);
-    expect(interactableIds).toEqual(['10-barclay-lobby', 'woolworth-arcade-door']);
+    expect(interactableIds).toEqual([
+      '10-barclay-lobby',
+      'woolworth-arcade-door',
+      'four-seasons-lobby-door',
+      'st-peters-church-door',
+    ]);
 
     const propIds = barclayExteriorLevel.initialProps.map((p) => p.id);
     expect(new Set(propIds).size).toBe(propIds.length);
@@ -877,5 +882,181 @@ describe('WorldArchitecture', () => {
       .filter((label): label is string => label !== null);
     expect(signLabels).toContain('UNITED STATES POST OFFICE');
     expect(signLabels).toContain('100 CHURCH STREET');
+  });
+
+  it('loads all interior zones via LevelRegistry and validates materials, bidirectional portals, and Rapier walkability', async () => {
+    const rapier = await initRapier();
+    tracker = new ResourceTracker();
+
+    const allLevelIds = [
+      LEVEL_ID.barclayExterior,
+      LEVEL_ID.barclayLobby,
+      LEVEL_ID.woolworthLobby,
+      LEVEL_ID.fourSeasonsLobby,
+      LEVEL_ID.stPetersInterior,
+    ];
+    const modules = new Map<string, Awaited<ReturnType<typeof loadLevelModule>>>();
+    for (const id of allLevelIds) {
+      const mod = await loadLevelModule(id);
+      expect(mod.level.id).toBe(id);
+      modules.set(id, mod);
+    }
+
+    // Bidirectional portal integrity across every registered level
+    for (const [id, mod] of modules) {
+      const { level } = mod;
+      const placementIds = level.placements.map((p) => p.id);
+      expect(new Set(placementIds).size).toBe(placementIds.length);
+      const landmarkIds = level.landmarks.map((l) => l.id);
+      expect(new Set(landmarkIds).size).toBe(landmarkIds.length);
+      const interactableIds = level.interactables.map((i) => i.id);
+      expect(new Set(interactableIds).size).toBe(interactableIds.length);
+
+      for (const portal of level.interactables) {
+        if (!portal.targetLevel) continue;
+        const targetMod = modules.get(portal.targetLevel);
+        expect(targetMod).toBeDefined();
+        if (portal.targetSpawn) {
+          expect(targetMod!.level.spawnPoints?.[portal.targetSpawn]).toBeDefined();
+        }
+        // Every target level must contain a return portal pointing back to the origin level
+        const hasReturn = targetMod!.level.interactables.some((ret) => ret.targetLevel === id);
+        expect(hasReturn).toBe(true);
+      }
+    }
+
+    // Validate each interior's blueprints, MaterialId coverage, sign labels, and Rapier collision layout
+    const interiorIds = [
+      LEVEL_ID.barclayLobby,
+      LEVEL_ID.woolworthLobby,
+      LEVEL_ID.fourSeasonsLobby,
+      LEVEL_ID.stPetersInterior,
+    ];
+    for (const id of interiorIds) {
+      const mod = modules.get(id)!;
+      const { level } = mod;
+      expect(level.zoneKind).toBe('interior');
+      expect(level.sky.usePixelSkyDome).toBe(false);
+      expect(level.landmarks.length).toBeGreaterThanOrEqual(2);
+      expect(level.interactables.length).toBeGreaterThanOrEqual(1);
+
+      const levelTracker = new ResourceTracker();
+      const levelPhysics = new PhysicsWorld(rapier);
+      try {
+        const realMaterials = new MaterialLibrary(levelTracker, mod.materialPacks);
+        const registry = new PrefabRegistry(mod.blueprintFactories);
+        const builder = new BlueprintBuilder(levelTracker, createStubMaterialLibrary(levelTracker));
+
+        for (const bpId of registry.ids()) {
+          const bp = registry.get(bpId);
+          expect(bp.name.length).toBeGreaterThan(0);
+          const allParts: MeshPartSpec[] = [];
+          collectPartMaterials(bp, allParts);
+          for (const part of allParts) {
+            if (typeof part.material === 'string') {
+              expect(realMaterials.has(part.material)).toBe(true);
+            } else {
+              expect(part.material.sign.label.length).toBeGreaterThan(0);
+            }
+          }
+        }
+
+        const rootBp: Blueprint = {
+          name: `${level.id}_TestRoot`,
+          children: level.placements.map((p) =>
+            child(registry.get(p.blueprintId), p.pos, p.rot, p.scale),
+          ),
+        };
+        const built = builder.build(rootBp, levelPhysics);
+        builder.buildStaticColliders(level.boundaryColliders, levelPhysics);
+        levelPhysics.step(0);
+
+        expect(built.meshCount).toBeGreaterThan(0);
+        expect(built.colliderCount).toBeGreaterThan(0);
+
+        // Solid floor directly under spawn
+        const [sx, sy, sz] = level.playerSpawn.position;
+        const floorHit = levelPhysics.castRay(
+          { x: sx, y: sy + 1.0, z: sz },
+          { x: 0, y: -1, z: 0 },
+          5.0,
+        );
+        expect(floorHit).not.toBeNull();
+        expect(sy + 1.0 - floorHit!.distance).toBeCloseTo(0, 1);
+
+        // Unobstructed initial forward sightline/aisle (-Z from spawn)
+        const aisleClearance =
+          id === LEVEL_ID.barclayLobby ? 7.0 : id === LEVEL_ID.fourSeasonsLobby ? 12.0 : 13.5;
+        const aisleRay = levelPhysics.castRay(
+          { x: sx, y: 1.0, z: sz },
+          { x: 0, y: 0, z: -1 },
+          aisleClearance,
+        );
+        expect(aisleRay).toBeNull();
+
+        if (id === LEVEL_ID.woolworthLobby) {
+          // 16-step grand stair ascends z = -3.8..-11.0 to mezzanine at y = 3.6m
+          const midStepHit = levelPhysics.castRay(
+            { x: 0, y: 4.5, z: -7.4 },
+            { x: 0, y: -1, z: 0 },
+            6.0,
+          );
+          expect(midStepHit).not.toBeNull();
+          const midStepY = 4.5 - midStepHit!.distance;
+          expect(midStepY).toBeGreaterThan(1.4);
+          expect(midStepY).toBeLessThan(2.2);
+
+          const mezzHit = levelPhysics.castRay(
+            { x: 0, y: 5.5, z: -13.5 },
+            { x: 0, y: -1, z: 0 },
+            4.0,
+          );
+          expect(mezzHit).not.toBeNull();
+          expect(5.5 - mezzHit!.distance).toBeCloseTo(3.6, 1);
+        }
+
+        if (id === LEVEL_ID.fourSeasonsLobby) {
+          // 14-step suspended stair ascends z = -5.0..-10.6 to mezzanine at y = 3.2m
+          const midStepHit = levelPhysics.castRay(
+            { x: 0, y: 4.5, z: -7.8 },
+            { x: 0, y: -1, z: 0 },
+            6.0,
+          );
+          expect(midStepHit).not.toBeNull();
+          const midStepY = 4.5 - midStepHit!.distance;
+          expect(midStepY).toBeGreaterThan(1.2);
+          expect(midStepY).toBeLessThan(2.0);
+
+          const mezzHit = levelPhysics.castRay(
+            { x: 0, y: 5.5, z: -11.6 },
+            { x: 0, y: -1, z: 0 },
+            4.0,
+          );
+          expect(mezzHit).not.toBeNull();
+          expect(5.5 - mezzHit!.distance).toBeCloseTo(3.2, 1);
+        }
+
+        if (id === LEVEL_ID.stPetersInterior) {
+          // Crimson runner aisle unobstructed up to sanctuary steps, sanctuary raised to y = 0.54m
+          const naveRay = levelPhysics.castRay(
+            { x: 0, y: 1.0, z: 10.6 },
+            { x: 0, y: 0, z: -1 },
+            20.0,
+          );
+          expect(naveRay).toBeNull();
+
+          const sanctuaryHit = levelPhysics.castRay(
+            { x: 0, y: 2.0, z: -13.0 },
+            { x: 0, y: -1, z: 0 },
+            4.0,
+          );
+          expect(sanctuaryHit).not.toBeNull();
+          expect(2.0 - sanctuaryHit!.distance).toBeCloseTo(0.54, 1);
+        }
+      } finally {
+        levelTracker.disposeAll();
+        levelPhysics.dispose();
+      }
+    }
   });
 });

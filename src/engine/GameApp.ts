@@ -273,6 +273,8 @@ export class GameApp {
       cameraDistance: this.sandboxScene.cameraDistance,
       musicCue: this.audio.getActiveMusicCue(),
       musicTrack: this.audio.getActiveMusicTitle(),
+      levelId: this.sandboxScene.levelId,
+      levelName: this.sandboxScene.name,
     };
   }
 

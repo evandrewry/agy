@@ -46,4 +46,6 @@ export interface DebugSnapshot {
   cameraDistance: number;
   musicCue?: string | null;
   musicTrack?: string | null;
+  levelId?: string;
+  levelName?: string;
 }
