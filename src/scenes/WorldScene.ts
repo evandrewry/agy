@@ -9,13 +9,14 @@ import { PhysicsDebugRenderer } from '@/physics/PhysicsDebugRenderer';
 import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
 import type { GameScene, SceneContext } from '@/scenes/GameScene';
 import { LandmarkSystem } from '@/systems/LandmarkSystem';
+import { MusicZoneSystem } from '@/systems/MusicZoneSystem';
 import { PhysicsPropSystem } from '@/systems/PhysicsPropSystem';
 import { WaterShimmerSystem } from '@/systems/WaterShimmerSystem';
 import type { SceneStats } from '@/types/game';
 import { type Blueprint, child } from '@/world/core/Blueprint';
 import { BlueprintBuilder } from '@/world/core/BlueprintBuilder';
 import { InteractableSystem } from '@/world/core/InteractableSystem';
-import type { LevelDefinition, LevelModule } from '@/world/core/LevelDefinition';
+import type { LevelDefinition, LevelModule, LevelMusicConfig } from '@/world/core/LevelDefinition';
 import { MaterialLibrary } from '@/world/core/MaterialLibrary';
 import { PrefabRegistry } from '@/world/core/PrefabRegistry';
 import { ResourceTracker } from '@/world/core/ResourceTracker';
@@ -77,6 +78,7 @@ export class WorldScene implements GameScene {
 
     this.systems = [
       new WaterShimmerSystem(),
+      new MusicZoneSystem(),
       this.landmarkSystem,
       this.propSystem,
       ...(options.systems ?? []),
@@ -96,6 +98,10 @@ export class WorldScene implements GameScene {
 
     this.threeScene.background = new THREE.Color(this.level.sky.backgroundColor);
     this.threeScene.fog = new THREE.FogExp2(this.level.sky.fogColor, this.level.sky.fogDensity);
+  }
+
+  get musicConfig(): LevelMusicConfig | undefined {
+    return this.level.music;
   }
 
   get wireframeVisible(): boolean {

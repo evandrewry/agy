@@ -44,4 +44,6 @@ export interface DebugSnapshot {
   gravityScale: number;
   timeScale: number;
   cameraDistance: number;
+  musicCue?: string | null;
+  musicTrack?: string | null;
 }

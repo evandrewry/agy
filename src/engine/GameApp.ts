@@ -1,4 +1,5 @@
 import { AudioManager } from '@/audio/AudioManager';
+import { MUSIC_CUE_ID, type MusicCueId } from '@/audio/MusicTypes';
 import { AssetManager } from '@/engine/AssetManager';
 import { EventBus } from '@/engine/EventBus';
 import { GameLoop } from '@/engine/GameLoop';
@@ -39,6 +40,7 @@ export class GameApp {
 
   private lastDebugUpdateMs = 0;
   private pausedFromUnlockAtMs = -1000;
+  private currentZoneMusicCue: MusicCueId | null = null;
   private isTransitioningLevel = false;
   private disposed = false;
 
@@ -196,6 +198,7 @@ export class GameApp {
       { spawnId },
     );
 
+    this.currentZoneMusicCue = null;
     await this.sceneManager.loadScene(scene);
     this.sandboxScene = scene;
 
@@ -247,12 +250,15 @@ export class GameApp {
       gravityScale: this.sandboxScene.gravityScale,
       timeScale: this.loop.timeScale,
       cameraDistance: this.sandboxScene.cameraDistance,
+      musicCue: this.audio.getActiveMusicCue(),
+      musicTrack: this.audio.getActiveMusicTitle(),
     };
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.removeFirstGestureUnlockListeners();
     this.canvas.removeEventListener('click', this.handleCanvasClick);
     this.loop.stop();
     this.sceneManager.dispose();
@@ -283,8 +289,30 @@ export class GameApp {
       });
     });
 
+    this.eventBus.on('music:zoneChanged', ({ cue }) => {
+      this.currentZoneMusicCue = cue;
+      if (this.stateManager.isPlaying || this.stateManager.isPaused) {
+        this.audio.setMusicCue(cue);
+      }
+    });
+
     this.eventBus.on('game:stateChanged', ({ current }) => {
       this.ui.setGameState(current);
+      if (current === 'menu') {
+        this.audio.setMusicPaused(false);
+        this.audio.setMusicCue(this.sandboxScene?.musicConfig?.titleCue ?? MUSIC_CUE_ID.title, 1.6);
+      } else if (current === 'playing') {
+        this.audio.setMusicPaused(false);
+        this.audio.setMusicCue(
+          this.currentZoneMusicCue ??
+            this.sandboxScene?.musicConfig?.defaultCue ??
+            MUSIC_CUE_ID.barclayDusk,
+          1.4,
+        );
+      } else if (current === 'paused') {
+        this.audio.setMusicPaused(true);
+      }
+
       if (current !== 'playing') {
         this.ui.setInteractPrompt(null);
         this.input.exitPointerLock();
@@ -368,7 +396,19 @@ export class GameApp {
       }
     });
 
+    window.addEventListener('pointerdown', this.handleFirstGestureUnlock, { passive: true });
+    window.addEventListener('keydown', this.handleFirstGestureUnlock, { passive: true });
     this.canvas.addEventListener('click', this.handleCanvasClick);
+  }
+
+  private readonly handleFirstGestureUnlock = (): void => {
+    this.audio.unlock();
+    this.removeFirstGestureUnlockListeners();
+  };
+
+  private removeFirstGestureUnlockListeners(): void {
+    window.removeEventListener('pointerdown', this.handleFirstGestureUnlock);
+    window.removeEventListener('keydown', this.handleFirstGestureUnlock);
   }
 
   private readonly handleCanvasClick = (): void => {

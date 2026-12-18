@@ -103,6 +103,11 @@ def main() -> int:
             if screenshots_dir is not None:
                 (screenshots_dir / '01-title.png').write_bytes(title_png)
 
+            page.wait_for_function(
+                "() => window.__GAME__?.getDebugSnapshot?.()?.musicCue === 'title'",
+                timeout=8000,
+            )
+
             if args.boot_only:
                 elapsed = time.monotonic() - t0
                 print(
@@ -119,6 +124,10 @@ def main() -> int:
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('0 / 6 Landmarks')",
                 timeout=8000,
             )
+            page.wait_for_function(
+                "() => window.__GAME__?.getDebugSnapshot?.()?.musicCue === 'barclay-dusk'",
+                timeout=8000,
+            )
 
             stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             if not stats or stats['physicsBodies'] <= 20 or stats['entityCount'] < 6:
@@ -128,6 +137,10 @@ def main() -> int:
             page.evaluate('() => window.__GAME__?.teleportForQa(0, 1.15, 11.4, Math.PI, 0.12)')
             page.wait_for_function(
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('1 / 6 Landmarks')",
+                timeout=8000,
+            )
+            page.wait_for_function(
+                "() => window.__GAME__?.getDebugSnapshot?.()?.musicCue === 'barclay-dusk'",
                 timeout=8000,
             )
             interact_prompt = page.locator('.hud-interact-prompt')
@@ -163,6 +176,10 @@ def main() -> int:
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('2 / 6 Landmarks')",
                 timeout=8000,
             )
+            page.wait_for_function(
+                "() => window.__GAME__?.getDebugSnapshot?.()?.musicCue === 'park-sanctuary'",
+                timeout=8000,
+            )
             page.wait_for_timeout(250)
             if screenshots_dir is not None:
                 (screenshots_dir / '03-plaza.png').write_bytes(page.screenshot())
@@ -171,6 +188,10 @@ def main() -> int:
             page.evaluate('() => window.__GAME__?.teleportForQa(37.4, 1.15, -8.8, 0, -0.10)')
             page.wait_for_function(
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('3 / 6 Landmarks')",
+                timeout=8000,
+            )
+            page.wait_for_function(
+                "() => window.__GAME__?.getDebugSnapshot?.()?.musicCue === 'woolworth-gothic'",
                 timeout=8000,
             )
             interact_prompt.wait_for(state='visible', timeout=8000)
@@ -182,6 +203,10 @@ def main() -> int:
             page.evaluate('() => window.__GAME__?.teleportForQa(81.5, 1.15, -4.0, -1.57, -0.10)')
             page.wait_for_function(
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('4 / 6 Landmarks')",
+                timeout=8000,
+            )
+            page.wait_for_function(
+                "() => window.__GAME__?.getDebugSnapshot?.()?.musicCue === 'park-sanctuary'",
                 timeout=8000,
             )
 

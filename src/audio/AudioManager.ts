@@ -1,3 +1,5 @@
+import type { MusicCueId } from '@/audio/MusicTypes';
+import { RetroMusicEngine } from '@/audio/RetroMusicEngine';
 import { resolveAssetUrl } from '@/config/assets';
 import type { SettingsStore } from '@/engine/SettingsStore';
 import type { GameSettings } from '@/types/settings';
@@ -9,6 +11,7 @@ export class AudioManager {
   private masterGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private readonly musicEngine = new RetroMusicEngine();
   private readonly buffers = new Map<string, AudioBuffer>();
   private readonly unsubscribeSettings: () => void;
   private currentSettings: GameSettings;
@@ -36,6 +39,7 @@ export class AudioManager {
         this.sfxGain.connect(this.masterGain);
         this.musicGain.connect(this.masterGain);
         this.masterGain.connect(this.ctx.destination);
+        this.musicEngine.attach(this.ctx, this.musicGain);
         this.applyVolumes();
       } catch {
         this.ctx = null;
@@ -44,9 +48,16 @@ export class AudioManager {
     }
 
     if (this.ctx.state === 'suspended') {
-      void this.ctx.resume().catch(() => {
-        // Ignore resume rejection if not called from an active user gesture.
-      });
+      void this.ctx
+        .resume()
+        .then(() => {
+          this.musicEngine.notifyContextResumed();
+        })
+        .catch(() => {
+          // Ignore resume rejection if not called from an active user gesture.
+        });
+    } else if (this.ctx.state === 'running') {
+      this.musicEngine.notifyContextResumed();
     }
   }
 
@@ -157,10 +168,31 @@ export class AudioManager {
     });
   }
 
+  setMusicCue(cue: MusicCueId, fadeSeconds?: number): void {
+    this.musicEngine.setCue(cue, fadeSeconds);
+  }
+
+  setMusicPaused(paused: boolean): void {
+    this.musicEngine.setPaused(paused);
+  }
+
+  getActiveMusicCue(): MusicCueId | null {
+    return this.musicEngine.getActiveCue();
+  }
+
+  getActiveMusicTitle(): string | null {
+    return this.musicEngine.getActiveTrackTitle();
+  }
+
+  isMusicRunning(): boolean {
+    return this.musicEngine.isRunning();
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.unsubscribeSettings();
+    this.musicEngine.dispose();
     this.buffers.clear();
     if (this.ctx) {
       void this.ctx.close().catch(() => {
@@ -209,6 +241,11 @@ export class AudioManager {
   }
 
   private applyVolumes(): void {
+    this.musicEngine.setMuted(
+      this.currentSettings.muted ||
+        this.currentSettings.musicVolume <= 0.001 ||
+        this.currentSettings.masterVolume <= 0.001,
+    );
     if (!this.ctx || !this.masterGain || !this.sfxGain || !this.musicGain) {
       return;
     }

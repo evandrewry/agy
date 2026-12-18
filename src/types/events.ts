@@ -1,3 +1,4 @@
+import type { MusicCueId } from '@/audio/MusicTypes';
 import type { BuildingId, LevelId } from '@/world/core/LevelDefinition';
 
 import type { GameState, Vector3Like } from './game';
@@ -25,6 +26,7 @@ export interface GameEvents {
     targetSpawn?: string;
   };
   'interact:prompt': { text: string | null };
+  'music:zoneChanged': { cue: MusicCueId; zoneId: string | null };
   'debug:toggled': { visible: boolean };
   'scene:loaded': { name: string };
   'ui:notification': { message: string; tone?: 'info' | 'success' | 'warning' };

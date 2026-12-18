@@ -80,6 +80,8 @@ export function DebugInspector({
         <dd>{grounded}</dd>
         <dt>Pointer Lock</dt>
         <dd>{pointerLock}</dd>
+        <dt>Music</dt>
+        <dd>{snapshot?.musicTrack ?? 'Idle'}</dd>
       </dl>
 
       <div class="debug-controls">

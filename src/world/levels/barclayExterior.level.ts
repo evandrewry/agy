@@ -1,3 +1,4 @@
+import { MUSIC_CUE_ID } from '@/audio/MusicTypes';
 import { PLAYER_CONFIG } from '@/config/constants';
 import { collider } from '@/world/core/Blueprint';
 import {
@@ -56,6 +57,33 @@ export const barclayExteriorLevel: LevelDefinition = {
     fillColor: 0x6882ad,
     fillIntensity: 0.65,
     fillPos: [-48, 30, 44],
+  },
+  music: {
+    titleCue: MUSIC_CUE_ID.title,
+    defaultCue: MUSIC_CUE_ID.barclayDusk,
+    zones: [
+      {
+        id: 'public-plaza-park',
+        cue: MUSIC_CUE_ID.parkSanctuary,
+        min: [-16, -44],
+        max: [18, -9.5],
+        priority: 1,
+      },
+      {
+        id: 'city-hall-park',
+        cue: MUSIC_CUE_ID.parkSanctuary,
+        min: [67, -44],
+        max: [148, 42],
+        priority: 1,
+      },
+      {
+        id: 'woolworth-gothic-shadow',
+        cue: MUSIC_CUE_ID.woolworthGothic,
+        min: [18.5, -44],
+        max: [55, -5.0],
+        priority: 2,
+      },
+    ],
   },
   playerSpawn: {
     position: [

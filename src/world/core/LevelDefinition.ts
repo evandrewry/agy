@@ -1,3 +1,4 @@
+import type { MusicCueId } from '@/audio/MusicTypes';
 import type { PhysicsPropKind } from '@/entities/PhysicsProp';
 import type { ColliderSpec, Vec3 } from '@/world/core/Blueprint';
 import type { InteractableDefinition } from '@/world/core/InteractableSystem';
@@ -78,12 +79,27 @@ export interface MenuShowcaseConfig {
   lookAt: Vec3;
 }
 
+export interface MusicZoneSpec {
+  id: string;
+  cue: MusicCueId;
+  min: readonly [number, number];
+  max: readonly [number, number];
+  priority?: number;
+}
+
+export interface LevelMusicConfig {
+  defaultCue: MusicCueId;
+  titleCue?: MusicCueId;
+  zones?: readonly MusicZoneSpec[];
+}
+
 export interface LevelDefinition {
   id: LevelId;
   name: string;
   zoneKind: ZoneKind;
   sky: LevelSkyConfig;
   lighting: LevelLightingConfig;
+  music?: LevelMusicConfig;
   playerSpawn: SpawnPoint;
   spawnPoints?: Readonly<Record<string, SpawnPoint>>;
   menuShowcaseRig: MenuShowcaseConfig;
