@@ -204,6 +204,15 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '08-woolworth-u-profile.png').write_bytes(page.screenshot())
 
+                # Heroine front & rear 3/4 close-up portraits on lantern-lit Barclay sidewalk
+                page.evaluate('() => window.__GAME__?.teleportForQa(0, 1.15, 7.2, 0.35, 0.22, 3.2)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '09-heroine-front.png').write_bytes(page.screenshot())
+
+                page.evaluate('() => window.__GAME__?.teleportForQa(0, 1.15, 7.2, 2.75, 0.22, 3.2)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '10-heroine-back.png').write_bytes(page.screenshot())
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
             shots_msg = (

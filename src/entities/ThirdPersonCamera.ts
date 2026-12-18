@@ -62,11 +62,17 @@ export class ThirdPersonCamera {
     targetPos: THREE.Vector3,
     yaw: number = CAMERA_CONFIG.defaultYawRad,
     pitch: number = CAMERA_CONFIG.defaultPitchRad,
+    distance: number = CAMERA_CONFIG.defaultDistance,
   ): void {
+    const clampedDistance = THREE.MathUtils.clamp(
+      distance,
+      CAMERA_CONFIG.minDistance,
+      CAMERA_CONFIG.maxDistance,
+    );
     this.currentYaw = yaw;
     this.currentPitch = pitch;
-    this.desiredDistance = CAMERA_CONFIG.defaultDistance;
-    this.actualDistance = CAMERA_CONFIG.defaultDistance;
+    this.desiredDistance = clampedDistance;
+    this.actualDistance = clampedDistance;
     this.pivot.set(targetPos.x, targetPos.y + CAMERA_CONFIG.pivotHeightOffset, targetPos.z);
     this.initializedPivot = true;
   }

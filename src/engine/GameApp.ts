@@ -422,8 +422,15 @@ export class GameApp {
     }
   }
 
-  teleportForQa(x: number, y: number, z: number, yaw?: number, pitch?: number): void {
-    this.sandboxScene?.teleportPlayer(x, y, z, yaw, pitch);
+  teleportForQa(
+    x: number,
+    y: number,
+    z: number,
+    yaw?: number,
+    pitch?: number,
+    distance?: number,
+  ): void {
+    this.sandboxScene?.teleportPlayer(x, y, z, yaw, pitch, distance);
   }
 
   getQaStats(): SceneStats | null {

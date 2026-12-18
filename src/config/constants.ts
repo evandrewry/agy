@@ -55,7 +55,7 @@ export const PLAYER_CONFIG = {
 } as const;
 
 export const CAMERA_CONFIG = {
-  minDistance: 3.5,
+  minDistance: 2.4,
   maxDistance: 16,
   defaultDistance: 7.2,
   minPitchRad: -0.95,

@@ -290,9 +290,16 @@ export class WorldScene implements GameScene {
     this.cameraController.resetBehindTarget(this.player.position);
   }
 
-  teleportPlayer(x: number, y: number, z: number, yaw?: number, pitch?: number): void {
+  teleportPlayer(
+    x: number,
+    y: number,
+    z: number,
+    yaw?: number,
+    pitch?: number,
+    distance?: number,
+  ): void {
     this.player.respawn({ x, y, z }, true);
-    this.cameraController.resetBehindTarget(this.player.position, yaw, pitch);
+    this.cameraController.resetBehindTarget(this.player.position, yaw, pitch, distance);
   }
 
   resetBeacons(): void {
