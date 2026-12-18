@@ -334,6 +334,26 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '27-100-church-and-barclay-west.png').write_bytes(page.screenshot())
 
+                # Broadway at Barclay looking south down the Canyon of Heroes
+                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 2.2, 6.0, 3.14159, -0.14, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '35-broadway-canyon-of-heroes.png').write_bytes(page.screenshot())
+
+                # Broadway & Vesey looking SW at St. Paul's Chapel portico, churchyard, white steeple & 195 Broadway
+                page.evaluate('() => window.__GAME__?.teleportForQa(56.0, 2.4, 44.0, 2.55, -0.14, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '36-st-pauls-chapel-broadway.png').write_bytes(page.screenshot())
+
+                # Church St at Barclay looking south toward WTC Plaza, Oculus, PAC NYC, 3/4 WTC & 55 Church St
+                page.evaluate('() => window.__GAME__?.teleportForQa(-58.0, 2.6, 8.0, 3.14159, -0.12, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '37-church-st-wtc-oculus-south.png').write_bytes(page.screenshot())
+
+                # Church St & Fulton close-up framing soaring white Oculus wings, portal & 3/4 WTC
+                page.evaluate('() => window.__GAME__?.teleportForQa(-58.0, 2.8, 88.0, 2.08, -0.16, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '38-wtc-plaza-oculus-closeup.png').write_bytes(page.screenshot())
+
             # Verify real Press-E entry + exit round-trips for all four interiors
             interior_routes = [
                 (
@@ -370,10 +390,24 @@ def main() -> int:
                 page.evaluate(
                     f'() => window.__GAME__?.teleportForQa({ex}, {ey}, {ez}, {eyaw}, {epitch})'
                 )
-                page.wait_for_function(
-                    f"() => document.querySelector('.hud-interact-prompt')?.textContent?.includes({expected_prompt!r})",
-                    timeout=8000,
-                )
+                try:
+                    page.wait_for_function(
+                        f"() => document.querySelector('.hud-interact-prompt')?.textContent?.includes({expected_prompt!r})",
+                        timeout=20000,
+                    )
+                except Exception as exc:
+                    diag = page.evaluate(
+                        """() => ({
+                            levelId: window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null,
+                            state: window.__GAME__?.getDebugSnapshot?.()?.state ?? null,
+                            stats: window.__GAME__?.getQaStats?.() ?? null,
+                            prompt: document.querySelector('.hud-interact-prompt')?.textContent ?? null,
+                            errors: null,
+                        })"""
+                    )
+                    raise AssertionError(
+                        f'Timed out waiting for prompt {expected_prompt!r} (target={target_id}): diag={diag}'
+                    ) from exc
                 page.keyboard.press('KeyE')
                 page.wait_for_function(
                     f"() => window.__GAME__?.getDebugSnapshot?.()?.levelId === '{target_id}'",
@@ -394,12 +428,12 @@ def main() -> int:
                 )
                 page.wait_for_function(
                     "() => document.querySelector('.hud-interact-prompt')?.textContent?.includes('Exit to Barclay Street')",
-                    timeout=8000,
+                    timeout=20000,
                 )
                 page.keyboard.press('KeyE')
                 page.wait_for_function(
                     "() => window.__GAME__?.getDebugSnapshot?.()?.levelId === 'barclay-exterior'",
-                    timeout=15000,
+                    timeout=25000,
                 )
                 page.wait_for_timeout(200)
 

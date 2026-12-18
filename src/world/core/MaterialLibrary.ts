@@ -11,6 +11,7 @@ import type { createBarclayMaterials } from '@/world/materials/barclayMaterials'
 import type { createCivicEastMaterials } from '@/world/materials/civicEastMaterials';
 import type { createInteriorMaterials } from '@/world/materials/interiorMaterials';
 import type { createSharedMaterials } from '@/world/materials/sharedMaterials';
+import type { createSouthLowerManhattanMaterials } from '@/world/materials/southLowerManhattanMaterials';
 import type { createWoolworthMaterials } from '@/world/materials/woolworthMaterials';
 import { createGlowHaloTexture, createStreetSignTexture } from '@/world/textures/streetTextures';
 
@@ -19,7 +20,8 @@ export type MaterialId =
   | keyof ReturnType<typeof createBarclayMaterials>
   | keyof ReturnType<typeof createWoolworthMaterials>
   | keyof ReturnType<typeof createCivicEastMaterials>
-  | keyof ReturnType<typeof createInteriorMaterials>;
+  | keyof ReturnType<typeof createInteriorMaterials>
+  | keyof ReturnType<typeof createSouthLowerManhattanMaterials>;
 
 export type MaterialFactoryMap = Partial<Record<MaterialId, () => THREE.Material>>;
 export type MaterialPackFactory = (tracker: ResourceTracker) => MaterialFactoryMap;

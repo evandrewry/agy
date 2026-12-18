@@ -1059,4 +1059,153 @@ describe('WorldArchitecture', () => {
       }
     }
   });
+
+  it('models StPaulsChapel with schist nave, Broadway east portico, tall west steeple, and Trinity Parish signage', async () => {
+    const { createStPaulsChapelBlueprint } = await import('@/world/buildings/StPaulsChapel');
+    const bp = createStPaulsChapelBlueprint();
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(bp);
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+
+    // North facade of the 1766 nave at z = 64.5
+    raycaster.far = 30.0;
+    raycaster.set(new THREE.Vector3(15.5, 6.0, 50.0), new THREE.Vector3(0, 0, 1));
+    const naveHit = raycaster.intersectObject(built.root, true)[0];
+    expect(naveHit).toBeDefined();
+    expect(naveHit.distance).toBeGreaterThan(13.8);
+    expect(naveHit.distance).toBeLessThan(15.2);
+
+    // East portico column facing Broadway at x = 39.0
+    raycaster.far = 15.0;
+    raycaster.set(new THREE.Vector3(46.0, 6.0, 71.1), new THREE.Vector3(-1, 0, 0));
+    const porticoHit = raycaster.intersectObject(built.root, true)[0];
+    expect(porticoHit).toBeDefined();
+    expect(porticoHit.distance).toBeGreaterThan(6.0);
+    expect(porticoHit.distance).toBeLessThan(7.4);
+
+    // Tiered Georgian west steeple spire at y = 38m (x = -5.5, z = 73.0)
+    raycaster.far = 30.0;
+    raycaster.set(new THREE.Vector3(-5.5, 38.0, 50.0), new THREE.Vector3(0, 0, 1));
+    const steepleHit = raycaster.intersectObject(built.root, true)[0];
+    expect(steepleHit).toBeDefined();
+    expect(steepleHit.distance).toBeGreaterThan(20.5);
+    expect(steepleHit.distance).toBeLessThan(24.0);
+
+    const parts: MeshPartSpec[] = [];
+    collectPartMaterials(bp, parts);
+    const signLabels = parts
+      .map((p) => (typeof p.material === 'string' ? null : p.material.sign.label))
+      .filter((label): label is string => label !== null);
+    expect(signLabels).toContain("ST. PAUL'S CHAPEL");
+  });
+
+  it('models WtcChurchStreetBackdrop with open Church St, soaring Oculus wings over low 2 WTC, PAC NYC, 3/4 WTC, and 55 Church St', async () => {
+    const { createWtcChurchStreetBackdropBlueprint } =
+      await import('@/world/buildings/WtcChurchStreetBackdrop');
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(createWtcChurchStreetBackdropBlueprint());
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+
+    // Open Church St roadway from z = 10 to z = 220 at y = 10m
+    raycaster.far = 210.0;
+    raycaster.set(new THREE.Vector3(-58.0, 10.0, 10.0), new THREE.Vector3(0, 0, 1));
+    expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+
+    // Clear sightline over low 2 WTC podium (8.5m) straight to soaring Oculus wings (y = 24m)
+    raycaster.far = 90.0;
+    raycaster.set(new THREE.Vector3(-96.5, 24.0, 40.0), new THREE.Vector3(0, 0, 1));
+    const oculusHit = raycaster.intersectObject(built.root, true)[0];
+    expect(oculusHit).toBeDefined();
+    expect(oculusHit.distance).toBeGreaterThan(50.0);
+    expect(oculusHit.distance).toBeLessThan(72.0);
+
+    // PAC NYC glowing translucent marble cube
+    raycaster.far = 40.0;
+    raycaster.set(new THREE.Vector3(-124.0, 20.0, 40.0), new THREE.Vector3(0, 0, 1));
+    const pacHit = raycaster.intersectObject(built.root, true)[0];
+    expect(pacHit).toBeDefined();
+    expect(pacHit.distance).toBeGreaterThan(17.0);
+    expect(pacHit.distance).toBeLessThan(19.5);
+
+    // 3 WTC (150), 4 WTC (191), and 55 Church St Millennium Downtown (117)
+    raycaster.far = 35.0;
+    raycaster.set(new THREE.Vector3(-58.0, 180.0, 150.0), new THREE.Vector3(-1, 0, 0));
+    expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeGreaterThan(12.0);
+
+    raycaster.set(new THREE.Vector3(-58.0, 170.0, 191.0), new THREE.Vector3(-1, 0, 0));
+    expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeGreaterThan(16.0);
+
+    raycaster.set(new THREE.Vector3(-58.0, 120.0, 117.0), new THREE.Vector3(1, 0, 0));
+    const millenniumHit = raycaster.intersectObject(built.root, true)[0];
+    expect(millenniumHit).toBeDefined();
+    expect(millenniumHit.distance).toBeGreaterThan(12.0);
+    expect(millenniumHit.distance).toBeLessThan(15.0);
+  });
+
+  it('models CanyonOfHeroesBackdrop with open Broadway, 195/222/140/120 Broadway, Fulton Center, One Liberty Plaza, Red Cube, and Trinity Church', async () => {
+    const { createCanyonOfHeroesBackdropBlueprint } =
+      await import('@/world/buildings/CanyonOfHeroesBackdrop');
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(createCanyonOfHeroesBackdropBlueprint());
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+
+    // Open Broadway roadway from z = 10 to z = 275 at y = 10m
+    raycaster.far = 265.0;
+    raycaster.set(new THREE.Vector3(58.0, 10.0, 10.0), new THREE.Vector3(0, 0, 1));
+    expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+
+    // West wall: 195 Broadway, One Liberty Plaza, and Trinity Church spire
+    raycaster.far = 30.0;
+    raycaster.set(new THREE.Vector3(58.0, 50.0, 116.0), new THREE.Vector3(-1, 0, 0));
+    expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeLessThan(12.0);
+
+    raycaster.set(new THREE.Vector3(58.0, 120.0, 192.0), new THREE.Vector3(-1, 0, 0));
+    expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeLessThan(12.0);
+
+    raycaster.set(new THREE.Vector3(58.0, 72.0, 299.0), new THREE.Vector3(-1, 0, 0));
+    const trinitySpireHit = raycaster.intersectObject(built.root, true)[0];
+    expect(trinitySpireHit).toBeDefined();
+    expect(trinitySpireHit.distance).toBeGreaterThan(10.0);
+    expect(trinitySpireHit.distance).toBeLessThan(24.0);
+
+    // East wall: 222 Broadway, Fulton Center dome, 140 Broadway + Noguchi Red Cube, 120 Broadway Equitable
+    raycaster.set(new THREE.Vector3(58.0, 60.0, 73.0), new THREE.Vector3(1, 0, 0));
+    expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeLessThan(16.0);
+
+    raycaster.set(new THREE.Vector3(58.0, 26.0, 110.5), new THREE.Vector3(1, 0, 0));
+    const fultonDomeHit = raycaster.intersectObject(built.root, true)[0];
+    expect(fultonDomeHit).toBeDefined();
+    expect(fultonDomeHit.distance).toBeGreaterThan(16.0);
+    expect(fultonDomeHit.distance).toBeLessThan(24.0);
+
+    raycaster.set(new THREE.Vector3(58.0, 3.6, 196.0), new THREE.Vector3(1, 0, 0));
+    const redCubeHit = raycaster.intersectObject(built.root, true)[0];
+    expect(redCubeHit).toBeDefined();
+    expect(redCubeHit.distance).toBeGreaterThan(12.5);
+    expect(redCubeHit.distance).toBeLessThan(18.0);
+
+    raycaster.set(new THREE.Vector3(58.0, 100.0, 192.0), new THREE.Vector3(1, 0, 0));
+    const bway140Hit = raycaster.intersectObject(built.root, true)[0];
+    expect(bway140Hit).toBeDefined();
+    expect(bway140Hit.distance).toBeGreaterThan(17.0);
+    expect(bway140Hit.distance).toBeLessThan(19.0);
+
+    raycaster.set(new THREE.Vector3(58.0, 80.0, 232.0), new THREE.Vector3(1, 0, 0));
+    const equitableHit = raycaster.intersectObject(built.root, true)[0];
+    expect(equitableHit).toBeDefined();
+    expect(equitableHit.distance).toBeGreaterThan(13.0);
+    expect(equitableHit.distance).toBeLessThan(15.0);
+  });
 });
