@@ -7,7 +7,7 @@ import { Renderer, WebGLUnavailableError } from '@/engine/Renderer';
 import { SceneManager } from '@/engine/SceneManager';
 import { SettingsStore } from '@/engine/SettingsStore';
 import { InputManager } from '@/input/InputManager';
-import type { SandboxScene } from '@/scenes/SandboxScene';
+import type { BarclayExteriorScene } from '@/scenes/BarclayExteriorScene';
 import type { GameEvents } from '@/types/events';
 import type { DebugSnapshot } from '@/types/game';
 import { UIManager } from '@/ui/UIManager';
@@ -31,7 +31,7 @@ export class GameApp {
   private readonly canvas: HTMLCanvasElement;
   private readonly renderer: Renderer;
   private readonly loop: GameLoop;
-  private sandboxScene: SandboxScene | null = null;
+  private sandboxScene: BarclayExteriorScene | null = null;
 
   private lastDebugUpdateMs = 0;
   private pausedFromUnlockAtMs = -1000;
@@ -143,11 +143,11 @@ export class GameApp {
   }
 
   async init(onStatus?: (message: string) => void): Promise<void> {
-    onStatus?.('Loading physics engine & arena...');
-    const { SandboxScene } = await import('@/scenes/SandboxScene');
+    onStatus?.('Loading physics engine & 10 Barclay St...');
+    const { BarclayExteriorScene } = await import('@/scenes/BarclayExteriorScene');
 
     onStatus?.('Initializing Rapier3D physics...');
-    const sandbox = new SandboxScene({
+    const sandbox = new BarclayExteriorScene({
       eventBus: this.eventBus,
       stateManager: this.stateManager,
       settingsStore: this.settingsStore,
@@ -225,6 +225,7 @@ export class GameApp {
     this.eventBus.on('game:stateChanged', ({ current }) => {
       this.ui.setGameState(current);
       if (current !== 'playing') {
+        this.ui.setInteractPrompt(null);
         this.input.exitPointerLock();
         this.input.clearAll();
       }
@@ -235,22 +236,31 @@ export class GameApp {
     this.eventBus.on('player:step', ({ sprinting }) => this.audio.playFootstep(sprinting));
     this.eventBus.on('player:bounced', () => this.audio.playBounce());
     this.eventBus.on('player:respawned', () => {
-      this.ui.showToast('Respawned at Courtyard');
+      this.ui.showToast('Respawned at Barclay Street');
+    });
+
+    this.eventBus.on('interact:prompt', ({ text }) => {
+      this.ui.setInteractPrompt(text);
+    });
+
+    this.eventBus.on('door:interacted', ({ label }) => {
+      this.audio.playCollect(2);
+      this.ui.showToast(`${label} — Lobby interior coming in the next phase`, 'info');
     });
 
     this.eventBus.on('beacon:collected', ({ label, collected, total }) => {
       this.audio.playCollect(collected - 1);
       this.ui.updateBeaconCount(collected, total);
       if (collected >= total) {
-        this.ui.showToast(`All ${total} beacons collected!`, 'success');
+        this.ui.showToast(`All ${total} landmarks visited!`, 'success');
       } else {
-        this.ui.showToast(`Collected ${label} (${collected}/${total})`, 'success');
+        this.ui.showToast(`Visited ${label} (${collected}/${total})`, 'success');
       }
     });
 
     this.eventBus.on('beacon:reset', ({ total }) => {
       this.ui.updateBeaconCount(0, total);
-      this.ui.showToast('Beacons reset');
+      this.ui.showToast('Landmarks reset');
     });
 
     this.input.onPointerLockChange((locked) => {

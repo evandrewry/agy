@@ -44,7 +44,8 @@ export class PlayerController implements Entity {
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
 
-  private facingYaw = Math.PI;
+  private facingYaw: number;
+  private readonly initialFacingYaw: number;
   private grounded = false;
   private sprinting = false;
   private coyoteTimer = 0;
@@ -58,8 +59,11 @@ export class PlayerController implements Entity {
     physics: PhysicsWorld,
     eventBus: EventBus<GameEvents>,
     spawnPosition: Vector3Like = PLAYER_CONFIG.spawnPosition,
+    initialFacingYaw = 0,
   ) {
     this.eventBus = eventBus;
+    this.initialFacingYaw = initialFacingYaw;
+    this.facingYaw = initialFacingYaw;
     this.spawnPoint = new THREE.Vector3(spawnPosition.x, spawnPosition.y, spawnPosition.z);
 
     const { body, collider } = physics.createKinematicCapsule(
@@ -270,6 +274,7 @@ export class PlayerController implements Entity {
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
     this.peakFallSpeed = 0;
+    this.facingYaw = this.initialFacingYaw;
     this.eventBus.emit('player:respawned', {
       position: { x: target.x, y: target.y, z: target.z },
     });

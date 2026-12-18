@@ -16,6 +16,8 @@ export interface GameEvents {
     total: number;
   };
   'beacon:reset': { total: number };
+  'door:interacted': { buildingId: string; label: string };
+  'interact:prompt': { text: string | null };
   'debug:toggled': { visible: boolean };
   'scene:loaded': { name: string };
   'ui:notification': { message: string; tone?: 'info' | 'success' | 'warning' };

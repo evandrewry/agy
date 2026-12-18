@@ -29,6 +29,7 @@ export class UIManager {
   private readonly errorOverlay: HTMLElement;
 
   private readonly beaconCounter: HTMLElement;
+  private readonly interactPrompt: HTMLElement;
   private readonly lockHint: HTMLElement;
   private readonly controlsBar: HTMLElement;
   private readonly hudMuteBtn: HTMLButtonElement;
@@ -55,14 +56,14 @@ export class UIManager {
     this.root.innerHTML = `
       <section id="title-overlay" class="overlay-backdrop">
         <div class="panel title-card">
-          <p class="title-eyebrow">Three.js + Rapier3D Starter</p>
-          <h1 class="title-heading">Agy 3D Sandbox</h1>
+          <p class="title-eyebrow">Lower Manhattan · Broadway to Church St</p>
+          <h1 class="title-heading">10 Barclay Street</h1>
           <p class="title-copy">
-            Modular 3D browser engine with fixed-timestep physics, third-person character control,
-            Web Audio buses, and live diagnostics.
+            Walkable architectural exterior featuring Barclay Tower, St. Peter&apos;s Church, the
+            Four Seasons Hotel and public plaza park, and the Woolworth Building.
           </p>
           <div class="title-actions">
-            <button id="btn-play" class="btn btn-primary" type="button">Enter Sandbox</button>
+            <button id="btn-play" class="btn btn-primary" type="button">Explore Street</button>
             <button id="btn-title-mute" class="btn" type="button">Sound: On</button>
           </div>
           <div class="controls-legend">
@@ -81,7 +82,7 @@ export class UIManager {
           <div class="hud-status-group">
             <div class="panel hud-badge" id="hud-beacons">
               <span class="beacon-dot" aria-hidden="true"></span>
-              <span id="hud-beacons-text">0 / 5 Beacons</span>
+              <span id="hud-beacons-text">0 / 5 Landmarks</span>
             </div>
             <div class="panel hud-subhint" id="hud-lock-hint">
               Click viewport to lock mouse or drag to orbit
@@ -93,6 +94,7 @@ export class UIManager {
             <button id="btn-pause" class="btn btn-compact panel" type="button">Pause (Esc)</button>
           </div>
         </div>
+        <div id="hud-interact-prompt" class="hud-interact-prompt is-hidden" role="status"></div>
         <div class="hud-bottom">
           <div id="hud-controls-bar" class="panel hud-controls-bar">
             <span><span class="kbd">WASD</span> Move</span>
@@ -198,6 +200,7 @@ export class UIManager {
     this.errorOverlay = this.query('#webgl-error');
 
     this.beaconCounter = this.query('#hud-beacons-text');
+    this.interactPrompt = this.query('#hud-interact-prompt');
     this.lockHint = this.query('#hud-lock-hint');
     this.controlsBar = this.query('#hud-controls-bar');
     this.hudMuteBtn = this.query<HTMLButtonElement>('#btn-mute');
@@ -232,7 +235,17 @@ export class UIManager {
   }
 
   updateBeaconCount(collected: number, total: number): void {
-    this.beaconCounter.textContent = `${collected} / ${total} Beacons`;
+    this.beaconCounter.textContent = `${collected} / ${total} Landmarks`;
+  }
+
+  setInteractPrompt(text: string | null): void {
+    if (text && text.trim().length > 0) {
+      this.interactPrompt.textContent = text;
+      this.interactPrompt.classList.remove('is-hidden');
+    } else {
+      this.interactPrompt.textContent = '';
+      this.interactPrompt.classList.add('is-hidden');
+    }
   }
 
   setPointerLocked(locked: boolean): void {

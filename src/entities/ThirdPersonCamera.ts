@@ -5,9 +5,18 @@ import type { InputManager } from '@/input/InputManager';
 import type { PhysicsWorld } from '@/physics/PhysicsWorld';
 import type { GameSettings } from '@/types/settings';
 
+export interface MenuShowcaseRig {
+  centerX: number;
+  swayX: number;
+  baseZ: number;
+  height: number;
+  lookAt: THREE.Vector3;
+}
+
 export class ThirdPersonCamera {
   readonly camera: THREE.PerspectiveCamera;
   private readonly pivot = new THREE.Vector3();
+  private readonly lookTarget = new THREE.Vector3();
   private readonly desiredPosition = new THREE.Vector3();
   private readonly rayDirection = new THREE.Vector3();
 
@@ -19,7 +28,12 @@ export class ThirdPersonCamera {
   private initializedPivot = false;
 
   constructor(aspect = 16 / 9) {
-    this.camera = new THREE.PerspectiveCamera(CAMERA_CONFIG.baseFov, aspect, 0.1, 220);
+    this.camera = new THREE.PerspectiveCamera(
+      CAMERA_CONFIG.baseFov,
+      aspect,
+      0.1,
+      CAMERA_CONFIG.farPlane,
+    );
   }
 
   get yaw(): number {
@@ -58,6 +72,7 @@ export class ThirdPersonCamera {
     targetPosition: THREE.Vector3;
     sprinting: boolean;
     menuShowcase: boolean;
+    menuShowcaseRig?: MenuShowcaseRig;
     input: InputManager;
     settings: GameSettings;
     physics: PhysicsWorld;
@@ -94,12 +109,31 @@ export class ThirdPersonCamera {
 
     if (menuShowcase) {
       this.menuOrbitAngle += CAMERA_CONFIG.menuOrbitSpeedRad * Math.max(0, dt);
-      activeYaw = this.menuOrbitAngle;
-      activePitch = 0.34;
-      activeDistance = 11.5;
       // Discard buffered mouse movement while on menu.
       input.consumeLookDelta(0);
       input.consumeZoomDelta();
+
+      if (params.menuShowcaseRig) {
+        const rig = params.menuShowcaseRig;
+        this.camera.position.set(
+          rig.centerX + Math.sin(this.menuOrbitAngle * 0.65) * rig.swayX,
+          rig.height + Math.sin(this.menuOrbitAngle * 0.4) * 0.7,
+          rig.baseZ + Math.cos(this.menuOrbitAngle * 0.5) * 1.4,
+        );
+        this.camera.lookAt(rig.lookAt);
+
+        const targetFov = CAMERA_CONFIG.baseFov;
+        if (Math.abs(this.camera.fov - targetFov) > 0.02) {
+          const fovAlpha = 1 - Math.exp(-CAMERA_CONFIG.fovSmoothing * Math.max(0, dt));
+          this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, fovAlpha);
+          this.camera.updateProjectionMatrix();
+        }
+        return;
+      }
+
+      activeYaw = this.menuOrbitAngle;
+      activePitch = 0.34;
+      activeDistance = 11.5;
     } else {
       const look = input.consumeLookDelta(dt);
       const sensitivity = CAMERA_CONFIG.lookSensitivityRad * settings.mouseSensitivity;
@@ -122,9 +156,10 @@ export class ThirdPersonCamera {
       activeDistance = this.desiredDistance;
     }
 
-    const horizDist = activeDistance * Math.cos(activePitch);
+    const orbitPitch = Math.max(activePitch, -0.1);
+    const horizDist = activeDistance * Math.cos(orbitPitch);
     const offsetX = Math.sin(activeYaw) * horizDist;
-    const offsetY = Math.sin(activePitch) * activeDistance;
+    const offsetY = Math.sin(orbitPitch) * activeDistance;
     const offsetZ = Math.cos(activeYaw) * horizDist;
 
     this.desiredPosition.set(
@@ -156,13 +191,23 @@ export class ThirdPersonCamera {
       );
     }
 
-    const finalHoriz = this.actualDistance * Math.cos(activePitch);
+    const finalHoriz = this.actualDistance * Math.cos(orbitPitch);
     this.camera.position.set(
       this.pivot.x + Math.sin(activeYaw) * finalHoriz,
-      this.pivot.y + Math.sin(activePitch) * this.actualDistance,
+      this.pivot.y + Math.sin(orbitPitch) * this.actualDistance,
       this.pivot.z + Math.cos(activeYaw) * finalHoriz,
     );
-    this.camera.lookAt(this.pivot);
+
+    if (activePitch < -0.1) {
+      this.lookTarget.set(
+        this.pivot.x,
+        this.pivot.y + Math.tan(-(activePitch + 0.1)) * 14,
+        this.pivot.z,
+      );
+      this.camera.lookAt(this.lookTarget);
+    } else {
+      this.camera.lookAt(this.pivot);
+    }
 
     const targetFov = sprinting && !menuShowcase ? CAMERA_CONFIG.sprintFov : CAMERA_CONFIG.baseFov;
     if (Math.abs(this.camera.fov - targetFov) > 0.02) {

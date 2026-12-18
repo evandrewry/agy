@@ -86,7 +86,9 @@ export class DebugOverlay {
           <button id="dbg-spawn-crate" class="btn btn-compact" type="button">+ Crate</button>
           <button id="dbg-spawn-sphere" class="btn btn-compact" type="button">+ Sphere</button>
           <button id="dbg-reset-player" class="btn btn-compact" type="button">Reset Player</button>
-          <button id="dbg-reset-beacons" class="btn btn-compact" type="button">Reset Beacons</button>
+          <button id="dbg-reset-beacons" class="btn btn-compact" type="button">
+            Reset Landmarks
+          </button>
         </div>
       </div>
     `;
