@@ -53,6 +53,7 @@ export class BarclayExteriorScene implements GameScene {
   private sphereMaterial!: THREE.MeshStandardMaterial;
 
   private unsubscribeSettings: (() => void) | null = null;
+  private unsubscribeState: (() => void) | null = null;
   private elapsedTime = 0;
   private activeDoorPrompt = false;
   private doorInteractCooldown = 0;
@@ -119,6 +120,11 @@ export class BarclayExteriorScene implements GameScene {
 
     this.unsubscribeSettings = this.context.settingsStore.subscribe((settings) => {
       this.applyShadowResolution(settings.shadowQuality);
+    });
+    this.unsubscribeState = this.context.eventBus.on('game:stateChanged', ({ current }) => {
+      if (current !== 'playing') {
+        this.activeDoorPrompt = false;
+      }
     });
   }
 
@@ -261,6 +267,8 @@ export class BarclayExteriorScene implements GameScene {
   dispose(): void {
     this.unsubscribeSettings?.();
     this.unsubscribeSettings = null;
+    this.unsubscribeState?.();
+    this.unsubscribeState = null;
 
     for (const beacon of this.beacons) {
       beacon.dispose();

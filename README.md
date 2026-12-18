@@ -1,6 +1,6 @@
 # 10 Barclay Street — Lower Manhattan 3D
 
-Walkable 3D browser streetscape set along **Barclay Street** between **Broadway** and **Church Street** in Lower Manhattan, powered by **Three.js**, **Rapier3D** fixed-timestep physics, **TypeScript**, and **Vite**.
+Walkable 3D browser streetscape set along **Barclay Street** between **Broadway** and **Church Street** in Lower Manhattan, powered by **Three.js**, **Rapier3D** fixed-timestep physics, **Preact (TSX)** UI, **TypeScript**, and **Vite**.
 
 ## Featured Block & Architectural Landmarks
 
@@ -48,7 +48,7 @@ src/
 │       └── buildStreetscape.ts
 ├── styles/          # Main dark glassmorphic HUD & menu styles
 ├── types/           # EventBus, GameState, telemetry, settings TypeScript contracts
-├── ui/              # HUD, title/pause menus, settings panel, DebugOverlay, toasts
+├── ui/              # Preact TSX HUD, title/pause menus, settings, DebugInspector, toasts
 └── utils/           # Math helpers and typed EventBus
 ```
 

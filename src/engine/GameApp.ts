@@ -207,14 +207,7 @@ export class GameApp {
         ? error.message
         : 'An unexpected error occurred while starting the 3D engine.';
 
-    uiRoot.innerHTML = `
-      <section class="overlay-backdrop">
-        <div class="panel error-card">
-          <h2>Unable to Start 3D Engine</h2>
-          <p>${message}</p>
-        </div>
-      </section>
-    `;
+    UIManager.renderBootstrapError(uiRoot, message);
   }
 
   private wireSubsystems(): void {
@@ -334,11 +327,11 @@ export class GameApp {
   }
 
   private toggleDebug(): void {
-    this.setDebugVisible(!this.ui.debugOverlay.visible);
+    this.setDebugVisible(!this.ui.debugVisible);
   }
 
   private setDebugVisible(visible: boolean): void {
-    this.ui.debugOverlay.setVisible(visible);
+    this.ui.setDebugVisible(visible);
     this.eventBus.emit('debug:toggled', { visible });
     if (visible) {
       this.lastDebugUpdateMs = 0;
@@ -347,14 +340,14 @@ export class GameApp {
   }
 
   private updateDebugPanel(): void {
-    if (!this.ui.debugOverlay.visible) return;
+    if (!this.ui.debugVisible) return;
     const now = performance.now();
     if (now - this.lastDebugUpdateMs < 100) return;
     this.lastDebugUpdateMs = now;
 
     const snapshot = this.getDebugSnapshot();
     if (snapshot) {
-      this.ui.debugOverlay.update(snapshot);
+      this.ui.updateDebugSnapshot(snapshot);
     }
   }
 }

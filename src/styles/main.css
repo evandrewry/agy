@@ -292,7 +292,8 @@ body {
 
 .hud-bottom {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
 }
 
 .hud-controls-bar {

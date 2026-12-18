@@ -1,0 +1,48 @@
+import type { DebugSnapshot, GameState } from '@/types/game';
+import type { GameSettings } from '@/types/settings';
+
+export type ToastTone = 'info' | 'success' | 'warning';
+
+export interface ToastItem {
+  id: number;
+  message: string;
+  tone: ToastTone;
+  visible: boolean;
+}
+
+export interface DebugActions {
+  onToggleWireframe: (visible: boolean) => void;
+  onToggleShadows: (enabled: boolean) => void;
+  onGravityScaleChange: (scale: number) => void;
+  onTimeScaleChange: (scale: number) => void;
+  onCameraDistanceChange: (distance: number) => void;
+  onSpawnCrate: () => void;
+  onSpawnSphere: () => void;
+  onResetPlayer: () => void;
+  onResetBeacons: () => void;
+  onClose: () => void;
+}
+
+export interface UIActions {
+  onPlay: () => void;
+  onResume: () => void;
+  onPause: () => void;
+  onReturnToMenu: () => void;
+  onRespawn: () => void;
+  onToggleDebug: () => void;
+  onToggleMute: () => void;
+  debug: DebugActions;
+}
+
+export interface UIViewState {
+  gameState: GameState;
+  beaconsCollected: number;
+  beaconsTotal: number;
+  interactPrompt: string | null;
+  pointerLocked: boolean;
+  fatalError: string | null;
+  toasts: readonly ToastItem[];
+  debugVisible: boolean;
+  debugSnapshot: DebugSnapshot | null;
+  settings: GameSettings;
+}

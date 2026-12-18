@@ -35,6 +35,12 @@ export default defineConfig(({ command, mode }) => {
       __APP_VERSION__: JSON.stringify(appVersion),
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     },
+    oxc: {
+      jsx: {
+        runtime: 'automatic',
+        importSource: 'preact',
+      },
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
