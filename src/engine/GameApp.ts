@@ -1,0 +1,350 @@
+import { AudioManager } from '@/audio/AudioManager';
+import { AssetManager } from '@/engine/AssetManager';
+import { EventBus } from '@/engine/EventBus';
+import { GameLoop } from '@/engine/GameLoop';
+import { GameStateManager } from '@/engine/GameStateManager';
+import { Renderer, WebGLUnavailableError } from '@/engine/Renderer';
+import { SceneManager } from '@/engine/SceneManager';
+import { SettingsStore } from '@/engine/SettingsStore';
+import { InputManager } from '@/input/InputManager';
+import type { SandboxScene } from '@/scenes/SandboxScene';
+import type { GameEvents } from '@/types/events';
+import type { DebugSnapshot } from '@/types/game';
+import { UIManager } from '@/ui/UIManager';
+
+export interface GameAppElements {
+  container: HTMLElement;
+  canvas: HTMLCanvasElement;
+  uiRoot: HTMLElement;
+}
+
+export class GameApp {
+  readonly eventBus = new EventBus<GameEvents>();
+  readonly settingsStore: SettingsStore;
+  readonly stateManager: GameStateManager;
+  readonly assets = new AssetManager();
+  readonly input: InputManager;
+  readonly audio: AudioManager;
+  readonly sceneManager: SceneManager;
+  readonly ui: UIManager;
+
+  private readonly canvas: HTMLCanvasElement;
+  private readonly renderer: Renderer;
+  private readonly loop: GameLoop;
+  private sandboxScene: SandboxScene | null = null;
+
+  private lastDebugUpdateMs = 0;
+  private pausedFromUnlockAtMs = -1000;
+  private disposed = false;
+
+  constructor(elements: GameAppElements) {
+    this.canvas = elements.canvas;
+    this.settingsStore = new SettingsStore(this.eventBus);
+    this.stateManager = new GameStateManager('boot', this.eventBus);
+    this.input = new InputManager(elements.canvas);
+    this.audio = new AudioManager(this.settingsStore);
+    this.sceneManager = new SceneManager(this.eventBus);
+
+    this.ui = new UIManager(elements.uiRoot, this.settingsStore, {
+      onPlay: () => this.enterSandbox(),
+      onResume: () => this.resumeGame(),
+      onPause: () => this.pauseGame(),
+      onReturnToMenu: () => this.returnToMenu(),
+      onRespawn: () => {
+        this.audio.playUiClick();
+        this.sandboxScene?.resetPlayer();
+        this.resumeGame();
+      },
+      onToggleDebug: () => this.toggleDebug(),
+      onToggleMute: () => {
+        const nextMuted = !this.settingsStore.get().muted;
+        this.settingsStore.update({ muted: nextMuted });
+        if (!nextMuted) {
+          this.audio.unlock();
+          this.audio.playUiClick();
+        }
+      },
+      debug: {
+        onToggleWireframe: (visible) => {
+          this.sandboxScene?.setWireframeVisible(visible);
+        },
+        onToggleShadows: (enabled) => {
+          this.renderer.setShadowsEnabled(enabled);
+        },
+        onGravityScaleChange: (scale) => {
+          this.sandboxScene?.setGravityScale(scale);
+        },
+        onTimeScaleChange: (scale) => {
+          this.loop.timeScale = scale;
+        },
+        onCameraDistanceChange: (distance) => {
+          this.sandboxScene?.setCameraDistance(distance);
+        },
+        onSpawnCrate: () => {
+          this.audio.playUiClick();
+          this.sandboxScene?.spawnCrate();
+        },
+        onSpawnSphere: () => {
+          this.audio.playUiClick();
+          this.sandboxScene?.spawnSphere();
+        },
+        onResetPlayer: () => {
+          this.audio.playUiClick();
+          this.sandboxScene?.resetPlayer();
+        },
+        onResetBeacons: () => {
+          this.audio.playUiClick();
+          this.sandboxScene?.resetBeacons();
+        },
+        onClose: () => this.setDebugVisible(false),
+      },
+    });
+
+    this.renderer = new Renderer(
+      elements.canvas,
+      elements.container,
+      (w, h) => {
+        this.sceneManager.onResize(w, h);
+      },
+      {
+        onContextLost: () => {
+          if (this.stateManager.isPlaying) {
+            this.stateManager.setState('paused');
+          }
+          this.ui.showToast('WebGL context lost — waiting for GPU recovery...', 'warning');
+        },
+        onContextRestored: () => {
+          this.ui.showToast('Graphics context restored', 'success');
+        },
+      },
+    );
+    this.renderer.setShadowQuality(this.settingsStore.get().shadowQuality);
+
+    this.loop = new GameLoop({
+      isSimulationActive: () => this.stateManager.isPlaying,
+      fixedUpdate: (dt) => {
+        this.sceneManager.fixedUpdate(dt);
+      },
+      render: (alpha, frameDt) => {
+        this.handleGlobalUiInputs();
+        this.sceneManager.update(frameDt, alpha);
+
+        const active = this.sceneManager.current;
+        if (active) {
+          this.renderer.render(active.threeScene, active.activeCamera);
+        }
+
+        this.updateDebugPanel();
+        this.input.endFrame();
+      },
+    });
+
+    this.wireSubsystems();
+  }
+
+  async init(onStatus?: (message: string) => void): Promise<void> {
+    onStatus?.('Loading physics engine & arena...');
+    const { SandboxScene } = await import('@/scenes/SandboxScene');
+
+    onStatus?.('Initializing Rapier3D physics...');
+    const sandbox = new SandboxScene({
+      eventBus: this.eventBus,
+      stateManager: this.stateManager,
+      settingsStore: this.settingsStore,
+      input: this.input,
+      assets: this.assets,
+    });
+
+    await this.sceneManager.loadScene(sandbox);
+    this.sandboxScene = sandbox;
+
+    const size = this.canvas.getBoundingClientRect();
+    this.sceneManager.onResize(
+      Math.max(1, size.width || window.innerWidth),
+      Math.max(1, size.height || window.innerHeight),
+    );
+
+    const stats = sandbox.getStats();
+    this.ui.updateBeaconCount(stats.beaconsCollected, stats.beaconsTotal);
+
+    this.stateManager.setState('menu');
+    this.loop.start();
+  }
+
+  getDebugSnapshot(): DebugSnapshot | null {
+    if (!this.sandboxScene) return null;
+    return {
+      state: this.stateManager.state,
+      frame: this.loop.getStats(),
+      render: this.renderer.getRenderStats(),
+      scene: this.sandboxScene.getStats(),
+      pointerLocked: this.input.isPointerLocked,
+      wireframeVisible: this.sandboxScene.wireframeVisible,
+      shadowsEnabled: this.renderer.shadowsEnabled,
+      gravityScale: this.sandboxScene.gravityScale,
+      timeScale: this.loop.timeScale,
+      cameraDistance: this.sandboxScene.cameraDistance,
+    };
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.canvas.removeEventListener('click', this.handleCanvasClick);
+    this.loop.stop();
+    this.sceneManager.dispose();
+    this.ui.dispose();
+    this.input.dispose();
+    this.audio.dispose();
+    this.renderer.dispose();
+    void this.assets.dispose();
+    this.eventBus.clear();
+  }
+
+  static showBootstrapError(uiRoot: HTMLElement, error: unknown): void {
+    const message =
+      error instanceof WebGLUnavailableError
+        ? error.message
+        : 'An unexpected error occurred while starting the 3D engine.';
+
+    uiRoot.innerHTML = `
+      <section class="overlay-backdrop">
+        <div class="panel error-card">
+          <h2>Unable to Start 3D Engine</h2>
+          <p>${message}</p>
+        </div>
+      </section>
+    `;
+  }
+
+  private wireSubsystems(): void {
+    this.settingsStore.subscribe((settings) => {
+      this.renderer.setShadowQuality(settings.shadowQuality);
+    });
+
+    this.eventBus.on('game:stateChanged', ({ current }) => {
+      this.ui.setGameState(current);
+      if (current !== 'playing') {
+        this.input.exitPointerLock();
+        this.input.clearAll();
+      }
+    });
+
+    this.eventBus.on('player:jumped', () => this.audio.playJump());
+    this.eventBus.on('player:landed', ({ impactSpeed }) => this.audio.playLand(impactSpeed));
+    this.eventBus.on('player:step', ({ sprinting }) => this.audio.playFootstep(sprinting));
+    this.eventBus.on('player:bounced', () => this.audio.playBounce());
+    this.eventBus.on('player:respawned', () => {
+      this.ui.showToast('Respawned at Courtyard');
+    });
+
+    this.eventBus.on('beacon:collected', ({ label, collected, total }) => {
+      this.audio.playCollect(collected - 1);
+      this.ui.updateBeaconCount(collected, total);
+      if (collected >= total) {
+        this.ui.showToast(`All ${total} beacons collected!`, 'success');
+      } else {
+        this.ui.showToast(`Collected ${label} (${collected}/${total})`, 'success');
+      }
+    });
+
+    this.eventBus.on('beacon:reset', ({ total }) => {
+      this.ui.updateBeaconCount(0, total);
+      this.ui.showToast('Beacons reset');
+    });
+
+    this.input.onPointerLockChange((locked) => {
+      this.ui.setPointerLocked(locked);
+      if (!locked && this.stateManager.isPlaying) {
+        this.pausedFromUnlockAtMs = performance.now();
+        this.stateManager.setState('paused');
+      }
+    });
+
+    this.canvas.addEventListener('click', this.handleCanvasClick);
+  }
+
+  private readonly handleCanvasClick = (): void => {
+    this.audio.unlock();
+    if (this.stateManager.isPlaying && !this.input.isPointerLocked) {
+      this.input.requestPointerLock();
+    }
+  };
+
+  private handleGlobalUiInputs(): void {
+    if (this.input.wasJustPressed('pause')) {
+      const recentlyPausedOnUnlock = performance.now() - this.pausedFromUnlockAtMs < 180;
+      if (!recentlyPausedOnUnlock) {
+        if (this.stateManager.isPlaying) {
+          this.pauseGame();
+        } else if (this.stateManager.isPaused) {
+          this.resumeGame();
+        }
+      }
+    }
+
+    if (this.input.wasJustPressed('toggleDebug')) {
+      this.toggleDebug();
+    }
+
+    if (this.input.wasJustPressed('toggleWireframe') && this.sandboxScene) {
+      const next = !this.sandboxScene.wireframeVisible;
+      this.sandboxScene.setWireframeVisible(next);
+      this.ui.showToast(`Physics Wireframe: ${next ? 'On' : 'Off'}`);
+    }
+
+    if (this.input.wasJustPressed('toggleHints')) {
+      const next = !this.settingsStore.get().showControlsHint;
+      this.settingsStore.update({ showControlsHint: next });
+    }
+  }
+
+  private enterSandbox(): void {
+    this.audio.unlock();
+    this.audio.playUiClick();
+    this.stateManager.setState('playing');
+    this.canvas.focus();
+  }
+
+  private pauseGame(): void {
+    this.audio.playUiClick();
+    this.stateManager.setState('paused');
+  }
+
+  private resumeGame(): void {
+    this.audio.unlock();
+    this.audio.playUiClick();
+    this.stateManager.setState('playing');
+    this.canvas.focus();
+  }
+
+  private returnToMenu(): void {
+    this.audio.playUiClick();
+    this.stateManager.setState('menu');
+  }
+
+  private toggleDebug(): void {
+    this.setDebugVisible(!this.ui.debugOverlay.visible);
+  }
+
+  private setDebugVisible(visible: boolean): void {
+    this.ui.debugOverlay.setVisible(visible);
+    this.eventBus.emit('debug:toggled', { visible });
+    if (visible) {
+      this.lastDebugUpdateMs = 0;
+      this.updateDebugPanel();
+    }
+  }
+
+  private updateDebugPanel(): void {
+    if (!this.ui.debugOverlay.visible) return;
+    const now = performance.now();
+    if (now - this.lastDebugUpdateMs < 100) return;
+    this.lastDebugUpdateMs = now;
+
+    const snapshot = this.getDebugSnapshot();
+    if (snapshot) {
+      this.ui.debugOverlay.update(snapshot);
+    }
+  }
+}

@@ -1,0 +1,95 @@
+import type { GameSettings } from '@/types/settings';
+
+export type InputAction =
+  | 'moveForward'
+  | 'moveBack'
+  | 'moveLeft'
+  | 'moveRight'
+  | 'jump'
+  | 'sprint'
+  | 'interact'
+  | 'pause'
+  | 'toggleDebug'
+  | 'toggleWireframe'
+  | 'toggleHints';
+
+export const GAME_CONFIG = {
+  fixedTimeStep: 1 / 60,
+  maxFrameDelta: 0.1,
+  settingsStorageKey: 'agy_settings_v1',
+} as const;
+
+export const PHYSICS_CONFIG = {
+  gravityY: -24,
+} as const;
+
+export const PLAYER_CONFIG = {
+  capsuleRadius: 0.38,
+  capsuleHalfHeight: 0.55,
+  characterOffset: 0.02,
+  walkSpeed: 6.5,
+  sprintSpeed: 10.5,
+  groundAcceleration: 54,
+  groundDeceleration: 44,
+  airAcceleration: 20,
+  airDeceleration: 6,
+  jumpSpeed: 9.2,
+  fallGravityMultiplier: 1.35,
+  coyoteTime: 0.12,
+  jumpBufferTime: 0.12,
+  autostepMaxHeight: 0.45,
+  autostepMinWidth: 0.25,
+  snapToGroundDistance: 0.35,
+  maxSlopeAngleRad: (45 * Math.PI) / 180,
+  minSlopeSlideAngleRad: (48 * Math.PI) / 180,
+  respawnBelowY: -14,
+  spawnPosition: { x: 0, y: 2.2, z: 10 },
+  footstepIntervalWalk: 0.42,
+  footstepIntervalSprint: 0.28,
+} as const;
+
+export const CAMERA_CONFIG = {
+  minDistance: 3.5,
+  maxDistance: 16,
+  defaultDistance: 7.2,
+  minPitchRad: -0.38,
+  maxPitchRad: 1.15,
+  defaultYawRad: 0,
+  defaultPitchRad: 0.28,
+  pivotHeightOffset: 1.15,
+  baseFov: 58,
+  sprintFov: 64,
+  collisionOffset: 0.35,
+  followSmoothing: 14,
+  fovSmoothing: 8,
+  lookSensitivityRad: 0.0024,
+  dragLookMultiplier: 1.3,
+  gamepadLookSpeedRad: 2.4,
+  zoomStep: 0.0045,
+  menuOrbitSpeedRad: 0.18,
+} as const;
+
+export const DEFAULT_SETTINGS: GameSettings = {
+  mouseSensitivity: 1.0,
+  invertY: false,
+  masterVolume: 0.8,
+  sfxVolume: 0.85,
+  musicVolume: 0.65,
+  muted: false,
+  shadowQuality: 'medium',
+  showControlsHint: true,
+};
+
+export const DEFAULT_BINDINGS: Record<InputAction, readonly string[]> = {
+  moveForward: ['KeyW', 'ArrowUp'],
+  moveBack: ['KeyS', 'ArrowDown'],
+  moveLeft: ['KeyA', 'ArrowLeft'],
+  moveRight: ['KeyD', 'ArrowRight'],
+  jump: ['Space'],
+  sprint: ['ShiftLeft', 'ShiftRight'],
+  interact: ['KeyE'],
+  pause: ['Escape'],
+  toggleDebug: ['F3', 'Backquote'],
+  toggleWireframe: ['KeyP'],
+  toggleHints: ['KeyH'],
+};
