@@ -165,6 +165,9 @@ export function createCityHallParkBlueprint(): Blueprint {
   buildFenceSpan(72.0, 5.0, 72.0, 24.0, parts, colliders);
   buildFenceSpan(72.0, -20.0, 72.0, -5.0, parts, colliders);
   buildFenceSpan(72.0, -44.0, 72.0, -26.0, parts, colliders);
+  // Close southern triangle tip seamlessly between Broadway (72.0, 30.0) and Park Row south (78.8, 29.8)
+  buildFenceSpan(72.0, 30.0, 78.8, 29.8, parts, colliders);
+  colliders.push(collider([75.4, 6.0, 29.9], [3.6, 6.0, 0.45]));
 
   // Monumental Barclay St Main Gateway piers flanking x = 72.0, z = ±5.4
   for (const gz of [-5.4, 5.4]) {
@@ -182,7 +185,7 @@ export function createCityHallParkBlueprint(): Blueprint {
   const parkRowFenceColliders: ColliderSpec[] = [];
   buildFenceSpan(-4.0, -16.0, 14.0, -16.0, parkRowFenceParts, parkRowFenceColliders);
   buildFenceSpan(22.0, -16.0, 48.0, -16.0, parkRowFenceParts, parkRowFenceColliders);
-  buildFenceSpan(56.0, -16.0, 78.0, -16.0, parkRowFenceParts, parkRowFenceColliders);
+  buildFenceSpan(56.0, -16.0, 83.0, -16.0, parkRowFenceParts, parkRowFenceColliders);
   children.push(
     child(
       {
@@ -425,7 +428,7 @@ export function createCityHallParkBlueprint(): Blueprint {
   halos.push(halo([chx, 30.5, cupZ], [2.4, 2.4], 0xffe099, 0.55));
 
   colliders.push(
-    collider([chx + 2.0, 3.0, -40.5], [24.0, 3.0, 0.5]),
+    collider([101.25, 6.0, -40.5], [29.75, 6.0, 0.5]),
     collider([chx, 8.0, chz], [17.0, 8.0, 7.5]),
   );
 

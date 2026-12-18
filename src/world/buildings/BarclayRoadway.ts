@@ -16,7 +16,7 @@ import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
  */
 export function createBarclayRoadwayBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [
-    box([560.0, 0.5, 320.0], 'asphaltRoad', { pos: [70.0, -0.25, -10.0], receiveShadow: true }),
+    box([560.0, 0.5, 420.0], 'asphaltRoad', { pos: [70.0, -0.25, -45.0], receiveShadow: true }),
     box([96.0, 0.15, 4.7], 'sidewalkConcrete', { pos: [0, 0.075, 7.6], receiveShadow: true }),
     box([96.2, 0.16, 0.22], 'graniteCurb', { pos: [0, 0.08, 5.25] }),
     box([96.0, 0.15, 4.7], 'sidewalkConcrete', { pos: [0, 0.075, -7.6], receiveShadow: true }),
@@ -51,7 +51,7 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
   }
 
   for (const dx of [-0.2, 0.2]) {
-    parts.push(box([0.16, 0.014, 140.0], 'roadPaintYellow', { pos: [58.0 + dx, 0.008, -8.0] }));
+    parts.push(box([0.16, 0.014, 220.0], 'roadPaintYellow', { pos: [58.0 + dx, 0.008, -48.0] }));
   }
 
   // Cross-avenue corner sidewalks (Church St & Broadway)

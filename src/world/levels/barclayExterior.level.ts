@@ -111,6 +111,8 @@ export const barclayExteriorLevel: LevelDefinition = {
       rot: [0, -0.45, 0],
     },
     { id: 'west-skyline-backdrop', blueprintId: 'west-skyline-backdrop' },
+    { id: 'civic-center-backdrop', blueprintId: 'civic-center-backdrop' },
+    { id: 'block-barricades', blueprintId: 'block-barricades' },
     // Modular Street Props & Vehicles
     ...streetLampPlacements,
     { id: 'sign-broadway', blueprintId: 'sign-broadway', pos: [46.8, 0, -5.85] },

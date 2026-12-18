@@ -13,6 +13,10 @@ import {
   createParkBenchBlueprint,
 } from '@/world/prefabs/ParkBench';
 import { createPlazaDeskLampBlueprint } from '@/world/prefabs/PlazaDeskLamp';
+import {
+  createPoliceBarrierBlueprint,
+  createTrafficConeBlueprint,
+} from '@/world/prefabs/PoliceBarrier';
 import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
 import { createRevolvingDoorBlueprint } from '@/world/prefabs/RevolvingDoor';
 import { createStreetLampBlueprint } from '@/world/prefabs/StreetLamp';
@@ -38,4 +42,6 @@ export const SHARED_PROP_BLUEPRINTS = {
   'fire-hydrant': createFireHydrantBlueprint,
   'lantern-chandelier': createLanternChandelierBlueprint,
   'revolving-door': createRevolvingDoorBlueprint,
+  'police-barrier': createPoliceBarrierBlueprint,
+  'traffic-cone': createTrafficConeBlueprint,
 } satisfies Record<string, () => Blueprint>;

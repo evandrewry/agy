@@ -198,3 +198,128 @@ export function createBrooklynBridgeGraniteTexture(
 
   return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
+
+/**
+ * Tweed Courthouse (52 Chambers St): Italianate pale Tuckahoe white marble with round-arched windows.
+ */
+export function createTweedCourthouseTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#ece8de', '#ded9cc', 0.35);
+  stippleRect(ctx, 0, 0, 64, 64, ['#f7f4ec', '#c5bfb0'], 0.12, 479);
+
+  for (let row = 0; row < 2; row += 1) {
+    const y0 = row * 32;
+    rect(ctx, 0, y0, 64, 2, '#f7f4eb');
+    rect(ctx, 0, y0 + 2, 64, 1, '#a8a293');
+    rect(ctx, 0, y0 + 30, 64, 2, '#b8b1a2');
+
+    for (let x = 4; x < 60; x += 16) {
+      // Carved marble architrave hood & recessed Italianate arched window
+      rect(ctx, x - 1, y0 + 5, 10, 2, '#f7f4eb');
+      rect(ctx, x, y0 + 7, 8, 2, '#b8b1a2');
+      rect(ctx, x, y0 + 9, 8, 17, '#8f897a');
+      rect(ctx, x + 1, y0 + 9, 6, 16, '#26303b');
+      rect(ctx, x + 4, y0 + 9, 1, 16, '#e6e1d5');
+      rect(ctx, x + 1, y0 + 16, 6, 1, '#e6e1d5');
+      rect(ctx, x - 1, y0 + 26, 10, 2, '#b5ae9e');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 280 Broadway (NYC Department of Buildings / The Sun Building): 1846 Italianate Tuckahoe marble facade.
+ */
+export function createDobSunBuildingTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#ebe6da', '#dcd6c8', 0.35);
+  stippleRect(ctx, 0, 0, 64, 64, ['#f5f1e6', '#bfb8a8'], 0.1, 491);
+
+  // Quoined corner vertical pier seams
+  for (let y = 0; y < 64; y += 8) {
+    rect(ctx, 0, y, 3, 4, '#f5f1e6');
+    rect(ctx, 0, y + 4, 2, 4, '#b5ae9e');
+  }
+
+  for (let row = 0; row < 4; row += 1) {
+    const y0 = row * 16;
+    rect(ctx, 0, y0, 64, 2, '#f5f1e6');
+    rect(ctx, 0, y0 + 2, 64, 1, '#aea798');
+    for (let x = 5; x < 60; x += 12) {
+      // Triangular/segmental pedimented window lintel
+      rect(ctx, x + 1, y0 + 3, 6, 1, '#f5f1e6');
+      rect(ctx, x, y0 + 4, 8, 1, '#a69f90');
+      rect(ctx, x, y0 + 5, 8, 9, '#2a333d');
+      rect(ctx, x + 3, y0 + 5, 1, 9, '#ebe6da');
+      rect(ctx, x + 1, y0 + 9, 6, 1, '#ebe6da');
+      rect(ctx, x - 1, y0 + 14, 10, 1, '#9e9788');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 51 / 49 Chambers Street (Former Emigrant Industrial Savings Bank): 1912 Beaux-Arts warm cream limestone.
+ */
+export function createEmigrantBankTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#ddd2be', '#cdc0a8', 0.4);
+  stippleRect(ctx, 0, 0, 64, 64, ['#ece2cf', '#b0a28b'], 0.14, 521);
+
+  for (let x = 0; x < 64; x += 16) {
+    rect(ctx, x, 0, 4, 64, '#eae0cc');
+    rect(ctx, x + 3, 0, 1, 64, '#9c8e77');
+    for (let y = 0; y < 64; y += 16) {
+      rect(ctx, x + 4, y, 12, 3, '#cfc2aa');
+      rect(ctx, x + 5, y + 3, 10, 11, '#262b33');
+      ditherRect(ctx, x + 6, y + 4, 3, 9, '#44596e', '#2e3e4f', 0.45);
+      ditherRect(ctx, x + 11, y + 4, 3, 9, '#44596e', '#2e3e4f', 0.45);
+      rect(ctx, x + 9, y + 3, 2, 11, '#2e241b');
+      rect(ctx, x + 4, y + 14, 12, 2, '#b0a28b');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Manhattan Municipal Building (1 Centre St): pale Hallowell/Maine granite classical skyscraper piers.
+ */
+export function createMunicipalBuildingTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#d4cfc5', '#c2bdb2', 0.38);
+  stippleRect(ctx, 0, 0, 64, 64, ['#e6e2d8', '#9c968b'], 0.14, 541);
+
+  for (let x = 0; x < 64; x += 16) {
+    rect(ctx, x, 0, 4, 64, '#e3dfd6');
+    rect(ctx, x + 3, 0, 1, 64, '#8c867b');
+    for (let y = 0; y < 64; y += 16) {
+      rect(ctx, x + 4, y, 12, 2, '#9e988c');
+      rect(ctx, x + 5, y + 2, 10, 12, '#242b33');
+      ditherRect(ctx, x + 6, y + 3, 3, 10, '#465b70', '#304050', 0.45);
+      ditherRect(ctx, x + 11, y + 3, 3, 10, '#465b70', '#304050', 0.45);
+      rect(ctx, x + 9, y + 2, 2, 12, '#e3dfd6');
+      rect(ctx, x + 4, y + 14, 12, 2, '#bab4a8');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}

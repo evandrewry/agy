@@ -5,10 +5,14 @@ import {
   createBrooklynBridgeGraniteTexture,
   createCityHallBluestoneTexture,
   createCityHallFacadeTexture,
+  createDobSunBuildingTexture,
+  createEmigrantBankTexture,
+  createMunicipalBuildingTexture,
   createParkRowArtDecoTexture,
   createParkRowBeauxArtsTexture,
   createParkRowRedBrickTexture,
   createParkRowRomanesqueStoneTexture,
+  createTweedCourthouseTexture,
 } from '@/world/textures/civicEastTextures';
 import { createGrassTexture } from '@/world/textures/natureTextures';
 import {
@@ -166,6 +170,56 @@ export function createCivicEastMaterials(t: ResourceTracker) {
         emissive: 0xff4422,
         emissiveIntensity: 2.2,
         roughness: 0.2,
+        flatShading: true,
+      }),
+    tweedMarbleFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createTweedCourthouseTexture(t, 6, 2),
+        emissive: 0xffcf82,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 4, 787, 6, 2),
+        emissiveIntensity: 0.54,
+        roughness: 0.74,
+        metalness: 0.04,
+      }),
+    dobSunFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createDobSunBuildingTexture(t, 5, 5),
+        emissive: 0xffcf82,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 6, 797, 5, 4),
+        emissiveIntensity: 0.58,
+        roughness: 0.76,
+        metalness: 0.05,
+      }),
+    emigrantBankFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createEmigrantBankTexture(t, 3, 10),
+        emissive: 0xffcb78,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 8, 811, 3, 8),
+        emissiveIntensity: 0.6,
+        roughness: 0.76,
+        metalness: 0.05,
+      }),
+    emigrantMansardRoof: () =>
+      new THREE.MeshStandardMaterial({
+        color: 0x313d3b,
+        roughness: 0.62,
+        metalness: 0.25,
+        flatShading: true,
+      }),
+    municipalGraniteFacade: () =>
+      new THREE.MeshStandardMaterial({
+        map: createMunicipalBuildingTexture(t, 5, 16),
+        emissive: 0xffce82,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 10, 823, 4, 12),
+        emissiveIntensity: 0.56,
+        roughness: 0.78,
+        metalness: 0.06,
+      }),
+    municipalGraniteTrim: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBarclayLimestoneTexture(t, 2, 2),
+        color: 0xd9d4ca,
+        roughness: 0.78,
         flatShading: true,
       }),
   } satisfies Record<string, () => THREE.Material>;

@@ -149,3 +149,36 @@ export function createGlowHaloTexture(tracker: ResourceTracker): THREE.CanvasTex
 
   return finalizePixelTexture(canvas, tracker, 1, 1, { alphaCutout: true, clamp: true });
 }
+
+/**
+ * Weathered white timber with NYPD royal-blue painted bands for street barricades.
+ */
+export function createPoliceBarrierStripeTexture(tracker: ResourceTracker): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  ditherRect(ctx, 0, 0, 32, 32, '#e6e8ec', '#d0d4db', 0.38);
+  stippleRect(ctx, 0, 0, 32, 32, ['#b2b8c2', '#f7f8fa'], 0.14, 503);
+
+  // Diagonal NYPD royal-blue caution bands at left & right plank ends
+  for (let y = 0; y < 32; y += 1) {
+    const shift = Math.floor(y * 0.5);
+    rect(ctx, (2 + shift) % 10, y, 4, 1, '#133a7c');
+    rect(ctx, 22 + ((shift + 2) % 8), y, 4, 1, '#133a7c');
+  }
+  rect(ctx, 0, 0, 32, 1, '#8c94a0');
+  rect(ctx, 0, 31, 32, 1, '#6f7785');
+
+  return finalizePixelTexture(canvas, tracker, 1, 1);
+}
+
+/**
+ * High-visibility orange NYC street cone with crisp white reflective collar bands.
+ */
+export function createTrafficConeTexture(tracker: ResourceTracker): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  ditherRect(ctx, 0, 0, 32, 32, '#eb611c', '#cf4e11', 0.36);
+  stippleRect(ctx, 0, 0, 32, 32, ['#ff7b33', '#a83c08'], 0.1, 509);
+  // Dual white reflective collar bands
+  rect(ctx, 0, 7, 32, 4, '#eef2f5');
+  rect(ctx, 0, 15, 32, 3, '#eef2f5');
+  return finalizePixelTexture(canvas, tracker, 1, 1);
+}

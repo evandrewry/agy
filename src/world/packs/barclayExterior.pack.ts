@@ -1,4 +1,6 @@
 import { createBarclayRoadwayBlueprint } from '@/world/buildings/BarclayRoadway';
+import { createBlockBarricadesBlueprint } from '@/world/buildings/BlockBarricades';
+import { createCivicCenterBackdropBlueprint } from '@/world/buildings/CivicCenterBackdrop';
 import { createBarclayTowerBlueprint } from '@/world/buildings/BarclayTower';
 import { createBrooklynBridgeBlueprint } from '@/world/buildings/BrooklynBridge';
 import { createCityHallParkBlueprint } from '@/world/buildings/CityHallPark';
@@ -40,6 +42,8 @@ export const BARCLAY_EXTERIOR_BLUEPRINTS = {
   'brooklyn-bridge': createBrooklynBridgeBlueprint,
   'west-skyline-backdrop': createWestSkylineBackdropBlueprint,
   'barclay-roadway': createBarclayRoadwayBlueprint,
+  'block-barricades': createBlockBarricadesBlueprint,
+  'civic-center-backdrop': createCivicCenterBackdropBlueprint,
   'gothic-gargoyle': createGothicGargoyleBlueprint,
   'gothic-owl': createGothicOwlBlueprint,
   'gothic-pinnacle': () => createGothicPinnacleBlueprint('tall'),

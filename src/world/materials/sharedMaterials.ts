@@ -10,7 +10,9 @@ import { createStPetersGraniteTexture } from '@/world/textures/sharedArchitectur
 import {
   createAsphaltRoadTexture,
   createCarBodyTexture,
+  createPoliceBarrierStripeTexture,
   createSidewalkTexture,
+  createTrafficConeTexture,
   createWoodSlatTexture,
 } from '@/world/textures/streetTextures';
 
@@ -223,6 +225,27 @@ export function createSharedMaterials(t: ResourceTracker) {
         color: 0xc26527,
         roughness: 0.65,
         metalness: 0.16,
+        flatShading: true,
+      }),
+    policeBarrierWood: () =>
+      new THREE.MeshStandardMaterial({
+        map: createPoliceBarrierStripeTexture(t),
+        roughness: 0.82,
+        metalness: 0.04,
+        flatShading: true,
+      }),
+    policeBarrierBlue: () =>
+      new THREE.MeshStandardMaterial({
+        color: 0x133a7c,
+        roughness: 0.72,
+        metalness: 0.05,
+        flatShading: true,
+      }),
+    trafficConeOrange: () =>
+      new THREE.MeshStandardMaterial({
+        map: createTrafficConeTexture(t),
+        roughness: 0.58,
+        metalness: 0.06,
         flatShading: true,
       }),
   } satisfies Record<string, () => THREE.Material>;

@@ -401,6 +401,76 @@ describe('WorldArchitecture', () => {
     expect(parkRowFacadeHit).not.toBeNull();
     expect(parkRowFacadeHit!.distance).toBeGreaterThan(8.5);
     expect(parkRowFacadeHit!.distance).toBeLessThan(10.5);
+
+    // Police barricade & 12m invisible walls seal off-block exits at pedestrian & jump height
+    const perimeterChecks = [
+      // Barclay St West (Church St barrier + invisible wall at x ≈ -45.85)
+      {
+        origin: { x: -40.0, y: 1.0, z: 0.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 5.0,
+        max: 6.4,
+      },
+      {
+        origin: { x: -40.0, y: 4.5, z: 0.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 5.4,
+        max: 6.4,
+      },
+      // Broadway South (z = +10.6)
+      {
+        origin: { x: 60.0, y: 1.0, z: 5.0 },
+        dir: { x: 0, y: 0, z: 1 },
+        min: 5.0,
+        max: 6.2,
+      },
+      {
+        origin: { x: 60.0, y: 4.5, z: 5.0 },
+        dir: { x: 0, y: 0, z: 1 },
+        min: 5.0,
+        max: 6.2,
+      },
+      // Broadway North (z = -38.4)
+      {
+        origin: { x: 60.0, y: 1.0, z: -30.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 7.5,
+        max: 9.0,
+      },
+      {
+        origin: { x: 60.0, y: 4.5, z: -30.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 7.5,
+        max: 9.0,
+      },
+      // City Hall Park SW Broadway gate (x = 72.0, z = 27.0)
+      {
+        origin: { x: 66.0, y: 1.0, z: 27.0 },
+        dir: { x: 1, y: 0, z: 0 },
+        min: 5.0,
+        max: 6.2,
+      },
+      {
+        origin: { x: 66.0, y: 4.5, z: 27.0 },
+        dir: { x: 1, y: 0, z: 0 },
+        min: 5.0,
+        max: 6.2,
+      },
+      // Public Plaza Park North invisible border wall (z = -37.4)
+      {
+        origin: { x: -1.5, y: 4.5, z: -30.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 6.5,
+        max: 8.0,
+      },
+    ];
+
+    for (const check of perimeterChecks) {
+      const hit = physics.castRay(check.origin, check.dir, 14.0);
+      expect(hit).not.toBeNull();
+      expect(hit!.distance).toBeGreaterThan(check.min);
+      expect(hit!.distance).toBeLessThan(check.max);
+    }
   });
 
   it('builds and caches pointedArch geometry with valid vertex and UV buffers', () => {
@@ -498,5 +568,87 @@ describe('WorldArchitecture', () => {
       raycaster.set(new THREE.Vector3(-10, 52, az), dirEast);
       expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
     }
+  });
+
+  it('models CivicCenterBackdrop with Tweed Courthouse, 280 Broadway DOB, H-shaped 51 Chambers, and Municipal Building arch & >140m cupola', async () => {
+    const { createCivicCenterBackdropBlueprint } =
+      await import('@/world/buildings/CivicCenterBackdrop');
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(createCivicCenterBackdropBlueprint());
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+    const dirNorth = new THREE.Vector3(0, 0, -1);
+    const dirEast = new THREE.Vector3(1, 0, 0);
+
+    // 1. Tweed Courthouse south Corinthian portico at [98, 0, -80]
+    raycaster.set(new THREE.Vector3(98.0, 8.0, -55.0), dirNorth);
+    const tweedHit = raycaster.intersectObject(built.root, true)[0];
+    expect(tweedHit).toBeDefined();
+    expect(tweedHit.distance).toBeGreaterThan(14.0);
+    expect(tweedHit.distance).toBeLessThan(17.8);
+
+    // 2. 280 Broadway (Dept. of Buildings) at [90, 0, -120]
+    raycaster.set(new THREE.Vector3(90.0, 20.0, -90.0), dirNorth);
+    const dobSouthHit = raycaster.intersectObject(built.root, true)[0];
+    expect(dobSouthHit).toBeDefined();
+    expect(dobSouthHit.distance).toBeGreaterThan(17.5);
+    expect(dobSouthHit.distance).toBeLessThan(19.5);
+
+    raycaster.set(new THREE.Vector3(50.0, 20.0, -120.0), dirEast);
+    const dobWestHit = raycaster.intersectObject(built.root, true)[0];
+    expect(dobWestHit).toBeDefined();
+    expect(dobWestHit.distance).toBeGreaterThan(21.5);
+    expect(dobWestHit.distance).toBeLessThan(23.0);
+
+    // 3. 51 Chambers St (Emigrant Savings Bank) H-shaped tower at [122.5, 0, -121.0]
+    raycaster.set(new THREE.Vector3(113.3, 45.0, -100.0), dirNorth);
+    const bankWestWingHit = raycaster.intersectObject(built.root, true)[0];
+    expect(bankWestWingHit).toBeDefined();
+    expect(bankWestWingHit.distance).toBeGreaterThan(9.0);
+    expect(bankWestWingHit.distance).toBeLessThan(11.5);
+
+    raycaster.set(new THREE.Vector3(131.7, 45.0, -100.0), dirNorth);
+    const bankEastWingHit = raycaster.intersectObject(built.root, true)[0];
+    expect(bankEastWingHit).toBeDefined();
+    expect(bankEastWingHit.distance).toBeGreaterThan(9.0);
+    expect(bankEastWingHit.distance).toBeLessThan(11.5);
+
+    raycaster.set(new THREE.Vector3(122.5, 45.0, -100.0), dirNorth);
+    const bankRecessedCourtHit = raycaster.intersectObject(built.root, true)[0];
+    expect(bankRecessedCourtHit).toBeDefined();
+    expect(bankRecessedCourtHit.distance).toBeGreaterThan(15.5);
+    expect(bankRecessedCourtHit.distance).toBeLessThan(18.0);
+
+    // 4. Manhattan Municipal Building at [158, 0, -156], rot Y = -0.32:
+    // open Chambers St triumphal arch & towering >140m lantern cupola
+    const up = new THREE.Vector3(0, 1, 0);
+    const munCenter = new THREE.Vector3(158.0, 0, -156.0);
+    const munYaw = -0.32;
+    const munLocalToWorld = (lx: number, ly: number, lz: number) =>
+      new THREE.Vector3(lx, ly, lz).applyAxisAngle(up, munYaw).add(munCenter);
+    const munDirX = new THREE.Vector3(1, 0, 0).applyAxisAngle(up, munYaw);
+
+    raycaster.far = 44.0;
+    raycaster.set(munLocalToWorld(-22.0, 10.0, 0), munDirX);
+    expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+
+    for (const pierZ of [-13.8, 13.8]) {
+      raycaster.set(munLocalToWorld(-22.0, 10.0, pierZ), munDirX);
+      const pierHit = raycaster.intersectObject(built.root, true)[0];
+      expect(pierHit).toBeDefined();
+      expect(pierHit.distance).toBeGreaterThan(5.5);
+      expect(pierHit.distance).toBeLessThan(8.5);
+    }
+
+    const cupolaTarget = munLocalToWorld(3.2, 145.0, 0);
+    raycaster.far = 35.0;
+    raycaster.set(new THREE.Vector3(cupolaTarget.x, 145.0, cupolaTarget.z + 20.0), dirNorth);
+    const cupolaHit = raycaster.intersectObject(built.root, true)[0];
+    expect(cupolaHit).toBeDefined();
+    expect(cupolaHit.distance).toBeGreaterThan(15.0);
+    expect(cupolaHit.distance).toBeLessThan(19.0);
   });
 });

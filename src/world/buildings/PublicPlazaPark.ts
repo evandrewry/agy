@@ -65,7 +65,7 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
     collider([-1.5, midY * 0.5, -23.8], [8.5, midY * 0.5, 4.0]),
     collider([-1.5, northY * 0.5, -33.1], [8.5, northY * 0.5, 4.1]),
     // North border barrier
-    collider([-1.5, 1.5, -37.4], [8.8, 1.5, 0.35]),
+    collider([-1.5, 6.0, -37.4], [8.8, 6.0, 0.35]),
     // South Third Fountain & North Third Cascading Water Table colliders
     collider([-1.5, southY + 0.55, -14.4], [1.45, 0.55, 1.25]),
     collider([-1.5, northY + 0.55, -33.0], [1.35, 0.55, 0.95]),

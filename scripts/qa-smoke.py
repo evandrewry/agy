@@ -250,6 +250,21 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '16-brooklyn-bridge-vista.png').write_bytes(page.screenshot())
 
+                # Barclay Street West end looking toward NYPD wooden police sawhorse barriers & cones
+                page.evaluate('() => window.__GAME__?.teleportForQa(-34.0, 1.35, 0.5, 1.57, 0.04)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '17-barclay-west-barriers.png').write_bytes(page.screenshot())
+
+                # Broadway North looking toward Park Place NYPD barriers and the Civic Center landmarks beyond
+                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 1.5, -24.0, -0.22, -0.22)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '18-broadway-barriers-north.png').write_bytes(page.screenshot())
+
+                # Broadway & City Hall Park looking NNE toward Tweed Courthouse, 280 Broadway, 51 Chambers & Municipal Building
+                page.evaluate('() => window.__GAME__?.teleportForQa(82.0, 1.5, 2.0, -0.34, -0.24)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '19-civic-center-skyline.png').write_bytes(page.screenshot())
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
             shots_msg = (
