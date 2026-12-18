@@ -7,9 +7,9 @@ import { Renderer, WebGLUnavailableError } from '@/engine/Renderer';
 import { SceneManager } from '@/engine/SceneManager';
 import { SettingsStore } from '@/engine/SettingsStore';
 import { InputManager } from '@/input/InputManager';
-import type { BarclayExteriorScene } from '@/scenes/BarclayExteriorScene';
+import type { WorldScene } from '@/scenes/WorldScene';
 import type { GameEvents } from '@/types/events';
-import type { DebugSnapshot } from '@/types/game';
+import type { DebugSnapshot, SceneStats } from '@/types/game';
 import { UIManager } from '@/ui/UIManager';
 
 export interface GameAppElements {
@@ -31,7 +31,7 @@ export class GameApp {
   private readonly canvas: HTMLCanvasElement;
   private readonly renderer: Renderer;
   private readonly loop: GameLoop;
-  private sandboxScene: BarclayExteriorScene | null = null;
+  private sandboxScene: WorldScene | null = null;
 
   private lastDebugUpdateMs = 0;
   private pausedFromUnlockAtMs = -1000;
@@ -149,16 +149,22 @@ export class GameApp {
 
   async init(onStatus?: (message: string) => void): Promise<void> {
     onStatus?.('Loading physics engine & 10 Barclay St...');
-    const { BarclayExteriorScene } = await import('@/scenes/BarclayExteriorScene');
+    const [{ WorldScene }, { barclayExteriorLevel }] = await Promise.all([
+      import('@/scenes/WorldScene'),
+      import('@/world/levels/barclayExterior.level'),
+    ]);
 
     onStatus?.('Initializing Rapier3D physics...');
-    const sandbox = new BarclayExteriorScene({
-      eventBus: this.eventBus,
-      stateManager: this.stateManager,
-      settingsStore: this.settingsStore,
-      input: this.input,
-      assets: this.assets,
-    });
+    const sandbox = new WorldScene(
+      {
+        eventBus: this.eventBus,
+        stateManager: this.stateManager,
+        settingsStore: this.settingsStore,
+        input: this.input,
+        assets: this.assets,
+      },
+      barclayExteriorLevel,
+    );
 
     await this.sceneManager.loadScene(sandbox);
     this.sandboxScene = sandbox;
@@ -358,5 +364,13 @@ export class GameApp {
     if (snapshot) {
       this.ui.updateDebugSnapshot(snapshot);
     }
+  }
+
+  teleportForQa(x: number, y: number, z: number, yaw?: number, pitch?: number): void {
+    this.sandboxScene?.teleportPlayer(x, y, z, yaw, pitch);
+  }
+
+  getQaStats(): SceneStats | null {
+    return this.sandboxScene ? this.sandboxScene.getStats() : null;
   }
 }

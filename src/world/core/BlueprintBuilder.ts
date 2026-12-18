@@ -1,0 +1,302 @@
+import * as THREE from 'three';
+
+import type { PhysicsWorld } from '@/physics/PhysicsWorld';
+import type { Blueprint, ColliderSpec, HaloSpec, MeshPartSpec } from '@/world/core/Blueprint';
+import type { MaterialLibrary } from '@/world/core/MaterialLibrary';
+import type { ResourceTracker } from '@/world/core/ResourceTracker';
+
+export interface BlueprintBuildResult {
+  root: THREE.Group;
+  taggedMeshes: Map<string, THREE.Mesh[]>;
+  meshCount: number;
+  geometryCacheSize: number;
+  colliderCount: number;
+}
+
+interface PendingCollider {
+  node: THREE.Object3D;
+  spec: ColliderSpec;
+}
+
+const _decompPos = new THREE.Vector3();
+const _decompQuat = new THREE.Quaternion();
+const _decompScale = new THREE.Vector3();
+const _worldCenter = new THREE.Vector3();
+const _localQuat = new THREE.Quaternion();
+const _euler = new THREE.Euler();
+
+/**
+ * Instantiates declarative Blueprint trees into optimized Three.js hierarchies
+ * with automatic BufferGeometry deduplication and world-transformed Rapier colliders.
+ */
+export class BlueprintBuilder {
+  private readonly tracker: ResourceTracker;
+  private readonly materials: MaterialLibrary;
+  private readonly geometryCache = new Map<string, THREE.BufferGeometry>();
+  private readonly haloMaterialCache = new Map<string, THREE.SpriteMaterial>();
+
+  constructor(tracker: ResourceTracker, materials: MaterialLibrary) {
+    this.tracker = tracker;
+    this.materials = materials;
+  }
+
+  get geometryCount(): number {
+    return this.geometryCache.size;
+  }
+
+  build(blueprint: Blueprint, physics?: PhysicsWorld): BlueprintBuildResult {
+    const taggedMeshes = new Map<string, THREE.Mesh[]>();
+    const pendingColliders: PendingCollider[] = [];
+    const stats = { meshCount: 0 };
+
+    const root = this.buildNode(blueprint, taggedMeshes, pendingColliders, stats);
+    root.updateMatrixWorld(true);
+
+    let colliderCount = 0;
+    if (physics) {
+      for (const entry of pendingColliders) {
+        this.createWorldCollider(entry.node, entry.spec, physics);
+        colliderCount += 1;
+      }
+    }
+
+    return {
+      root,
+      taggedMeshes,
+      meshCount: stats.meshCount,
+      geometryCacheSize: this.geometryCache.size,
+      colliderCount,
+    };
+  }
+
+  buildStaticColliders(colliders: readonly ColliderSpec[], physics: PhysicsWorld): number {
+    let count = 0;
+    for (const col of colliders) {
+      physics.createStaticBox(
+        { x: col.center[0], y: col.center[1], z: col.center[2] },
+        { x: col.halfExtents[0], y: col.halfExtents[1], z: col.halfExtents[2] },
+        col.rot ? { x: col.rot[0], y: col.rot[1], z: col.rot[2] } : undefined,
+      );
+      count += 1;
+    }
+    return count;
+  }
+
+  private buildNode(
+    blueprint: Blueprint,
+    taggedMeshes: Map<string, THREE.Mesh[]>,
+    pendingColliders: PendingCollider[],
+    stats: { meshCount: number },
+  ): THREE.Group {
+    const group = new THREE.Group();
+    group.name = blueprint.name;
+
+    if (blueprint.parts) {
+      for (const part of blueprint.parts) {
+        const geom = this.getOrCreateGeometry(part);
+        const mat = this.materials.get(part.material);
+        const mesh = new THREE.Mesh(geom, mat);
+
+        if (part.pos) mesh.position.set(part.pos[0], part.pos[1], part.pos[2]);
+        if (part.rot) mesh.rotation.set(part.rot[0], part.rot[1], part.rot[2]);
+        if (part.scale) mesh.scale.set(part.scale[0], part.scale[1], part.scale[2]);
+        if (part.castShadow) mesh.castShadow = true;
+        if (part.receiveShadow) mesh.receiveShadow = true;
+
+        if (part.tag) {
+          let list = taggedMeshes.get(part.tag);
+          if (!list) {
+            list = [];
+            taggedMeshes.set(part.tag, list);
+          }
+          list.push(mesh);
+        }
+
+        group.add(mesh);
+        stats.meshCount += 1;
+      }
+    }
+
+    if (blueprint.lights) {
+      for (const lightSpec of blueprint.lights) {
+        const light = new THREE.PointLight(
+          lightSpec.color,
+          lightSpec.intensity,
+          lightSpec.distance,
+          lightSpec.decay,
+        );
+        light.position.set(lightSpec.pos[0], lightSpec.pos[1], lightSpec.pos[2]);
+        group.add(light);
+      }
+    }
+
+    if (blueprint.halos) {
+      for (const haloSpec of blueprint.halos) {
+        const sprite = new THREE.Sprite(this.getHaloMaterial(haloSpec));
+        sprite.position.set(haloSpec.pos[0], haloSpec.pos[1], haloSpec.pos[2]);
+        sprite.scale.set(haloSpec.scale[0], haloSpec.scale[1], 1);
+        group.add(sprite);
+      }
+    }
+
+    if (blueprint.colliders) {
+      for (const spec of blueprint.colliders) {
+        pendingColliders.push({ node: group, spec });
+      }
+    }
+
+    if (blueprint.children) {
+      for (const childSpec of blueprint.children) {
+        const childGroup = this.buildNode(
+          childSpec.blueprint,
+          taggedMeshes,
+          pendingColliders,
+          stats,
+        );
+        if (childSpec.pos) {
+          childGroup.position.set(childSpec.pos[0], childSpec.pos[1], childSpec.pos[2]);
+        }
+        if (childSpec.rot) {
+          childGroup.rotation.set(childSpec.rot[0], childSpec.rot[1], childSpec.rot[2]);
+        }
+        if (childSpec.scale !== undefined) {
+          if (typeof childSpec.scale === 'number') {
+            childGroup.scale.setScalar(childSpec.scale);
+          } else {
+            childGroup.scale.set(childSpec.scale[0], childSpec.scale[1], childSpec.scale[2]);
+          }
+        }
+        group.add(childGroup);
+      }
+    }
+
+    return group;
+  }
+
+  private createWorldCollider(
+    node: THREE.Object3D,
+    spec: ColliderSpec,
+    physics: PhysicsWorld,
+  ): void {
+    node.matrixWorld.decompose(_decompPos, _decompQuat, _decompScale);
+    _worldCenter.set(spec.center[0], spec.center[1], spec.center[2]).applyMatrix4(node.matrixWorld);
+
+    const halfExtents = {
+      x: spec.halfExtents[0] * Math.abs(_decompScale.x),
+      y: spec.halfExtents[1] * Math.abs(_decompScale.y),
+      z: spec.halfExtents[2] * Math.abs(_decompScale.z),
+    };
+
+    if (spec.rot) {
+      _euler.set(spec.rot[0], spec.rot[1], spec.rot[2], 'XYZ');
+      _localQuat.setFromEuler(_euler);
+      _decompQuat.multiply(_localQuat);
+    }
+
+    const hasRotation = Math.abs(_decompQuat.w) < 0.999999;
+    let rotationEuler: { x: number; y: number; z: number } | undefined;
+    if (hasRotation) {
+      _euler.setFromQuaternion(_decompQuat, 'XYZ');
+      rotationEuler = { x: _euler.x, y: _euler.y, z: _euler.z };
+    }
+
+    physics.createStaticBox(
+      { x: _worldCenter.x, y: _worldCenter.y, z: _worldCenter.z },
+      halfExtents,
+      rotationEuler,
+    );
+  }
+
+  private getHaloMaterial(haloSpec: HaloSpec): THREE.SpriteMaterial {
+    const color = haloSpec.color ?? 0xffd084;
+    const opacity = haloSpec.opacity ?? 0.6;
+    const key = `${color}|${opacity.toFixed(3)}`;
+
+    let mat = this.haloMaterialCache.get(key);
+    if (!mat) {
+      const base = this.materials.getHaloSpriteMaterial();
+      if (color === 0xffd084 && Math.abs(opacity - 0.6) < 0.001) {
+        mat = base;
+      } else {
+        mat = this.tracker.trackMaterial(base.clone());
+        mat.color.setHex(color);
+        mat.opacity = opacity;
+      }
+      this.haloMaterialCache.set(key, mat);
+    }
+    return mat;
+  }
+
+  private getOrCreateGeometry(part: MeshPartSpec): THREE.BufferGeometry {
+    const key = this.geometryKey(part);
+    const cached = this.geometryCache.get(key);
+    if (cached) return cached;
+
+    let geometry: THREE.BufferGeometry;
+    switch (part.kind) {
+      case 'box':
+        geometry = new THREE.BoxGeometry(part.size[0], part.size[1], part.size[2]);
+        break;
+      case 'cylinder':
+        geometry = new THREE.CylinderGeometry(
+          part.radiusTop,
+          part.radiusBottom,
+          part.height,
+          part.radialSegments ?? 8,
+          1,
+          part.openEnded ?? false,
+          part.thetaStart ?? 0,
+          part.thetaLength ?? Math.PI * 2,
+        );
+        break;
+      case 'cone':
+        geometry = new THREE.ConeGeometry(part.radius, part.height, part.radialSegments ?? 8);
+        break;
+      case 'plane':
+        geometry = new THREE.PlaneGeometry(part.width, part.height);
+        break;
+      case 'octahedron':
+        geometry = new THREE.OctahedronGeometry(part.radius, part.detail ?? 0);
+        break;
+      case 'dodecahedron':
+        geometry = new THREE.DodecahedronGeometry(part.radius, part.detail ?? 0);
+        break;
+      case 'trianglePrism': {
+        const shape = new THREE.Shape();
+        const halfW = part.width * 0.5;
+        shape.moveTo(-halfW, 0);
+        shape.lineTo(halfW, 0);
+        shape.lineTo(0, part.height);
+        shape.closePath();
+        geometry = new THREE.ExtrudeGeometry(shape, {
+          depth: part.depth,
+          bevelEnabled: false,
+        });
+        break;
+      }
+    }
+
+    const tracked = this.tracker.trackGeometry(geometry);
+    this.geometryCache.set(key, tracked);
+    return tracked;
+  }
+
+  private geometryKey(part: MeshPartSpec): string {
+    switch (part.kind) {
+      case 'box':
+        return `box:${part.size[0]}:${part.size[1]}:${part.size[2]}`;
+      case 'cylinder':
+        return `cyl:${part.radiusTop}:${part.radiusBottom}:${part.height}:${part.radialSegments ?? 8}:${part.openEnded ? 1 : 0}:${part.thetaStart ?? 0}:${part.thetaLength ?? Math.PI * 2}`;
+      case 'cone':
+        return `cone:${part.radius}:${part.height}:${part.radialSegments ?? 8}`;
+      case 'plane':
+        return `plane:${part.width}:${part.height}`;
+      case 'octahedron':
+        return `oct:${part.radius}:${part.detail ?? 0}`;
+      case 'dodecahedron':
+        return `dod:${part.radius}:${part.detail ?? 0}`;
+      case 'trianglePrism':
+        return `tri:${part.width}:${part.height}:${part.depth}`;
+    }
+  }
+}

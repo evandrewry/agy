@@ -7,7 +7,7 @@ import {
   px,
   rect,
   stippleRect,
-} from '@/scenes/barclay/PixelArtCanvas';
+} from '@/world/core/PixelArtCanvas';
 
 export interface PlayerTextureSet {
   coat: THREE.CanvasTexture;

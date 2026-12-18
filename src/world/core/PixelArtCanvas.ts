@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { ResourceTracker } from '@/scenes/barclay/ResourceTracker';
+import type { ResourceTracker } from '@/world/core/ResourceTracker';
 
 export interface PixelFinalizeOptions {
   alphaCutout?: boolean;

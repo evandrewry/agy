@@ -1,0 +1,240 @@
+import * as THREE from 'three';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { EventBus } from '@/engine/EventBus';
+import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
+import type { GameEvents } from '@/types/events';
+import {
+  type Blueprint,
+  box,
+  child,
+  collider,
+  type MeshPartSpec,
+  trianglePrism,
+} from '@/world/core/Blueprint';
+import { BlueprintBuilder } from '@/world/core/BlueprintBuilder';
+import { InteractableSystem } from '@/world/core/InteractableSystem';
+import { MaterialLibrary } from '@/world/core/MaterialLibrary';
+import {
+  BLUEPRINT_FACTORIES,
+  type BlueprintId,
+  defaultPrefabRegistry,
+} from '@/world/core/PrefabRegistry';
+import { ResourceTracker } from '@/world/core/ResourceTracker';
+import { barclayExteriorLevel } from '@/world/levels/barclayExterior.level';
+
+function createStubMaterialLibrary(tracker: ResourceTracker): MaterialLibrary {
+  const defaultMat = tracker.trackMaterial(new THREE.MeshBasicMaterial());
+  const haloMat = tracker.trackMaterial(new THREE.SpriteMaterial());
+  return {
+    get: () => defaultMat,
+    getSignMaterial: () => defaultMat,
+    getHaloSpriteMaterial: () => haloMat,
+  } as unknown as MaterialLibrary;
+}
+
+function collectPartMaterials(bp: Blueprint, out: MeshPartSpec[] = []): void {
+  if (bp.parts) {
+    out.push(...bp.parts);
+  }
+  if (bp.children) {
+    for (const c of bp.children) {
+      collectPartMaterials(c.blueprint, out);
+    }
+  }
+}
+
+describe('WorldArchitecture', () => {
+  let physics: PhysicsWorld | null = null;
+  let tracker: ResourceTracker | null = null;
+
+  afterEach(() => {
+    tracker?.disposeAll();
+    tracker = null;
+    physics?.dispose();
+    physics = null;
+  });
+
+  it('deduplicates repeated geometries and indexes tagged meshes across nested Blueprints', () => {
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+
+    const repeatedPillar = {
+      name: 'Pillar',
+      parts: [
+        box([1, 4, 1], 'barclayLimestone', { pos: [0, 2, 0] }),
+        box([1, 0.2, 1], 'barclayWater', { pos: [0, 0.1, 0], tag: 'water' }),
+      ],
+    };
+
+    const rootBlueprint = {
+      name: 'Colonnade',
+      parts: [trianglePrism(6, 2, 1, 'barclayLimestone')],
+      children: [
+        child(repeatedPillar, [-4, 0, 0]),
+        child(repeatedPillar, [0, 0, 0]),
+        child(repeatedPillar, [4, 0, 0]),
+      ],
+    };
+
+    const result = builder.build(rootBlueprint);
+
+    expect(result.meshCount).toBe(7);
+    expect(result.geometryCacheSize).toBe(3);
+    expect(result.taggedMeshes.get('water')).toHaveLength(3);
+  });
+
+  it('transforms nested rotated and scaled colliders into Rapier world space', async () => {
+    const rapier = await initRapier();
+    physics = new PhysicsWorld(rapier);
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+
+    // Local wall at (4, 1, 0) rotated +90 deg around Y and scaled x2:
+    // center -> (0, 2, -8), halfExtents [0.5, 1, 2] -> [4, 2, 1] in world axes (x in [-4, 4], y in [0, 4], z in [-9, -7])
+    const wallPrefab = {
+      name: 'RotatedWall',
+      parts: [box([1, 2, 4], 'castIron', { pos: [4, 1, 0] })],
+      colliders: [collider([4, 1, 0], [0.5, 1, 2])],
+    };
+
+    const worldBp = {
+      name: 'RotatedRoot',
+      children: [child(wallPrefab, [0, 0, 0], [0, Math.PI * 0.5, 0], 2)],
+    };
+
+    const built = builder.build(worldBp, physics);
+    expect(built.colliderCount).toBe(1);
+    physics.step(0);
+
+    // Rays along -Z from x=0 and x=3.5 at y=2 both strike the front face at z = -7 (distance 7)
+    const centerHit = physics.castRay({ x: 0, y: 2, z: 0 }, { x: 0, y: 0, z: -1 }, 20);
+    expect(centerHit).not.toBeNull();
+    expect(centerHit?.distance).toBeCloseTo(7, 1);
+
+    const spanHit = physics.castRay({ x: 3.5, y: 2, z: 0 }, { x: 0, y: 0, z: -1 }, 20);
+    expect(spanHit).not.toBeNull();
+    expect(spanHit?.distance).toBeCloseTo(7, 1);
+  });
+
+  it('emits proximity prompts, enforces cooldown, and clears prompt when paused', () => {
+    const bus = new EventBus<GameEvents>();
+    const prompts: (string | null)[] = [];
+    const interactions: { buildingId: string; label: string }[] = [];
+
+    bus.on('interact:prompt', ({ text }) => prompts.push(text));
+    bus.on('door:interacted', (payload) => interactions.push(payload));
+
+    const system = new InteractableSystem(
+      [
+        {
+          id: 'lobby',
+          buildingId: '10-barclay',
+          label: '10 Barclay Lobby',
+          prompt: 'Press E · Enter 10 Barclay Lobby',
+          position: [0, 0, 12],
+          radius: 3.0,
+        },
+      ],
+      bus,
+    );
+
+    // Out of horizontal range -> no event emitted initially
+    system.update(0.1, { x: 0, y: 0, z: 0 }, false);
+    expect(prompts).toHaveLength(0);
+
+    // Out of vertical tolerance -> no prompt
+    system.update(0.1, { x: 0, y: 4.0, z: 12 }, false);
+    expect(prompts).toHaveLength(0);
+
+    // Enter range and trigger interaction
+    system.update(0.1, { x: 1, y: 0.2, z: 11 }, true);
+    expect(prompts).toEqual(['Press E · Enter 10 Barclay Lobby']);
+    expect(interactions).toHaveLength(1);
+
+    // Cooldown prevents double trigger within 0.6s
+    system.update(0.2, { x: 1, y: 0.2, z: 11 }, true);
+    expect(interactions).toHaveLength(1);
+
+    // After cooldown expires (> 0.6s total), second interaction succeeds
+    system.update(0.5, { x: 1, y: 0.2, z: 11 }, true);
+    expect(interactions).toHaveLength(2);
+
+    // clearPrompt resets active prompt once
+    system.clearPrompt();
+    system.clearPrompt();
+    expect(prompts).toEqual(['Press E · Enter 10 Barclay Lobby', null]);
+  });
+
+  it('validates every registered blueprint, MaterialId reference, and sign label', () => {
+    tracker = new ResourceTracker();
+    const realMaterials = new MaterialLibrary(tracker);
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+
+    const blueprintIds = Object.keys(BLUEPRINT_FACTORIES) as BlueprintId[];
+    expect(blueprintIds.length).toBeGreaterThanOrEqual(25);
+
+    for (const id of blueprintIds) {
+      expect(defaultPrefabRegistry.has(id)).toBe(true);
+      const bp = defaultPrefabRegistry.get(id);
+      expect(bp.name.length).toBeGreaterThan(0);
+
+      const built = builder.build(bp);
+      expect(built.meshCount).toBeGreaterThan(0);
+
+      const allParts: MeshPartSpec[] = [];
+      collectPartMaterials(bp, allParts);
+      for (const part of allParts) {
+        if (typeof part.material === 'string') {
+          expect(realMaterials.has(part.material)).toBe(true);
+        } else {
+          expect(part.material.sign.label.length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('validates barclayExteriorLevel unique IDs, tagged water meshes, and walkable entrances', async () => {
+    const rapier = await initRapier();
+    physics = new PhysicsWorld(rapier);
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+
+    const placementIds = barclayExteriorLevel.placements.map((p) => p.id);
+    expect(new Set(placementIds).size).toBe(placementIds.length);
+
+    const landmarkIds = barclayExteriorLevel.landmarks.map((l) => l.id);
+    expect(new Set(landmarkIds).size).toBe(landmarkIds.length);
+    expect(landmarkIds).toHaveLength(5);
+
+    const interactableIds = barclayExteriorLevel.interactables.map((i) => i.id);
+    expect(new Set(interactableIds).size).toBe(interactableIds.length);
+    expect(interactableIds).toEqual(['10-barclay-lobby']);
+
+    const propIds = barclayExteriorLevel.initialProps.map((p) => p.id);
+    expect(new Set(propIds).size).toBe(propIds.length);
+    expect(propIds).toHaveLength(4);
+
+    const levelBlueprint: Blueprint = {
+      name: `${barclayExteriorLevel.id}_TestRoot`,
+      children: barclayExteriorLevel.placements.map((p) =>
+        child(defaultPrefabRegistry.get(p.blueprintId), p.pos, p.rot, p.scale),
+      ),
+    };
+
+    const built = builder.build(levelBlueprint, physics);
+    builder.buildStaticColliders(barclayExteriorLevel.boundaryColliders, physics);
+    physics.step(0);
+
+    // 10 Barclay teal mosaic fountain + Public Plaza Chihuly fountain
+    expect((built.taggedMeshes.get('water') ?? []).length).toBeGreaterThanOrEqual(2);
+
+    // North into Public Plaza Park from sidewalk (z = -7.5 to -15.5) must be unobstructed
+    const plazaRay = physics.castRay({ x: -1.5, y: 1.0, z: -7.5 }, { x: 0, y: 0, z: -1 }, 8.0);
+    expect(plazaRay).toBeNull();
+
+    // South into 10 Barclay Colonnade from sidewalk (z = 8.0 to 12.0) must be unobstructed
+    const colonnadeRay = physics.castRay({ x: 0, y: 1.0, z: 8.0 }, { x: 0, y: 0, z: 1 }, 4.0);
+    expect(colonnadeRay).toBeNull();
+  });
+});

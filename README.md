@@ -37,15 +37,14 @@ src/
 ├── input/           # Keyboard, mouse pointer-lock/drag, gamepad input manager
 ├── physics/         # Rapier3D initialization, colliders, raycasts, wireframe visualizer
 ├── scenes/
-│   ├── GameScene.ts
-│   ├── BarclayExteriorScene.ts
-│   └── barclay/
-│       ├── ResourceTracker.ts
-│       ├── BarclayTextures.ts
-│       ├── buildBarclayTower.ts
-│       ├── buildNorthSide.ts
-│       ├── buildSouthAndBackdrop.ts
-│       └── buildStreetscape.ts
+│   ├── GameScene.ts # Scene lifecycle contract & context interface
+│   └── WorldScene.ts# Data-driven LevelDefinition runner & interactable host
+├── world/
+│   ├── core/        # Blueprint schema, MaterialLibrary, BlueprintBuilder, PrefabRegistry, InteractableSystem
+│   ├── textures/    # Procedural pixel-art textures (architectural, street, nature)
+│   ├── prefabs/     # Reusable 3D object prefabs (trees, lamps, cars, bikes, benches, chandeliers, doors)
+│   ├── buildings/   # Declarative Manhattan landmark & streetscape blueprints
+│   └── levels/      # Level manifests (barclayExterior.level.ts)
 ├── styles/          # Main dark glassmorphic HUD & menu styles
 ├── types/           # EventBus, GameState, telemetry, settings TypeScript contracts
 ├── ui/              # Preact TSX HUD, title/pause menus, settings, DebugInspector, toasts
@@ -66,8 +65,17 @@ npm run format
 npm run format:check
 npm run check
 
-# Production builds (root or GitHub Pages subpath)
+# Production builds & headless smoke QA
 npm run build
 npm run build:pages
 npm run preview:pages
+npm run qa:smoke
 ```
+
+## Architecture & Agent Guardrails
+
+Repository conventions are enforced across three layers:
+
+1. **Workspace Rules ([`AGENTS.md`](AGENTS.md))** — Documents the declarative `src/world/` Blueprint architecture, _Queen's Domain_ low-res pixel-art standards, Preact TSX UI conventions, Rapier physics/memory lifecycle, and tiered verification + GitHub Pages deploy workflow.
+2. **Project Skills (`.agents/skills/`)** — Step-by-step runbooks for [`add-world-content`](.agents/skills/add-world-content/SKILL.md) and [`verify-and-deploy`](.agents/skills/verify-and-deploy/SKILL.md).
+3. **Automated ESLint, Vitest & Headless Smoke Validation** — [`eslint.config.js`](eslint.config.js) bans `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`querySelector`/`querySelectorAll` in `src/` and blocks direct `three` / `rapier` imports inside `src/world/{prefabs,buildings,levels}/`; [`src/__tests__/WorldArchitecture.test.ts`](src/__tests__/WorldArchitecture.test.ts) validates every registered blueprint, `MaterialId`, tagged water mesh, and walkable Rapier entrance path; and [`scripts/qa-smoke.py`](scripts/qa-smoke.py) (`npm run qa:smoke`) runs fast headless WebGL/gameplay smoke checks and optional visual frame captures without spending LLM browser-subagent quota.

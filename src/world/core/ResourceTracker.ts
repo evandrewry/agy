@@ -1,5 +1,9 @@
 import type * as THREE from 'three';
 
+/**
+ * Tracks dynamically created Three.js geometries, materials, and textures
+ * so scene teardown disposes every GPU allocation cleanly without leaks.
+ */
 export class ResourceTracker {
   private readonly geometries = new Set<THREE.BufferGeometry>();
   private readonly materials = new Set<THREE.Material>();

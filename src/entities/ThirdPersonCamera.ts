@@ -58,9 +58,13 @@ export class ThirdPersonCamera {
     this.camera.updateProjectionMatrix();
   }
 
-  resetBehindTarget(targetPos: THREE.Vector3): void {
-    this.currentYaw = CAMERA_CONFIG.defaultYawRad;
-    this.currentPitch = CAMERA_CONFIG.defaultPitchRad;
+  resetBehindTarget(
+    targetPos: THREE.Vector3,
+    yaw: number = CAMERA_CONFIG.defaultYawRad,
+    pitch: number = CAMERA_CONFIG.defaultPitchRad,
+  ): void {
+    this.currentYaw = yaw;
+    this.currentPitch = pitch;
     this.desiredDistance = CAMERA_CONFIG.defaultDistance;
     this.actualDistance = CAMERA_CONFIG.defaultDistance;
     this.pivot.set(targetPos.x, targetPos.y + CAMERA_CONFIG.pivotHeightOffset, targetPos.z);

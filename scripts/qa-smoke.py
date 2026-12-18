@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""
+Fast, zero-quota headless Playwright + SwiftShader WebGL smoke & visual QA harness.
+Verifies boot health, zero console/page/HTTP errors, WebGL frame output, HUD state,
+landmark collection, interactable prompt lifecycle (E + Pause/Resume), and optional screenshots.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+def find_browser_executable() -> str | None:
+    for candidate in ('google-chrome', 'chromium', 'chromium-browser'):
+        path = shutil.which(candidate)
+        if path:
+            return path
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description='Headless Playwright WebGL QA smoke runner')
+    parser.add_argument('--url', default='http://localhost:5173', help='Target app URL')
+    parser.add_argument(
+        '--screenshots-dir',
+        default=None,
+        help='Optional directory outside repo to save PNG verification frames',
+    )
+    parser.add_argument(
+        '--boot-only',
+        action='store_true',
+        help='Only verify initial title screen load, WebGL frame, and zero runtime errors',
+    )
+    args = parser.parse_args()
+
+    screenshots_dir: Path | None = Path(args.screenshots_dir) if args.screenshots_dir else None
+    if screenshots_dir is not None:
+        screenshots_dir.mkdir(parents=True, exist_ok=True)
+
+    t0 = time.monotonic()
+    errors: list[str] = []
+    browser_exe = find_browser_executable()
+
+    with sync_playwright() as pw:
+        launch_kwargs: dict[str, object] = {
+            'headless': True,
+            'args': [
+                '--use-gl=angle',
+                '--use-angle=swiftshader',
+                '--enable-unsafe-swiftshader',
+                '--no-sandbox',
+            ],
+        }
+        if browser_exe:
+            launch_kwargs['executable_path'] = browser_exe
+
+        browser = pw.chromium.launch(**launch_kwargs)
+        page = browser.new_page(viewport={'width': 960, 'height': 540})
+
+        page.on(
+            'console',
+            lambda msg: errors.append(f'console.{msg.type}: {msg.text}')
+            if msg.type == 'error'
+            else None,
+        )
+        page.on('pageerror', lambda exc: errors.append(f'pageerror: {exc}'))
+        page.on(
+            'response',
+            lambda res: errors.append(f'http {res.status}: {res.url}')
+            if res.status >= 400 and not res.url.endswith('/favicon.ico')
+            else None,
+        )
+
+        try:
+            page.goto(args.url, wait_until='domcontentloaded', timeout=20000)
+
+            # Wait for boot loader dismissal and title CTA visibility
+            page.locator('#boot-loader').wait_for(state='detached', timeout=15000)
+            play_btn = page.locator('button:has-text("Explore Street")')
+            play_btn.wait_for(state='visible', timeout=15000)
+            page.wait_for_timeout(350)
+
+            canvas_dims = page.evaluate(
+                """() => {
+                  const c = document.getElementById('game-canvas');
+                  return c ? { width: c.width, height: c.height } : null;
+                }"""
+            )
+            if not canvas_dims or canvas_dims['width'] <= 0 or canvas_dims['height'] <= 0:
+                raise AssertionError(f'Invalid #game-canvas dimensions: {canvas_dims}')
+
+            title_png = page.screenshot()
+            if len(title_png) <= 8000:
+                raise AssertionError(
+                    f'Title screenshot looks blank/suspiciously small ({len(title_png)} bytes)'
+                )
+            if screenshots_dir is not None:
+                (screenshots_dir / '01-title.png').write_bytes(title_png)
+
+            if args.boot_only:
+                elapsed = time.monotonic() - t0
+                print(
+                    f'QA_SMOKE_OK mode=boot-only elapsed={elapsed:.2f}s '
+                    f'errors={len(errors)} canvas={canvas_dims["width"]}x{canvas_dims["height"]}'
+                )
+                return 1 if errors else 0
+
+            # Enter active gameplay
+            play_btn.click()
+            badge = page.locator('.hud-badge')
+            badge.wait_for(state='visible', timeout=8000)
+            page.wait_for_function(
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('0 / 5 Landmarks')",
+                timeout=8000,
+            )
+
+            stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
+            if not stats or stats['physicsBodies'] <= 20 or stats['entityCount'] < 6:
+                raise AssertionError(f'Unexpected initial scene stats: {stats}')
+
+            # Teleport to 10 Barclay Colonnade (landmark 1 + lobby interactable)
+            page.evaluate('() => window.__GAME__?.teleportForQa(0, 1.15, 11.4, Math.PI, 0.12)')
+            page.wait_for_function(
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('1 / 5 Landmarks')",
+                timeout=8000,
+            )
+            interact_prompt = page.locator('.hud-interact-prompt')
+            interact_prompt.wait_for(state='visible', timeout=8000)
+            prompt_text = interact_prompt.inner_text()
+            if 'Enter 10 Barclay Lobby' not in prompt_text:
+                raise AssertionError(f'Unexpected interact prompt text: {prompt_text!r}')
+
+            page.wait_for_timeout(250)
+            if screenshots_dir is not None:
+                (screenshots_dir / '02-colonnade.png').write_bytes(page.screenshot())
+
+            # Trigger lobby interaction via E
+            page.keyboard.press('KeyE')
+            page.locator('.toast', has_text='10 Barclay').first.wait_for(
+                state='visible', timeout=8000
+            )
+
+            # Pause hides interact prompt, Resume restores it
+            page.keyboard.press('Escape')
+            page.locator('#pause-title').wait_for(state='visible', timeout=8000)
+            page.wait_for_function(
+                "() => document.querySelectorAll('.hud-interact-prompt').length === 0",
+                timeout=8000,
+            )
+
+            page.locator('button:has-text("Resume")').click()
+            interact_prompt.wait_for(state='visible', timeout=8000)
+
+            # Teleport into Public Plaza Park (landmark 2)
+            page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -15.2, 0, 0.14)')
+            page.wait_for_function(
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('2 / 5 Landmarks')",
+                timeout=8000,
+            )
+            page.wait_for_timeout(250)
+            if screenshots_dir is not None:
+                (screenshots_dir / '03-plaza.png').write_bytes(page.screenshot())
+
+            final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
+            elapsed = time.monotonic() - t0
+            shots_msg = (
+                f' screenshots={sorted(p.name for p in screenshots_dir.glob("*.png"))}'
+                if screenshots_dir is not None
+                else ''
+            )
+            print(
+                f'QA_SMOKE_OK mode=full elapsed={elapsed:.2f}s errors={len(errors)} '
+                f'physicsBodies={final_stats["physicsBodies"]} '
+                f'landmarks={final_stats["beaconsCollected"]}/{final_stats["beaconsTotal"]}'
+                f'{shots_msg}'
+            )
+        finally:
+            browser.close()
+
+    if errors:
+        for err in errors:
+            print(f'ERROR: {err}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,141 @@
+import { PLAYER_CONFIG } from '@/config/constants';
+import { collider } from '@/world/core/Blueprint';
+import type { LevelDefinition, LevelPlacement } from '@/world/core/LevelDefinition';
+
+const southLampXs = [-36.0, -15.0, 15.0, 36.0];
+const northLampXs = [-38.0, -11.5, 13.5, 36.0];
+
+const streetLampPlacements: LevelPlacement[] = [
+  ...southLampXs.map((x, idx) => ({
+    id: `streetlamp-south-${idx + 1}`,
+    blueprintId: 'street-lamp' as const,
+    pos: [x, 0, 5.85] as const,
+    rot: [0, Math.PI, 0] as const,
+  })),
+  ...northLampXs.map((x, idx) => ({
+    id: `streetlamp-north-${idx + 1}`,
+    blueprintId: 'street-lamp' as const,
+    pos: [x, 0, -5.85] as const,
+  })),
+];
+
+export const barclayExteriorLevel: LevelDefinition = {
+  id: 'barclay-exterior',
+  name: '10 Barclay Street — Exterior',
+  sky: {
+    backgroundColor: 0x524b59,
+    fogColor: 0x6d616b,
+    fogDensity: 0.0044,
+    domeRadius: 460,
+    usePixelSkyDome: true,
+  },
+  lighting: {
+    hemiSky: 0x8fa4cc,
+    hemiGround: 0x3b2f2e,
+    hemiIntensity: 0.9,
+    sunColor: 0xffbe7b,
+    sunIntensity: 2.35,
+    sunPos: [56, 46, -42],
+    sunTarget: [0, 0, 4],
+    shadowBounds: 58,
+    shadowNear: 10,
+    shadowFar: 190,
+    fillColor: 0x6882ad,
+    fillIntensity: 0.65,
+    fillPos: [-48, 30, 44],
+  },
+  playerSpawn: {
+    position: [
+      PLAYER_CONFIG.spawnPosition.x,
+      PLAYER_CONFIG.spawnPosition.y,
+      PLAYER_CONFIG.spawnPosition.z,
+    ],
+    yaw: 0,
+  },
+  menuShowcaseRig: {
+    centerX: 0,
+    swayX: 11.0,
+    baseZ: -6.2,
+    height: 6.2,
+    lookAt: [0, 11.5, 12.5],
+  },
+  placements: [
+    // Roadway, sidewalks & street trees
+    { id: 'barclay-roadway', blueprintId: 'barclay-roadway' },
+    // South Side of Barclay Street
+    { id: '10-barclay-tower', blueprintId: 'barclay-tower' },
+    { id: '225-broadway', blueprintId: 'transportation-building' },
+    { id: 'st-peters-church', blueprintId: 'st-peters-church' },
+    // North Side of Barclay Street & Public Plaza
+    { id: 'four-seasons-hotel', blueprintId: 'four-seasons-hotel' },
+    { id: 'public-plaza-park', blueprintId: 'public-plaza-park' },
+    { id: '30-park-place-annex', blueprintId: 'park-place-annex' },
+    { id: 'woolworth-building', blueprintId: 'woolworth-building' },
+    // Cross-Street Urban Bookends
+    { id: 'city-hall-park', blueprintId: 'city-hall-park' },
+    { id: 'west-skyline-backdrop', blueprintId: 'west-skyline-backdrop' },
+    // Modular Street Props & Vehicles
+    ...streetLampPlacements,
+    { id: 'sign-broadway', blueprintId: 'sign-broadway', pos: [46.8, 0, -5.85] },
+    { id: 'sign-church', blueprintId: 'sign-church', pos: [-46.8, 0, 5.85] },
+    { id: 'hydrant-south-east', blueprintId: 'fire-hydrant', pos: [29.5, 0, 5.7] },
+    { id: 'hydrant-north-west', blueprintId: 'fire-hydrant', pos: [-29.5, 0, -5.7] },
+    { id: 'citibike-dock', blueprintId: 'citi-bike-dock', pos: [42.0, 0, -5.85] },
+    { id: 'yellow-cab', blueprintId: 'vehicle-taxi', pos: [-12.5, 0, 3.0] },
+    { id: 'town-car', blueprintId: 'vehicle-town-car', pos: [-26.0, 0, -3.1] },
+  ],
+  boundaryColliders: [
+    collider([0, 6.0, 42.0], [68.0, 6.0, 1.0]),
+    collider([0, 6.0, -42.0], [68.0, 6.0, 1.0]),
+    collider([64.0, 6.0, 0], [1.0, 6.0, 44.0]),
+    collider([-64.0, 6.0, 0], [1.0, 6.0, 44.0]),
+  ],
+  landmarks: [
+    {
+      id: '10-barclay-colonnade',
+      label: '10 Barclay Colonnade',
+      position: [0, 0.2, 11.4],
+      phase: 0.0,
+    },
+    {
+      id: 'four-seasons-plaza',
+      label: 'Four Seasons Plaza Park',
+      position: [-1.5, 0.2, -15.2],
+      phase: 1.2,
+    },
+    {
+      id: 'four-seasons-portico',
+      label: 'Four Seasons Hotel Portico',
+      position: [-26.0, 0.18, -8.2],
+      phase: 2.4,
+    },
+    {
+      id: 'woolworth-arcade',
+      label: 'Woolworth Gothic Arcade',
+      position: [31.0, 0.18, -8.4],
+      phase: 3.6,
+    },
+    {
+      id: 'st-peters-portico',
+      label: "St. Peter's Church Portico",
+      position: [-32.5, 1.08, 13.8],
+      phase: 4.8,
+    },
+  ],
+  interactables: [
+    {
+      id: '10-barclay-lobby',
+      buildingId: '10-barclay',
+      label: '10 Barclay Street Lobby',
+      prompt: 'Press E · Enter 10 Barclay Lobby (Interior Coming Soon)',
+      position: [0, 0.16, 12.45],
+      radius: 3.1,
+    },
+  ],
+  initialProps: [
+    { id: 'delivery_crate_1', kind: 'crate', position: [18.2, 0.65, 6.8] },
+    { id: 'delivery_crate_2', kind: 'crate', position: [19.3, 0.65, 6.9] },
+    { id: 'delivery_crate_3', kind: 'crate', position: [18.7, 1.55, 6.85] },
+    { id: 'delivery_crate_4', kind: 'crate', position: [-19.5, 0.65, 7.2] },
+  ],
+};
