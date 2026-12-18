@@ -4,6 +4,7 @@ import type { LevelDefinition, LevelPlacement } from '@/world/core/LevelDefiniti
 
 const southLampXs = [-36.0, -15.0, 15.0, 36.0];
 const northLampXs = [-38.0, -11.5, 13.5, 36.0];
+const eastBroadwayLampZs = [-34.0, -12.0, 12.0, 32.0];
 
 const streetLampPlacements: LevelPlacement[] = [
   ...southLampXs.map((x, idx) => ({
@@ -17,6 +18,12 @@ const streetLampPlacements: LevelPlacement[] = [
     blueprintId: 'street-lamp' as const,
     pos: [x, 0, -5.85] as const,
   })),
+  ...eastBroadwayLampZs.map((z, idx) => ({
+    id: `streetlamp-broadway-east-${idx + 1}`,
+    blueprintId: 'street-lamp' as const,
+    pos: [68.8, 0, z] as const,
+    rot: [0, -Math.PI * 0.5, 0] as const,
+  })),
 ];
 
 export const barclayExteriorLevel: LevelDefinition = {
@@ -25,8 +32,8 @@ export const barclayExteriorLevel: LevelDefinition = {
   sky: {
     backgroundColor: 0x524b59,
     fogColor: 0x6d616b,
-    fogDensity: 0.0044,
-    domeRadius: 460,
+    fogDensity: 0.0031,
+    domeRadius: 640,
     usePixelSkyDome: true,
   },
   lighting: {
@@ -73,6 +80,18 @@ export const barclayExteriorLevel: LevelDefinition = {
     { id: 'woolworth-building', blueprintId: 'woolworth-building' },
     // Cross-Street Urban Bookends
     { id: 'city-hall-park', blueprintId: 'city-hall-park' },
+    {
+      id: 'park-row-facades',
+      blueprintId: 'park-row-facades',
+      pos: [94.0, 0, 36.0],
+      rot: [0, 0.941, 0],
+    },
+    {
+      id: 'brooklyn-bridge',
+      blueprintId: 'brooklyn-bridge',
+      pos: [216.0, 0, -172.0],
+      rot: [0, -0.45, 0],
+    },
     { id: 'west-skyline-backdrop', blueprintId: 'west-skyline-backdrop' },
     // Modular Street Props & Vehicles
     ...streetLampPlacements,
@@ -85,10 +104,10 @@ export const barclayExteriorLevel: LevelDefinition = {
     { id: 'town-car', blueprintId: 'vehicle-town-car', pos: [-26.0, 0, -3.1] },
   ],
   boundaryColliders: [
-    collider([0, 6.0, 42.0], [68.0, 6.0, 1.0]),
-    collider([0, 6.0, -42.0], [68.0, 6.0, 1.0]),
-    collider([64.0, 6.0, 0], [1.0, 6.0, 44.0]),
-    collider([-64.0, 6.0, 0], [1.0, 6.0, 44.0]),
+    collider([40.0, 6.0, 42.0], [108.0, 6.0, 1.0]),
+    collider([40.0, 6.0, -44.0], [108.0, 6.0, 1.0]),
+    collider([148.0, 6.0, 0], [1.0, 6.0, 46.0]),
+    collider([-64.0, 6.0, 0], [1.0, 6.0, 46.0]),
   ],
   landmarks: [
     {
@@ -120,6 +139,12 @@ export const barclayExteriorLevel: LevelDefinition = {
       label: "St. Peter's Church Portico",
       position: [-32.5, 1.08, 13.8],
       phase: 4.8,
+    },
+    {
+      id: 'city-hall-fountain',
+      label: 'City Hall Park Fountain',
+      position: [81.5, 0.2, -4.0],
+      phase: 5.4,
     },
   ],
   interactables: [

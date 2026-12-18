@@ -1,8 +1,10 @@
 import { createBarclayRoadwayBlueprint } from '@/world/buildings/BarclayRoadway';
 import { createBarclayTowerBlueprint } from '@/world/buildings/BarclayTower';
+import { createBrooklynBridgeBlueprint } from '@/world/buildings/BrooklynBridge';
 import { createCityHallParkBlueprint } from '@/world/buildings/CityHallPark';
 import { createFourSeasonsHotelBlueprint } from '@/world/buildings/FourSeasonsHotel';
 import { createParkPlaceAnnexBlueprint } from '@/world/buildings/ParkPlaceAnnex';
+import { createParkRowFacadesBlueprint } from '@/world/buildings/ParkRowFacades';
 import { createPublicPlazaParkBlueprint } from '@/world/buildings/PublicPlazaPark';
 import { createStPetersChurchBlueprint } from '@/world/buildings/StPetersChurch';
 import { createTransportationBuildingBlueprint } from '@/world/buildings/TransportationBuilding';
@@ -14,6 +16,7 @@ import {
   createPlazaBistroSetBlueprint,
 } from '@/world/prefabs/BistroSet';
 import { createCitiBikeDockBlueprint } from '@/world/prefabs/CitiBikeDock';
+import { createClassicParkBenchBlueprint } from '@/world/prefabs/ClassicParkBench';
 import { createFireHydrantBlueprint } from '@/world/prefabs/FireHydrant';
 import { createGothicArchBayBlueprint } from '@/world/prefabs/GothicArchBay';
 import { createGothicFlyingButtressBlueprint } from '@/world/prefabs/GothicFlyingButtress';
@@ -22,6 +25,7 @@ import {
   createGothicOwlBlueprint,
 } from '@/world/prefabs/GothicGargoyle';
 import { createGothicPinnacleBlueprint } from '@/world/prefabs/GothicPinnacle';
+import { createHistoricParkLampBlueprint } from '@/world/prefabs/HistoricParkLamp';
 import { createLanternChandelierBlueprint } from '@/world/prefabs/LanternChandelier';
 import {
   createCurvedPlazaBenchBlueprint,
@@ -44,11 +48,14 @@ export type BlueprintId =
   | 'transportation-building'
   | 'st-peters-church'
   | 'city-hall-park'
+  | 'park-row-facades'
+  | 'brooklyn-bridge'
   | 'west-skyline-backdrop'
   | 'barclay-roadway'
   | 'retro-tree-olive'
   | 'retro-tree-autumn'
   | 'street-lamp'
+  | 'historic-park-lamp'
   | 'sign-broadway'
   | 'sign-church'
   | 'vehicle-taxi'
@@ -57,6 +64,7 @@ export type BlueprintId =
   | 'cut-cafe-unit'
   | 'park-bench'
   | 'curved-park-bench'
+  | 'classic-park-bench'
   | 'plaza-desk-lamp'
   | 'citi-bike-dock'
   | 'fire-hydrant'
@@ -83,11 +91,14 @@ const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'transportation-building': createTransportationBuildingBlueprint,
   'st-peters-church': createStPetersChurchBlueprint,
   'city-hall-park': createCityHallParkBlueprint,
+  'park-row-facades': createParkRowFacadesBlueprint,
+  'brooklyn-bridge': createBrooklynBridgeBlueprint,
   'west-skyline-backdrop': createWestSkylineBackdropBlueprint,
   'barclay-roadway': createBarclayRoadwayBlueprint,
   'retro-tree-olive': () => createRetroTreeBlueprint('olive'),
   'retro-tree-autumn': () => createRetroTreeBlueprint('autumn'),
   'street-lamp': createStreetLampBlueprint,
+  'historic-park-lamp': createHistoricParkLampBlueprint,
   'sign-broadway': () => createStreetSignPostBlueprint('BROADWAY'),
   'sign-church': () => createStreetSignPostBlueprint('CHURCH ST'),
   'vehicle-taxi': () => createVehicleBlueprint('taxi'),
@@ -96,6 +107,7 @@ const BLUEPRINT_FACTORIES: Record<BlueprintId, () => Blueprint> = {
   'cut-cafe-unit': createCutCafeUnitBlueprint,
   'park-bench': createParkBenchBlueprint,
   'curved-park-bench': createCurvedPlazaBenchBlueprint,
+  'classic-park-bench': createClassicParkBenchBlueprint,
   'plaza-desk-lamp': createPlazaDeskLampBlueprint,
   'citi-bike-dock': createCitiBikeDockBlueprint,
   'fire-hydrant': createFireHydrantBlueprint,

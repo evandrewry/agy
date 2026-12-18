@@ -206,7 +206,7 @@ describe('WorldArchitecture', () => {
 
     const landmarkIds = barclayExteriorLevel.landmarks.map((l) => l.id);
     expect(new Set(landmarkIds).size).toBe(landmarkIds.length);
-    expect(landmarkIds).toHaveLength(5);
+    expect(landmarkIds).toHaveLength(6);
 
     const interactableIds = barclayExteriorLevel.interactables.map((i) => i.id);
     expect(new Set(interactableIds).size).toBe(interactableIds.length);
@@ -227,8 +227,8 @@ describe('WorldArchitecture', () => {
     builder.buildStaticColliders(barclayExteriorLevel.boundaryColliders, physics);
     physics.step(0);
 
-    // 10 Barclay teal mosaic fountain + Plaza South Third fountain + Plaza North Third water table
-    expect((built.taggedMeshes.get('water') ?? []).length).toBeGreaterThanOrEqual(3);
+    // 10 Barclay fountain + Public Plaza fountains + City Hall Jacob Wrey Mould Fountain pools
+    expect((built.taggedMeshes.get('water') ?? []).length).toBeGreaterThanOrEqual(5);
 
     // North into Public Plaza South Third from sidewalk (z = -7.5 to -12.5, south of centered fountain) must be unobstructed
     const plazaEntryRay = physics.castRay({ x: -1.5, y: 1.0, z: -7.5 }, { x: 0, y: 0, z: -1 }, 5.0);
@@ -298,6 +298,40 @@ describe('WorldArchitecture', () => {
       30.0,
     );
     expect(plazaToUpperCourtRay).toBeNull();
+
+    // Crossing Broadway from Barclay St into City Hall Park Main Gateway (z = 0, x = 46..82) must be unobstructed
+    const crossBroadwayRay = physics.castRay({ x: 46.0, y: 1.0, z: 0 }, { x: 1, y: 0, z: 0 }, 36.0);
+    expect(crossBroadwayRay).toBeNull();
+
+    // Jacob Wrey Mould Fountain granite basin stops players from walking through the basin water
+    const mouldFountainHit = physics.castRay(
+      { x: 81.5, y: 0.7, z: -4.0 },
+      { x: 1, y: 0, z: 0 },
+      6.0,
+    );
+    expect(mouldFountainHit).not.toBeNull();
+    expect(mouldFountainHit!.distance).toBeGreaterThan(2.0);
+    expect(mouldFountainHit!.distance).toBeLessThan(3.0);
+
+    // City Hall security perimeter fence closes north of forecourt at z = -40.5
+    const cityHallFenceHit = physics.castRay(
+      { x: 96.0, y: 1.0, z: -36.0 },
+      { x: 0, y: 0, z: -1 },
+      8.0,
+    );
+    expect(cityHallFenceHit).not.toBeNull();
+    expect(cityHallFenceHit!.distance).toBeGreaterThan(3.5);
+    expect(cityHallFenceHit!.distance).toBeLessThan(4.5);
+
+    // Park Row roadway to 25 Park Row building facade blocks walking past Park Row east building line
+    const parkRowFacadeHit = physics.castRay(
+      { x: 102.6, y: 2.0, z: 8.24 },
+      { x: 0.808, y: 0, z: 0.589 },
+      16.0,
+    );
+    expect(parkRowFacadeHit).not.toBeNull();
+    expect(parkRowFacadeHit!.distance).toBeGreaterThan(8.5);
+    expect(parkRowFacadeHit!.distance).toBeLessThan(10.5);
   });
 
   it('builds and caches pointedArch geometry with valid vertex and UV buffers', () => {
@@ -367,5 +401,33 @@ describe('WorldArchitecture', () => {
     expect(upperTowerHit).toBeDefined();
     expect(upperTowerHit.distance).toBeGreaterThan(27.0);
     expect(upperTowerHit.distance).toBeLessThan(30.0);
+  });
+
+  it('models Brooklyn Bridge with twin Gothic granite towers at x=0 and x=97 featuring open pointed arches', async () => {
+    const { createBrooklynBridgeBlueprint } = await import('@/world/buildings/BrooklynBridge');
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(createBrooklynBridgeBlueprint());
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+
+    // Rays along +Z at y = 85m hit upper masonry of both Manhattan (x=0) and Brooklyn (x=97) towers
+    const dirSouth = new THREE.Vector3(0, 0, 1);
+    for (const tx of [0, 97]) {
+      raycaster.set(new THREE.Vector3(tx, 85, -30), dirSouth);
+      const hit = raycaster.intersectObject(built.root, true)[0];
+      expect(hit).toBeDefined();
+      expect(hit.distance).toBeGreaterThan(14.0);
+      expect(hit.distance).toBeLessThan(16.5);
+    }
+
+    // Rays along +X at arch center altitude (y = 52m, z = ±6.4m) pass clear through both towers' pointed arches
+    const dirEast = new THREE.Vector3(1, 0, 0);
+    for (const az of [-6.4, 6.4]) {
+      raycaster.set(new THREE.Vector3(-10, 52, az), dirEast);
+      expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+    }
   });
 });

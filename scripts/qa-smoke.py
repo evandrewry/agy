@@ -116,7 +116,7 @@ def main() -> int:
             badge = page.locator('.hud-badge')
             badge.wait_for(state='visible', timeout=8000)
             page.wait_for_function(
-                "() => document.querySelector('.hud-badge')?.textContent?.includes('0 / 5 Landmarks')",
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('0 / 6 Landmarks')",
                 timeout=8000,
             )
 
@@ -127,7 +127,7 @@ def main() -> int:
             # Teleport to 10 Barclay Colonnade (landmark 1 + lobby interactable)
             page.evaluate('() => window.__GAME__?.teleportForQa(0, 1.15, 11.4, Math.PI, 0.12)')
             page.wait_for_function(
-                "() => document.querySelector('.hud-badge')?.textContent?.includes('1 / 5 Landmarks')",
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('1 / 6 Landmarks')",
                 timeout=8000,
             )
             interact_prompt = page.locator('.hud-interact-prompt')
@@ -160,7 +160,7 @@ def main() -> int:
             # Teleport into Public Plaza Park South Third (landmark 2)
             page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -10.6, 0, 0.08)')
             page.wait_for_function(
-                "() => document.querySelector('.hud-badge')?.textContent?.includes('2 / 5 Landmarks')",
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('2 / 6 Landmarks')",
                 timeout=8000,
             )
             page.wait_for_timeout(250)
@@ -170,13 +170,20 @@ def main() -> int:
             # Teleport to Woolworth Building 5 Barclay St portal (landmark 3 + woolworth interactable)
             page.evaluate('() => window.__GAME__?.teleportForQa(37.4, 1.15, -8.8, 0, -0.10)')
             page.wait_for_function(
-                "() => document.querySelector('.hud-badge')?.textContent?.includes('3 / 5 Landmarks')",
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('3 / 6 Landmarks')",
                 timeout=8000,
             )
             interact_prompt.wait_for(state='visible', timeout=8000)
             wool_prompt = interact_prompt.inner_text()
             if 'Woolworth Gothic Arcade' not in wool_prompt:
                 raise AssertionError(f'Unexpected Woolworth prompt text: {wool_prompt!r}')
+
+            # Teleport across Broadway into City Hall Park Fountain Plaza (landmark 4)
+            page.evaluate('() => window.__GAME__?.teleportForQa(81.5, 1.15, -4.0, -1.57, -0.10)')
+            page.wait_for_function(
+                "() => document.querySelector('.hud-badge')?.textContent?.includes('4 / 6 Landmarks')",
+                timeout=8000,
+            )
 
             if screenshots_dir is not None:
                 # Barclay St view framing flat-headed bronze storefronts, 5 Barclay portal & 2nd-floor Tudor arches
@@ -222,6 +229,26 @@ def main() -> int:
                 page.evaluate('() => window.__GAME__?.teleportForQa(1.0, 1.55, -22.5, 0.08, 0.06)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '12-plaza-middle-north.png').write_bytes(page.screenshot())
+
+                # Broadway & Barclay looking ENE into City Hall Park gateway, fountain, City Hall, Park Row & Brooklyn Bridge
+                page.evaluate('() => window.__GAME__?.teleportForQa(56.0, 1.4, 2.0, -1.35, -0.08)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '13-broadway-city-hall-park.png').write_bytes(page.screenshot())
+
+                # City Hall Park looking NNE past Jacob Wrey Mould Fountain directly at New York City Hall portico & cupola
+                page.evaluate('() => window.__GAME__?.teleportForQa(84.0, 1.4, 4.2, -0.28, -0.10, 5.2)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '14-city-hall-and-fountain.png').write_bytes(page.screenshot())
+
+                # City Hall Park looking SE/E across Park Row framing 15/25/33/38 (Potter Bldg) & 41 Park Row
+                page.evaluate('() => window.__GAME__?.teleportForQa(86.0, 1.5, -10.0, -2.08, -0.28)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '15-park-row-facades.png').write_bytes(page.screenshot())
+
+                # City Hall Park looking ENE past City Hall & Printing House Sq toward Brooklyn Bridge Gothic towers & cables
+                page.evaluate('() => window.__GAME__?.teleportForQa(90.0, 1.4, -14.0, -0.78, -0.15, 5.2)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '16-brooklyn-bridge-vista.png').write_bytes(page.screenshot())
 
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0

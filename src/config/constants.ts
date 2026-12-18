@@ -65,7 +65,7 @@ export const CAMERA_CONFIG = {
   pivotHeightOffset: 1.15,
   baseFov: 58,
   sprintFov: 64,
-  farPlane: 560,
+  farPlane: 760,
   collisionOffset: 0.35,
   followSmoothing: 14,
   fovSmoothing: 8,
