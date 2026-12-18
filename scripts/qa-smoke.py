@@ -275,6 +275,21 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '21-municipal-federal-east-vista.png').write_bytes(page.screenshot())
 
+                # Public Plaza Park north terrace looking NNW across Park Place (11, 19 Iris curved balconies, 25, 27 Park Pl)
+                page.evaluate('() => window.__GAME__?.teleportForQa(-3.0, 2.0, -29.0, 0.14, -0.18, 5.0)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '22-park-place-north-facades.png').write_bytes(page.screenshot())
+
+                # Church St & Park Place looking NNW framing 27 Park Pl, 45 Park Pl, 101 Warren, 30 Warren, 33 Thomas & 56 Leonard
+                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 2.0, -34.0, 0.24, -0.24, 5.2)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '23-church-st-warren-longlines-jenga.png').write_bytes(page.screenshot())
+
+                # Elevated Church & Park Place vista framing 101 Warren St, 45 Park Pl, 30 Warren, 33 Thomas & 56 Leonard
+                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 14.0, -41.0, 0.56, -0.14, 5.0)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '24-tribeca-north-skyline-panorama.png').write_bytes(page.screenshot())
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
             shots_msg = (

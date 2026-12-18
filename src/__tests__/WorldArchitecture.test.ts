@@ -712,4 +712,74 @@ describe('WorldArchitecture', () => {
       expect(towerHit.distance).toBeLessThan(9.0);
     }
   });
+
+  it('models TribecaNorthBackdrop with open Church & Warren cross streets, Park Place north row, 101 Warren, 33 Thomas, and cantilevered 56 Leonard', async () => {
+    const { createTribecaNorthBackdropBlueprint } =
+      await import('@/world/buildings/TribecaNorthBackdrop');
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(createTribecaNorthBackdropBlueprint());
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+    const dirWest = new THREE.Vector3(-1, 0, 0);
+    const dirNorth = new THREE.Vector3(0, 0, -1);
+
+    // 1. Open cross streets (Park Place, Murray, Warren, Chambers) & open Church St corridor (x = -58)
+    raycaster.far = 140.0;
+    for (const cz of [-41.2, -71.2, -101.2, -132.2]) {
+      raycaster.set(new THREE.Vector3(-20.0, 10.0, cz), dirWest);
+      expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+    }
+    raycaster.far = 265.0;
+    raycaster.set(new THREE.Vector3(-58.0, 10.0, -20.0), dirNorth);
+    expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+
+    // 2. Park Place North Row (11 Park Pl, 19 Park Pl, 25 Park Pl, 27 Park Pl, 45 Park Pl)
+    raycaster.far = 25.0;
+    for (const px of [5.2, -9.7, -27.5, -39.3, -78.0]) {
+      raycaster.set(new THREE.Vector3(px, 13.0, -30.0), dirNorth);
+      const hit = raycaster.intersectObject(built.root, true)[0];
+      expect(hit).toBeDefined();
+      expect(hit.distance).toBeGreaterThan(14.5);
+      expect(hit.distance).toBeLessThan(17.5);
+    }
+
+    // 3. 101 Warren Street (50m wide Jura limestone grid tower at [-126, 0, -86.2])
+    raycaster.far = 30.0;
+    for (const wx of [-140.0, -126.0, -112.0]) {
+      raycaster.set(new THREE.Vector3(wx, 100.0, -60.0), dirNorth);
+      const warrenHit = raycaster.intersectObject(built.root, true)[0];
+      expect(warrenHit).toBeDefined();
+      expect(warrenHit.distance).toBeGreaterThan(17.0);
+      expect(warrenHit.distance).toBeLessThan(20.0);
+    }
+
+    // 4. 33 Thomas Street (AT&T Long Lines windowless monolith & shafts at [-25, 0, -239])
+    raycaster.far = 35.0;
+    for (const ax of [-42.4, -25.0, -7.6]) {
+      raycaster.set(new THREE.Vector3(ax, 150.0, -210.0), dirNorth);
+      const attHit = raycaster.intersectObject(built.root, true)[0];
+      expect(attHit).toBeDefined();
+      expect(attHit.distance).toBeGreaterThan(14.0);
+      expect(attHit.distance).toBeLessThan(18.5);
+    }
+
+    // 5. 56 Leonard Street (Jenga Building cantilevered upper tiers & 236m penthouse at [-82, 0, -272])
+    raycaster.far = 45.0;
+    raycaster.set(new THREE.Vector3(-82.0, 168.5, -240.0), dirNorth);
+    const tierAHit = raycaster.intersectObject(built.root, true)[0];
+    raycaster.set(new THREE.Vector3(-82.0, 181.0, -240.0), dirNorth);
+    const tierBHit = raycaster.intersectObject(built.root, true)[0];
+    expect(tierAHit).toBeDefined();
+    expect(tierBHit).toBeDefined();
+    expect(Math.abs(tierBHit.distance - tierAHit.distance)).toBeGreaterThan(2.0);
+
+    raycaster.set(new THREE.Vector3(-83.0, 236.0, -240.0), dirNorth);
+    const jengaTopHit = raycaster.intersectObject(built.root, true)[0];
+    expect(jengaTopHit).toBeDefined();
+    expect(jengaTopHit.distance).toBeGreaterThan(20.0);
+    expect(jengaTopHit.distance).toBeLessThan(30.0);
+  });
 });

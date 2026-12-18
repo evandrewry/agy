@@ -38,7 +38,7 @@ export const barclayExteriorLevel: LevelDefinition = {
   sky: {
     backgroundColor: 0x524b59,
     fogColor: 0x6d616b,
-    fogDensity: 0.0031,
+    fogDensity: 0.0028,
     domeRadius: 640,
     usePixelSkyDome: true,
   },
@@ -113,6 +113,7 @@ export const barclayExteriorLevel: LevelDefinition = {
     { id: 'west-skyline-backdrop', blueprintId: 'west-skyline-backdrop' },
     { id: 'north-broadway-backdrop', blueprintId: 'north-broadway-backdrop' },
     { id: 'civic-center-backdrop', blueprintId: 'civic-center-backdrop' },
+    { id: 'tribeca-north-backdrop', blueprintId: 'tribeca-north-backdrop' },
     { id: 'block-barricades', blueprintId: 'block-barricades' },
     // Modular Street Props & Vehicles
     ...streetLampPlacements,

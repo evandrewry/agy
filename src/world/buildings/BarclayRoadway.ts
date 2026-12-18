@@ -16,7 +16,7 @@ import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
  */
 export function createBarclayRoadwayBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [
-    box([430.0, 0.5, 455.0], 'asphaltRoad', { pos: [10.0, -0.25, -62.5], receiveShadow: true }),
+    box([430.0, 0.5, 480.0], 'asphaltRoad', { pos: [10.0, -0.25, -75.0], receiveShadow: true }),
     box([96.0, 0.15, 4.7], 'sidewalkConcrete', { pos: [0, 0.075, 7.6], receiveShadow: true }),
     box([96.2, 0.16, 0.22], 'graniteCurb', { pos: [0, 0.08, 5.25] }),
     box([96.0, 0.15, 4.7], 'sidewalkConcrete', { pos: [0, 0.075, -7.6], receiveShadow: true }),

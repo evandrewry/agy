@@ -11,6 +11,7 @@ import { createParkRowFacadesBlueprint } from '@/world/buildings/ParkRowFacades'
 import { createPublicPlazaParkBlueprint } from '@/world/buildings/PublicPlazaPark';
 import { createStPetersChurchBlueprint } from '@/world/buildings/StPetersChurch';
 import { createTransportationBuildingBlueprint } from '@/world/buildings/TransportationBuilding';
+import { createTribecaNorthBackdropBlueprint } from '@/world/buildings/TribecaNorthBackdrop';
 import { createWestSkylineBackdropBlueprint } from '@/world/buildings/WestSkylineBackdrop';
 import { createWoolworthBuildingBlueprint } from '@/world/buildings/WoolworthBuilding';
 import type { Blueprint } from '@/world/core/Blueprint';
@@ -46,6 +47,7 @@ export const BARCLAY_EXTERIOR_BLUEPRINTS = {
   'block-barricades': createBlockBarricadesBlueprint,
   'north-broadway-backdrop': createNorthBroadwayBackdropBlueprint,
   'civic-center-backdrop': createCivicCenterBackdropBlueprint,
+  'tribeca-north-backdrop': createTribecaNorthBackdropBlueprint,
   'gothic-gargoyle': createGothicGargoyleBlueprint,
   'gothic-owl': createGothicOwlBlueprint,
   'gothic-pinnacle': () => createGothicPinnacleBlueprint('tall'),

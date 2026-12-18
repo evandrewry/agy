@@ -144,21 +144,6 @@ export function createNorthBroadwayBackdropBlueprint(): Blueprint {
     ),
   );
 
-  // 11 Park Place (Park-Murray Building: x in [-12..15], z in [-67.2..-45.2])
-  parts.push(
-    box([27.0, 12.0, 21.6], 'parkRowLimestone', {
-      pos: [1.5, 6.0, -56.2],
-      castShadow: true,
-      receiveShadow: true,
-    }),
-    box([26.4, 44.0, 20.8], 'parkRowArtDeco', {
-      pos: [1.5, 34.0, -56.2],
-      castShadow: true,
-      receiveShadow: true,
-    }),
-    box([21.0, 12.0, 16.5], 'parkRowLimestone', { pos: [1.5, 62.0, -56.2] }),
-  );
-
   // =========================================================================
   // 3. MURRAY ST TO WARREN ST: 253, 256 (HOME LIFE) & 258 BROADWAY
   // =========================================================================
@@ -348,14 +333,10 @@ export function createNorthBroadwayBackdropBlueprint(): Blueprint {
     size: readonly [number, number, number];
     mat: 'parkRowRedBrick' | 'parkRowLimestone' | 'tweedMarbleFacade' | 'broadwayBeauxArtsMarble';
   }[] = [
-    // Park Place / Murray St mid-block lofts west of 11 Park Pl
-    { pos: [-28.0, 18.0, -56.2], size: [26.0, 36.0, 21.0], mat: 'parkRowRedBrick' },
-    // Murray St / Warren St mid-block Tribeca lofts
+    // Murray St / Warren St mid-block Tribeca loft west of Home Life
     { pos: [6.0, 17.0, -86.2], size: [24.0, 34.0, 21.0], mat: 'tweedMarbleFacade' },
-    { pos: [-24.0, 15.0, -86.2], size: [30.0, 30.0, 21.0], mat: 'parkRowRedBrick' },
-    // Warren St / Chambers St mid-block cast-iron & limestone lofts
+    // Warren St / Chambers St mid-block cast-iron & limestone loft west of 270 Broadway
     { pos: [4.0, 20.0, -116.2], size: [24.0, 40.0, 21.0], mat: 'broadwayBeauxArtsMarble' },
-    { pos: [-24.0, 16.0, -116.2], size: [28.0, 32.0, 21.0], mat: 'parkRowLimestone' },
     // Chambers St / Reade St north Tribeca streetwall
     { pos: [4.0, 18.0, -149.5], size: [24.0, 36.0, 23.0], mat: 'parkRowLimestone' },
     { pos: [-24.0, 15.0, -149.5], size: [28.0, 30.0, 23.0], mat: 'parkRowRedBrick' },

@@ -477,3 +477,199 @@ export function createBroadwayBeauxArtsTexture(
 
   return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
+
+/**
+ * 11–15 Park Place (Park-Murray Building, 1927):
+ * Warm buff/tan brick & limestone Art Deco-Renaissance piers with paired sash windows.
+ */
+export function createParkMurrayFacadeTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#cdb999', '#b8a382', 0.38);
+  stippleRect(ctx, 0, 0, 64, 64, ['#deccb0', '#8f7b5d'], 0.14, 631);
+
+  for (let x = 0; x < 64; x += 16) {
+    rect(ctx, x, 0, 4, 64, '#d9c8ac');
+    rect(ctx, x + 3, 0, 1, 64, '#8a7658');
+    for (let y = 0; y < 64; y += 16) {
+      rect(ctx, x + 4, y, 12, 2, '#b39e7e');
+      rect(ctx, x + 5, y + 2, 10, 12, '#222830');
+      ditherRect(ctx, x + 6, y + 3, 3, 10, '#44586c', '#2b3947', 0.44);
+      ditherRect(ctx, x + 11, y + 3, 3, 10, '#44586c', '#2b3947', 0.44);
+      rect(ctx, x + 9, y + 2, 2, 12, '#cbb899');
+      rect(ctx, x + 4, y + 14, 12, 2, '#e3d5bd');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 19 Park Place (Iris Tribeca), 45 Park Place & 30 Warren glass cube:
+ * Dark charcoal-bronze mullions framing tall floor-to-ceiling reflective residential glass bays.
+ */
+export function createIrisGlassTowerTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#24313f', '#1a232e', 0.42);
+  stippleRect(ctx, 0, 0, 64, 64, ['#3a4e63', '#121820'], 0.16, 643);
+
+  for (let y0 = 0; y0 < 64; y0 += 16) {
+    ditherRect(ctx, 0, y0 + 12, 64, 4, '#282522', '#1c1917', 0.42);
+    rect(ctx, 0, y0 + 12, 64, 1, '#6e6459');
+    ditherRect(ctx, 0, y0, 64, 12, '#354b60', '#253545', 0.45);
+  }
+
+  for (let x = 0; x < 64; x += 16) {
+    rect(ctx, x, 0, 2, 64, '#262320');
+    rect(ctx, x + 2, 0, 1, 64, '#6e6459');
+    rect(ctx, x + 9, 0, 1, 64, '#445463');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 27 Park Place / 111 Church St:
+ * Dark slate-charcoal painted brick with rhythmic industrial loft windows & subtle stone sills.
+ */
+export function createCharcoalBrickLoftTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#45484f', '#363940', 0.4);
+  stippleRect(ctx, 0, 0, 64, 64, ['#585c66', '#26292e'], 0.18, 659);
+
+  for (let y = 0; y < 64; y += 8) {
+    rect(ctx, 0, y, 64, 1, '#2b2d33');
+  }
+
+  for (let x = 0; x < 64; x += 16) {
+    for (let y = 0; y < 64; y += 16) {
+      rect(ctx, x + 3, y + 2, 10, 11, '#1b2026');
+      ditherRect(ctx, x + 4, y + 3, 3, 9, '#3e5266', '#283645', 0.44);
+      ditherRect(ctx, x + 9, y + 3, 3, 9, '#3e5266', '#283645', 0.44);
+      rect(ctx, x + 7, y + 2, 2, 11, '#2a2c30');
+      rect(ctx, x + 3, y + 13, 10, 2, '#696d75');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 101 Warren Street (SOM):
+ * Bold pale warm Jura-limestone elongated checkerboard/lacework grid framing recessed glass bays.
+ */
+export function createWarren101GridTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#d9cfb8', '#c7bca3', 0.36);
+  stippleRect(ctx, 0, 0, 64, 64, ['#eae2ce', '#9c9078'], 0.14, 673);
+
+  for (let row = 0; row < 4; row += 1) {
+    const y0 = row * 16;
+    rect(ctx, 0, y0, 64, 3, '#e3dac5');
+    rect(ctx, 0, y0 + 14, 64, 2, '#a69a82');
+    for (let col = 0; col < 4; col += 1) {
+      const x0 = col * 16;
+      const offsetShift = (row % 2) * 8;
+      const bayX = (x0 + offsetShift) % 64;
+      rect(ctx, bayX, y0, 4, 16, '#dfd6bf');
+      rect(ctx, bayX + 4, y0, 1, 16, '#8f836c');
+      rect(ctx, bayX + 5, y0 + 3, 11, 11, '#1c232b');
+      ditherRect(ctx, bayX + 6, y0 + 4, 4, 9, '#3d5166', '#263442', 0.44);
+      ditherRect(ctx, bayX + 11, y0 + 4, 4, 9, '#3d5166', '#263442', 0.44);
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 33 Thomas Street (AT&T Long Lines Building):
+ * Completely windowless flame-treated warm pinkish-grey Swedish granite precast panels.
+ */
+export function createAttLongLinesGraniteTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#aa9c95', '#92847d', 0.42);
+  stippleRect(ctx, 0, 0, 64, 64, ['#bfb0a8', '#665b56', '#c9bab2'], 0.22, 683);
+
+  for (let x = 0; x < 64; x += 8) {
+    rect(ctx, x, 0, 1, 64, '#453c38');
+    rect(ctx, x + 1, 0, 1, 64, '#c4b6af');
+  }
+
+  for (let y = 0; y < 64; y += 16) {
+    rect(ctx, 0, y, 64, 1, '#544a46');
+    rect(ctx, 0, y + 1, 64, 1, '#b5a7a0');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 33 Thomas Street: Matte charcoal-black recessed horizontal intake louver slats (10th & 29th floors).
+ */
+export function createAttLouverTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#111216', '#0a0b0d', 0.44);
+  stippleRect(ctx, 0, 0, 64, 64, ['#1e2128', '#050608'], 0.16, 691);
+
+  for (let y = 0; y < 64; y += 4) {
+    rect(ctx, 0, y, 64, 1, '#2d313a');
+    rect(ctx, 0, y + 2, 64, 2, '#060709');
+  }
+
+  for (let x = 0; x < 64; x += 16) {
+    rect(ctx, x, 0, 2, 64, '#24272e');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * 56 Leonard Street (The Jenga Building):
+ * Crisp cool-silver/blue modern curtain wall with fine mullions and bright concrete slab lines.
+ */
+export function createJengaGlassFacadeTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#364d63', '#283b4d', 0.42);
+  stippleRect(ctx, 0, 0, 64, 64, ['#587896', '#1c2a38'], 0.16, 709);
+
+  for (let y0 = 0; y0 < 64; y0 += 16) {
+    rect(ctx, 0, y0, 64, 2, '#dfe3e8');
+    rect(ctx, 0, y0 + 2, 64, 1, '#7c8a99');
+    ditherRect(ctx, 0, y0 + 3, 64, 12, '#4b6b8a', '#314961', 0.44);
+    rect(ctx, 0, y0 + 15, 64, 1, '#b5bec7');
+  }
+
+  for (let x = 0; x < 64; x += 8) {
+    rect(ctx, x, 0, 1, 64, '#95a5b5');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
