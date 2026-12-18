@@ -245,6 +245,16 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '10-heroine-back.png').write_bytes(page.screenshot())
 
+                # Heroine sprinting in 3/4 profile framing bent knees, pumping elbows & trailing braid
+                page.evaluate('() => window.__GAME__?.teleportForQa(-8.0, 1.15, 7.2, 0.25, 0.14, 3.0)')
+                page.wait_for_timeout(200)
+                page.keyboard.down('ShiftLeft')
+                page.keyboard.down('KeyD')
+                page.wait_for_timeout(450)
+                (screenshots_dir / '30-heroine-sprint-stride.png').write_bytes(page.screenshot())
+                page.keyboard.up('KeyD')
+                page.keyboard.up('ShiftLeft')
+
                 # Barclay St view framing 30 Park Place south parking garage alongside flat-headed Woolworth retail bays
                 page.evaluate('() => window.__GAME__?.teleportForQa(18.0, 1.15, 1.5, 0.14, -0.16)')
                 page.wait_for_timeout(300)

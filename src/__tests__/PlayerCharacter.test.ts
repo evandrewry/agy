@@ -80,22 +80,48 @@ describe('PlayerCharacter', () => {
     player = new PlayerController(physics, bus, { x: 0, y: 1.0, z: 0 }, 0);
 
     const visualRoot = player.object3D.getObjectByName('HeroineVisualRoot');
+    const hips = player.object3D.getObjectByName('HeroineHips');
     const torso = player.object3D.getObjectByName('HeroineTorso');
+    const upperTorso = player.object3D.getObjectByName('HeroineUpperTorso');
+    const head = player.object3D.getObjectByName('HeroineHead');
     const backpack = player.object3D.getObjectByName('HeroineBackpack');
     const braidRoot = player.object3D.getObjectByName('HeroineBraidRoot');
     const braidMid = player.object3D.getObjectByName('HeroineBraidMid');
     const braidTip = player.object3D.getObjectByName('HeroineBraidTip');
     const leftHolster = player.object3D.getObjectByName('LeftHolster');
     const rightHolster = player.object3D.getObjectByName('RightHolster');
+    const leftHip = player.object3D.getObjectByName('LeftHip');
+    const rightHip = player.object3D.getObjectByName('RightHip');
+    const leftKnee = player.object3D.getObjectByName('LeftKnee');
+    const rightKnee = player.object3D.getObjectByName('RightKnee');
+    const leftAnkle = player.object3D.getObjectByName('LeftAnkle');
+    const rightAnkle = player.object3D.getObjectByName('RightAnkle');
+    const leftShoulder = player.object3D.getObjectByName('LeftShoulder');
+    const rightShoulder = player.object3D.getObjectByName('RightShoulder');
+    const leftElbow = player.object3D.getObjectByName('LeftElbow');
+    const rightElbow = player.object3D.getObjectByName('RightElbow');
 
     expect(visualRoot).toBeDefined();
+    expect(hips).toBeDefined();
     expect(torso).toBeDefined();
+    expect(upperTorso).toBeDefined();
+    expect(head).toBeDefined();
     expect(backpack).toBeDefined();
     expect(braidRoot).toBeDefined();
     expect(braidMid).toBeDefined();
     expect(braidTip).toBeDefined();
     expect(leftHolster).toBeDefined();
     expect(rightHolster).toBeDefined();
+    expect(leftHip).toBeDefined();
+    expect(rightHip).toBeDefined();
+    expect(leftKnee).toBeDefined();
+    expect(rightKnee).toBeDefined();
+    expect(leftAnkle).toBeDefined();
+    expect(rightAnkle).toBeDefined();
+    expect(leftShoulder).toBeDefined();
+    expect(rightShoulder).toBeDefined();
+    expect(leftElbow).toBeDefined();
+    expect(rightElbow).toBeDefined();
 
     const idleInput = createMockInput({
       moveX: 0,
@@ -104,7 +130,7 @@ describe('PlayerCharacter', () => {
       jumpJustPressed: false,
     });
 
-    // Settle onto static ground
+    // Settle onto static ground and verify relaxed idle stance (unlocked knees, bent elbows)
     for (let i = 0; i < 20; i += 1) {
       player.stepMovement(1 / 60, idleInput, 0, -24);
       physics.step(1 / 60);
@@ -112,25 +138,45 @@ describe('PlayerCharacter', () => {
       player.update(1 / 60, 1);
     }
     expect(player.isGrounded).toBe(true);
+    expect(leftKnee!.rotation.x).toBeGreaterThan(0.02);
+    expect(rightKnee!.rotation.x).toBeGreaterThan(0.02);
+    expect(leftElbow!.rotation.x).toBeLessThan(-0.1);
+    expect(rightElbow!.rotation.x).toBeLessThan(-0.1);
 
-    // Sprint forward and confirm articulated braid lifts back & swings
+    // Sprint forward and confirm anatomical joint limits, knee/elbow pumping, spine lean/twist & braid whip
     const sprintInput = createMockInput({
       moveX: 0,
       moveY: 1,
       sprint: true,
       jumpJustPressed: false,
     });
-    for (let i = 0; i < 25; i += 1) {
+    let maxKneeBend = 0;
+    let minElbowBend = 0;
+    let maxTorsoTwist = 0;
+    for (let i = 0; i < 45; i += 1) {
       player.stepMovement(1 / 60, sprintInput, 0, -24);
       physics.step(1 / 60);
       player.afterPhysicsStep(1 / 60);
       player.update(1 / 60, 1);
+
+      expect(leftKnee!.rotation.x).toBeGreaterThanOrEqual(0);
+      expect(rightKnee!.rotation.x).toBeGreaterThanOrEqual(0);
+      expect(leftElbow!.rotation.x).toBeLessThanOrEqual(0);
+      expect(rightElbow!.rotation.x).toBeLessThanOrEqual(0);
+
+      maxKneeBend = Math.max(maxKneeBend, leftKnee!.rotation.x, rightKnee!.rotation.x);
+      minElbowBend = Math.min(minElbowBend, leftElbow!.rotation.x, rightElbow!.rotation.x);
+      maxTorsoTwist = Math.max(maxTorsoTwist, Math.abs(upperTorso!.rotation.y));
     }
     expect(player.horizontalSpeed).toBeGreaterThan(2.0);
+    expect(maxKneeBend).toBeGreaterThan(0.55);
+    expect(minElbowBend).toBeLessThan(-0.75);
+    expect(upperTorso!.rotation.x).toBeGreaterThan(0.1);
+    expect(maxTorsoTwist).toBeGreaterThan(0.04);
     expect(braidRoot!.rotation.x).toBeGreaterThan(0.5);
     expect(Math.abs(braidMid!.rotation.z) + Math.abs(braidTip!.rotation.z)).toBeGreaterThan(0.01);
 
-    // Jump and confirm braid trails upward while airborne
+    // Jump and confirm knees/elbows bend expressively & braid trails upward while airborne
     const jumpInput = createMockInput({
       moveX: 0,
       moveY: 0,
@@ -151,6 +197,8 @@ describe('PlayerCharacter', () => {
       player.update(1 / 60, 1);
     }
     expect(player.isGrounded).toBe(false);
+    expect(Math.max(leftKnee!.rotation.x, rightKnee!.rotation.x)).toBeGreaterThan(0.45);
+    expect(Math.min(leftElbow!.rotation.x, rightElbow!.rotation.x)).toBeLessThan(-0.5);
     const ascentPitch = braidRoot!.rotation.x;
 
     for (let i = 0; i < 30; i += 1) {
@@ -162,6 +210,32 @@ describe('PlayerCharacter', () => {
     expect(player.isGrounded).toBe(false);
     expect(braidRoot!.rotation.x).toBeGreaterThan(ascentPitch);
     expect(braidRoot!.rotation.x).toBeGreaterThan(0.45);
+
+    // Continue falling until touchdown to verify landing knee-crouch absorption & recovery
+    let minHipsYOnLand = 0;
+    let maxKneeOnLand = 0;
+    for (let i = 0; i < 60; i += 1) {
+      player.stepMovement(1 / 60, idleInput, 0, -24);
+      physics.step(1 / 60);
+      player.afterPhysicsStep(1 / 60);
+      player.update(1 / 60, 1);
+      if (player.isGrounded) {
+        minHipsYOnLand = Math.min(minHipsYOnLand, hips!.position.y);
+        maxKneeOnLand = Math.max(maxKneeOnLand, leftKnee!.rotation.x, rightKnee!.rotation.x);
+      }
+    }
+    expect(player.isGrounded).toBe(true);
+    expect(minHipsYOnLand).toBeLessThan(-0.015);
+    expect(maxKneeOnLand).toBeGreaterThan(0.25);
+
+    // Wait for crouch recovery back toward upright idle height
+    for (let i = 0; i < 60; i += 1) {
+      player.stepMovement(1 / 60, idleInput, 0, -24);
+      physics.step(1 / 60);
+      player.afterPhysicsStep(1 / 60);
+      player.update(1 / 60, 1);
+    }
+    expect(hips!.position.y).toBeGreaterThan(minHipsYOnLand + 0.01);
 
     expect(() => player?.dispose()).not.toThrow();
   });
