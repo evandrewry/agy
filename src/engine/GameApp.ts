@@ -127,8 +127,12 @@ export class GameApp {
 
     this.loop = new GameLoop({
       isSimulationActive: () => this.stateManager.isPlaying,
+      beforeTick: (dt) => {
+        this.input.pollGamepad(dt);
+      },
       fixedUpdate: (dt) => {
         this.sceneManager.fixedUpdate(dt);
+        this.input.endFixedStep();
       },
       render: (alpha, frameDt) => {
         this.handleGlobalUiInputs();
@@ -139,6 +143,9 @@ export class GameApp {
           this.renderer.render(active.threeScene, active.activeCamera);
         }
 
+        if (!this.stateManager.isPlaying) {
+          this.input.endFixedStep();
+        }
         this.updateDebugPanel();
         this.input.endFrame();
       },
@@ -236,11 +243,23 @@ export class GameApp {
         this.ui.setInteractPrompt(null);
         this.input.exitPointerLock();
         this.input.clearAll();
+      } else {
+        this.input.endFixedStep();
       }
     });
 
     this.eventBus.on('player:jumped', () => this.audio.playJump());
-    this.eventBus.on('player:landed', ({ impactSpeed }) => this.audio.playLand(impactSpeed));
+    this.eventBus.on('player:landed', ({ impactSpeed }) => {
+      this.audio.playLand(impactSpeed);
+      if (impactSpeed > 4.5) {
+        const intensity = Math.min(0.65, (impactSpeed - 4.5) / 14);
+        this.input.rumble({
+          durationMs: 70,
+          strongMagnitude: intensity * 0.65,
+          weakMagnitude: intensity * 0.45,
+        });
+      }
+    });
     this.eventBus.on('player:step', ({ sprinting }) => this.audio.playFootstep(sprinting));
     this.eventBus.on('player:bounced', () => this.audio.playBounce());
     this.eventBus.on('player:respawned', () => {
@@ -253,11 +272,13 @@ export class GameApp {
 
     this.eventBus.on('door:interacted', ({ label }) => {
       this.audio.playCollect(2);
+      this.input.rumble({ durationMs: 65, strongMagnitude: 0.2, weakMagnitude: 0.45 });
       this.ui.showToast(`${label} — Lobby interior coming in the next phase`, 'info');
     });
 
     this.eventBus.on('beacon:collected', ({ label, collected, total }) => {
       this.audio.playCollect(collected - 1);
+      this.input.rumble({ durationMs: 110, strongMagnitude: 0.35, weakMagnitude: 0.65 });
       this.ui.updateBeaconCount(collected, total);
       if (collected >= total) {
         this.ui.showToast(`All ${total} landmarks visited!`, 'success');
@@ -269,6 +290,24 @@ export class GameApp {
     this.eventBus.on('beacon:reset', ({ total }) => {
       this.ui.updateBeaconCount(0, total);
       this.ui.showToast('Landmarks reset');
+    });
+
+    this.ui.setInputMode(this.input.inputMode);
+    this.ui.setGamepadConnected(this.input.connectedGamepad !== null);
+
+    this.input.onInputModeChange((mode) => {
+      this.ui.setInputMode(mode);
+    });
+
+    this.input.onGamepadConnectionChange((name) => {
+      this.ui.setGamepadConnected(name !== null);
+      if (name) {
+        const shortName = name.split('(')[0]?.trim() || 'Controller';
+        const label = shortName.length > 28 ? `${shortName.slice(0, 27)}...` : shortName;
+        this.ui.showToast(`Controller connected: ${label}`, 'info');
+      } else {
+        this.ui.showToast('Controller disconnected', 'info');
+      }
     });
 
     this.input.onPointerLockChange((locked) => {
@@ -297,6 +336,8 @@ export class GameApp {
           this.pauseGame();
         } else if (this.stateManager.isPaused) {
           this.resumeGame();
+        } else if (this.stateManager.isMenu) {
+          this.enterSandbox();
         }
       }
     }
@@ -314,6 +355,21 @@ export class GameApp {
     if (this.input.wasJustPressed('toggleHints')) {
       const next = !this.settingsStore.get().showControlsHint;
       this.settingsStore.update({ showControlsHint: next });
+    }
+
+    if (!this.stateManager.isPlaying) {
+      if (this.stateManager.isPaused && this.input.wasJustPressed('uiBack')) {
+        this.resumeGame();
+        return;
+      }
+
+      const menuActions = ['uiNavUp', 'uiNavDown', 'uiNavLeft', 'uiNavRight', 'uiConfirm'] as const;
+      for (const action of menuActions) {
+        if (this.input.wasJustPressed(action)) {
+          this.audio.unlock();
+          this.ui.handleGamepadMenuAction(action);
+        }
+      }
     }
   }
 

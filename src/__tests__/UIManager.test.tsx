@@ -216,6 +216,48 @@ describe('UIManager (Preact)', () => {
     expect(errorRoot.getElementsByTagName('p')[0]?.textContent).toBe(payload);
   });
 
+  it('adapts TitleOverlay and GameHud labels for controller mode and supports gamepad menu navigation', () => {
+    ui.setGameState('menu');
+    ui.setGamepadConnected(true);
+    expect(root.textContent).toContain('Controller Ready');
+
+    ui.setInputMode('gamepad');
+    expect(root.dataset.inputMode).toBe('gamepad');
+    expect(root.textContent).toContain('Left Stick');
+    expect(root.textContent).toContain('A / Cross');
+
+    ui.handleGamepadMenuAction('uiConfirm');
+    expect(actions.onPlay).toHaveBeenCalledTimes(1);
+
+    ui.handleGamepadMenuAction('uiNavDown');
+    expect(document.activeElement).toBe(findButton(root, 'Sound: On'));
+    ui.handleGamepadMenuAction('uiConfirm');
+    expect(actions.onToggleMute).toHaveBeenCalledTimes(1);
+
+    ui.setGameState('playing');
+    ui.setInteractPrompt('Press E · Enter 10 Barclay Lobby');
+    expect(findByRole(root, 'status')?.textContent).toBe('Press X · Enter 10 Barclay Lobby');
+    expect(root.textContent).toContain('Controller active — press Start to pause');
+    expect(findButton(root, 'Pause (Start)')).toBeDefined();
+
+    ui.setInputMode('keyboard');
+    expect(findByRole(root, 'status')?.textContent).toBe('Press E · Enter 10 Barclay Lobby');
+    expect(root.textContent).toContain('or use Controller');
+
+    ui.setGameState('paused');
+    ui.setInputMode('gamepad');
+    expect(root.textContent).toContain('Controller Sensitivity');
+
+    const sliders = Array.from(root.getElementsByTagName('input')).filter(
+      (input) => input.type === 'range',
+    );
+    expect(sliders.length).toBeGreaterThanOrEqual(2);
+    const controllerSlider = sliders[1];
+    controllerSlider.focus();
+    ui.handleGamepadMenuAction('uiNavRight');
+    expect(settingsStore.get().gamepadSensitivity).toBeCloseTo(1.1, 2);
+  });
+
   it('unmounts DOM and cleans up pending toast timers on dispose', () => {
     vi.useFakeTimers();
     ui.setGameState('playing');

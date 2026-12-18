@@ -14,17 +14,18 @@ Walkable 3D browser streetscape set along **Barclay Street** between **Broadway*
 
 ## Controls
 
-| Action                                       | Input                                         |
-| -------------------------------------------- | --------------------------------------------- |
-| Move / Sprint                                | `WASD` / `Arrow Keys`, hold `Shift` to sprint |
-| Jump                                         | `Space` (with coyote time & jump buffer)      |
-| Look Around                                  | Click viewport to lock mouse or drag mouse    |
-| Zoom                                         | Mouse Wheel                                   |
-| Interact (Landmarks / 10 Barclay Lobby Door) | `E`                                           |
-| Pause / Menu                                 | `Esc`                                         |
-| Debug Inspector                              | `F3` or `` ` ``                               |
-| Physics Collider Wireframe                   | `P`                                           |
-| Toggle Controls Bar                          | `H`                                           |
+| Action                                       | Keyboard / Mouse                              | Controller (Xbox / PlayStation)          |
+| -------------------------------------------- | --------------------------------------------- | ---------------------------------------- |
+| Move / Sprint                                | `WASD` / `Arrow Keys`, hold `Shift` to sprint | `Left Stick`, hold `RT` / `L3` to sprint |
+| Jump                                         | `Space` (with coyote time & jump buffer)      | `A` / `Cross`                            |
+| Look Around                                  | Click viewport to lock mouse or drag mouse    | `Right Stick`                            |
+| Zoom                                         | Mouse Wheel                                   | `LB` / `RB` (`L1` / `R1`)                |
+| Interact (Landmarks / 10 Barclay Lobby Door) | `E`                                           | `X` / `Square`                           |
+| Pause / Start / Back                         | `Esc`                                         | `Start` (`Menu`/`Options`), `B`/`Circle` |
+| Debug Inspector                              | `F3` or `` ` ``                               | `Back` / `View` / `Share`                |
+| Physics Collider Wireframe                   | `P`                                           | —                                        |
+| Toggle Controls Bar                          | `H`                                           | `Y` / `Triangle`                         |
+| Menu Navigation                              | Tab / Click / Enter                           | `D-Pad` / `Left Stick`, `A` Confirm      |
 
 ## Project Structure
 

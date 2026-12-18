@@ -113,8 +113,9 @@ export class ThirdPersonCamera {
 
     if (menuShowcase) {
       this.menuOrbitAngle += CAMERA_CONFIG.menuOrbitSpeedRad * Math.max(0, dt);
-      // Discard buffered mouse movement while on menu.
-      input.consumeLookDelta(0);
+      // Discard buffered mouse and gamepad movement while on menu.
+      input.consumeLookDelta();
+      input.consumeGamepadLookRad(0);
       input.consumeZoomDelta();
 
       if (params.menuShowcaseRig) {
@@ -139,13 +140,18 @@ export class ThirdPersonCamera {
       activePitch = 0.34;
       activeDistance = 11.5;
     } else {
-      const look = input.consumeLookDelta(dt);
-      const sensitivity = CAMERA_CONFIG.lookSensitivityRad * settings.mouseSensitivity;
+      const mouseLook = input.consumeLookDelta();
+      const padLook = input.consumeGamepadLookRad(dt);
+      const mouseSens = CAMERA_CONFIG.lookSensitivityRad * settings.mouseSensitivity;
+      const padSens = settings.gamepadSensitivity;
       const ySign = settings.invertY ? -1 : 1;
 
-      this.currentYaw -= look.x * sensitivity;
+      const yawDelta = mouseLook.x * mouseSens + padLook.x * padSens;
+      const pitchDelta = mouseLook.y * mouseSens + padLook.y * padSens;
+
+      this.currentYaw -= yawDelta;
       this.currentPitch = THREE.MathUtils.clamp(
-        this.currentPitch + look.y * sensitivity * ySign,
+        this.currentPitch + pitchDelta * ySign,
         CAMERA_CONFIG.minPitchRad,
         CAMERA_CONFIG.maxPitchRad,
       );

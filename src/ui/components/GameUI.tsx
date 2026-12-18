@@ -35,6 +35,8 @@ export function GameUI({
       {state.gameState === 'menu' ? (
         <TitleOverlay
           muted={state.settings.muted}
+          inputMode={state.inputMode}
+          gamepadConnected={state.gamepadConnected}
           onPlay={actions.onPlay}
           onToggleMute={actions.onToggleMute}
         />
@@ -46,6 +48,8 @@ export function GameUI({
           beaconsTotal={state.beaconsTotal}
           interactPrompt={state.interactPrompt}
           pointerLocked={state.pointerLocked}
+          inputMode={state.inputMode}
+          gamepadConnected={state.gamepadConnected}
           muted={state.settings.muted}
           showControlsHint={state.settings.showControlsHint}
           onToggleMute={actions.onToggleMute}

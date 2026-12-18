@@ -115,6 +115,16 @@ export function PauseModal({
             onChange={(mouseSensitivity) => onUpdateSettings({ mouseSensitivity })}
           />
 
+          <RangeSettingRow
+            label="Controller Sensitivity"
+            value={settings.gamepadSensitivity}
+            min={0.2}
+            max={3.0}
+            step={0.1}
+            displayValue={settings.gamepadSensitivity.toFixed(1)}
+            onChange={(gamepadSensitivity) => onUpdateSettings({ gamepadSensitivity })}
+          />
+
           <ToggleSettingRow
             label="Invert Y Axis"
             checked={settings.invertY}

@@ -11,7 +11,13 @@ export type InputAction =
   | 'pause'
   | 'toggleDebug'
   | 'toggleWireframe'
-  | 'toggleHints';
+  | 'toggleHints'
+  | 'uiConfirm'
+  | 'uiBack'
+  | 'uiNavUp'
+  | 'uiNavDown'
+  | 'uiNavLeft'
+  | 'uiNavRight';
 
 export const GAME_CONFIG = {
   fixedTimeStep: 1 / 60,
@@ -66,12 +72,14 @@ export const CAMERA_CONFIG = {
   lookSensitivityRad: 0.0024,
   dragLookMultiplier: 1.3,
   gamepadLookSpeedRad: 2.4,
+  gamepadZoomSpeed: 420,
   zoomStep: 0.0045,
   menuOrbitSpeedRad: 0.18,
 } as const;
 
 export const DEFAULT_SETTINGS: GameSettings = {
   mouseSensitivity: 1.0,
+  gamepadSensitivity: 1.0,
   invertY: false,
   masterVolume: 0.8,
   sfxVolume: 0.85,
@@ -95,4 +103,10 @@ export const DEFAULT_BINDINGS: Record<InputAction, readonly string[]> = {
   toggleDebug: ['F3', 'Backquote'],
   toggleWireframe: ['KeyP'],
   toggleHints: ['KeyH'],
+  uiConfirm: [],
+  uiBack: [],
+  uiNavUp: [],
+  uiNavDown: [],
+  uiNavLeft: [],
+  uiNavRight: [],
 };

@@ -6,6 +6,7 @@ export interface GameLoopOptions {
   maxFrameDelta?: number;
   maxStepsPerFrame?: number;
   isSimulationActive: () => boolean;
+  beforeTick?: (frameDt: number) => void;
   fixedUpdate: (dt: number) => void;
   render: (alpha: number, frameDt: number) => void;
   now?: () => number;
@@ -18,6 +19,7 @@ export class GameLoop {
   private readonly maxFrameDelta: number;
   private readonly maxStepsPerFrame: number;
   private readonly isSimulationActive: () => boolean;
+  private readonly beforeTickFn?: (frameDt: number) => void;
   private readonly fixedUpdateFn: (dt: number) => void;
   private readonly renderFn: (alpha: number, frameDt: number) => void;
   private readonly nowFn: () => number;
@@ -38,6 +40,7 @@ export class GameLoop {
     this.maxFrameDelta = options.maxFrameDelta ?? GAME_CONFIG.maxFrameDelta;
     this.maxStepsPerFrame = options.maxStepsPerFrame ?? 8;
     this.isSimulationActive = options.isSimulationActive;
+    this.beforeTickFn = options.beforeTick;
     this.fixedUpdateFn = options.fixedUpdate;
     this.renderFn = options.render;
     this.nowFn = options.now ?? (() => performance.now());
@@ -95,6 +98,7 @@ export class GameLoop {
     this.emaFrameTimeMs = this.emaFrameTimeMs * (1 - smoothing) + clampedSampleMs * smoothing;
 
     const frameDt = Math.min(rawDeltaMs / 1000, this.maxFrameDelta);
+    this.beforeTickFn?.(frameDt);
 
     if (!this.isSimulationActive()) {
       this.accumulator = 0;

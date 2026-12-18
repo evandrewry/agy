@@ -1,4 +1,4 @@
-import type { DebugSnapshot, GameState } from '@/types/game';
+import type { DebugSnapshot, GameState, InputMode } from '@/types/game';
 import type { GameSettings } from '@/types/settings';
 
 export type ToastTone = 'info' | 'success' | 'warning';
@@ -36,6 +36,8 @@ export interface UIActions {
 
 export interface UIViewState {
   gameState: GameState;
+  inputMode: InputMode;
+  gamepadConnected: boolean;
   beaconsCollected: number;
   beaconsTotal: number;
   interactPrompt: string | null;

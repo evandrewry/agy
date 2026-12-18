@@ -1,17 +1,62 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CAMERA_CONFIG } from '@/config/constants';
 import { InputManager } from '@/input/InputManager';
+import type { InputMode } from '@/types/game';
 
 function dispatchKey(type: 'keydown' | 'keyup', code: string, repeat = false): void {
   window.dispatchEvent(new KeyboardEvent(type, { code, repeat }));
 }
 
+function makeButtons(pressedIndices: Record<number, boolean | number> = {}): GamepadButton[] {
+  return Array.from({ length: 16 }, (_, idx) => {
+    const raw = pressedIndices[idx];
+    const value = typeof raw === 'number' ? raw : raw ? 1 : 0;
+    const pressed = typeof raw === 'number' ? raw > 0.5 : Boolean(raw);
+    return { pressed, touched: pressed || value > 0, value };
+  });
+}
+
+function createMockGamepad(options?: {
+  id?: string;
+  axes?: number[];
+  buttons?: GamepadButton[];
+  playEffect?: ReturnType<typeof vi.fn>;
+}): Gamepad {
+  return {
+    id: options?.id ?? 'Xbox Wireless Controller (STANDARD GAMEPAD)',
+    index: 0,
+    connected: true,
+    mapping: 'standard',
+    timestamp: performance.now(),
+    axes: options?.axes ?? [0, 0, 0, 0],
+    buttons: options?.buttons ?? makeButtons(),
+    hapticActuators: [],
+    vibrationActuator: options?.playEffect
+      ? ({ playEffect: options.playEffect } as unknown as GamepadHapticActuator)
+      : undefined,
+  } as unknown as Gamepad;
+}
+
 describe('InputManager', () => {
   let input: InputManager | null = null;
+  const originalGetGamepadsDescriptor = Object.getOwnPropertyDescriptor(navigator, 'getGamepads');
 
   afterEach(() => {
     input?.dispose();
     input = null;
+    if (originalGetGamepadsDescriptor) {
+      Object.defineProperty(navigator, 'getGamepads', originalGetGamepadsDescriptor);
+    } else {
+      delete (navigator as unknown as Record<string, unknown>).getGamepads;
+    }
   });
+
+  function mockGamepads(pad: Gamepad | null): void {
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => (pad ? [pad, null, null, null] : [null, null, null, null]),
+    });
+  }
 
   it('tracks pressed keys and normalizes diagonal movement vectors', () => {
     input = new InputManager();
@@ -67,5 +112,133 @@ describe('InputManager', () => {
     dispatchKey('keydown', 'KeyJ');
     expect(input.isPressed('jump')).toBe(true);
     expect(input.getBindings('jump')).toEqual(['KeyJ']);
+  });
+
+  it('applies radial deadzone and curved response to left and right gamepad sticks', () => {
+    mockGamepads(createMockGamepad({ axes: [0.1, 0.1, 0.1, 0.1] }));
+    input = new InputManager();
+    input.pollGamepad(0.016);
+
+    expect(input.getMoveVector()).toEqual({ x: 0, y: 0 });
+    expect(input.consumeGamepadLookRad(0.5)).toEqual({ x: 0, y: 0 });
+    expect(input.inputMode).toBe('keyboard');
+
+    mockGamepads(createMockGamepad({ axes: [1, -1, 0.8, 0] }));
+    input.pollGamepad(0.5);
+
+    const move = input.getMoveVector();
+    expect(Math.hypot(move.x, move.y)).toBeCloseTo(1, 5);
+    expect(move.x).toBeGreaterThan(0.6);
+    expect(move.y).toBeGreaterThan(0.6);
+
+    const look = input.consumeGamepadLookRad(0.5);
+    expect(look.x).toBeGreaterThan(0);
+    expect(look.x).toBeLessThan(CAMERA_CONFIG.gamepadLookSpeedRad * 0.5);
+    expect(look.y).toBeCloseTo(0, 5);
+    expect(input.inputMode).toBe('gamepad');
+  });
+
+  it('polls standard gamepad buttons, zoom bumpers, sprint triggers, and preserves held state across clearAll', () => {
+    let currentPad = createMockGamepad({
+      buttons: makeButtons({ 0: true, 2: true, 4: true, 7: 0.75, 8: true, 9: true }),
+    });
+    mockGamepads(currentPad);
+    input = new InputManager();
+
+    input.pollGamepad(0.25);
+    expect(input.isPressed('jump')).toBe(true);
+    expect(input.isPressed('interact')).toBe(true);
+    expect(input.isPressed('sprint')).toBe(true);
+    expect(input.wasJustPressed('jump')).toBe(true);
+    expect(input.wasJustPressed('uiConfirm')).toBe(true);
+    expect(input.wasJustPressed('interact')).toBe(true);
+    expect(input.wasJustPressed('toggleDebug')).toBe(true);
+    expect(input.wasJustPressed('pause')).toBe(true);
+    expect(input.consumeZoomDelta()).toBeCloseTo(CAMERA_CONFIG.gamepadZoomSpeed * 0.25, 3);
+
+    // State transitions clear justPressed buffers without resetting prevGamepadButtons,
+    // so holding A across Title -> Play does not trigger a phantom jump.
+    input.clearAll();
+    input.pollGamepad(0.016);
+    expect(input.wasJustPressed('jump')).toBe(false);
+    expect(input.wasJustPressed('uiConfirm')).toBe(false);
+    input.consumeZoomDelta();
+
+    // Releasing then re-pressing A triggers cleanly, while RB zooms in.
+    currentPad = createMockGamepad({ buttons: makeButtons({ 5: true }) });
+    mockGamepads(currentPad);
+    input.pollGamepad(0.25);
+    expect(input.consumeZoomDelta()).toBeCloseTo(-CAMERA_CONFIG.gamepadZoomSpeed * 0.25, 3);
+
+    currentPad = createMockGamepad({ buttons: makeButtons({ 0: true, 1: true, 3: true }) });
+    mockGamepads(currentPad);
+    input.pollGamepad(0.016);
+    expect(input.wasJustPressed('jump')).toBe(true);
+    expect(input.wasJustPressed('uiBack')).toBe(true);
+    expect(input.wasJustPressed('toggleHints')).toBe(true);
+  });
+
+  it('repeats D-pad and left-stick UI navigation after initial delay', () => {
+    const heldPad = createMockGamepad({ buttons: makeButtons({ 13: true }) });
+    mockGamepads(heldPad);
+    input = new InputManager();
+
+    input.pollGamepad(0.016);
+    expect(input.wasJustPressed('uiNavDown')).toBe(true);
+    input.endFrame();
+
+    input.pollGamepad(0.2);
+    expect(input.wasJustPressed('uiNavDown')).toBe(false);
+
+    input.pollGamepad(0.2);
+    expect(input.wasJustPressed('uiNavDown')).toBe(true);
+    input.endFrame();
+
+    input.pollGamepad(0.16);
+    expect(input.wasJustPressed('uiNavDown')).toBe(true);
+    input.endFrame();
+
+    mockGamepads(createMockGamepad({ axes: [0, -0.8, 0, 0] }));
+    input.pollGamepad(0.016);
+    expect(input.wasJustPressed('uiNavUp')).toBe(true);
+  });
+
+  it('tracks inputMode transitions, gamepad connection notifications, and guarded rumble haptics', () => {
+    const playEffect = vi.fn().mockResolvedValue('complete');
+    const pad = createMockGamepad({
+      buttons: makeButtons({ 0: true }),
+      playEffect,
+    });
+    mockGamepads(null);
+    input = new InputManager();
+
+    const modes: InputMode[] = [];
+    const connections: (string | null)[] = [];
+    input.onInputModeChange((m) => modes.push(m));
+    input.onGamepadConnectionChange((c) => connections.push(c));
+
+    // Rumble is ignored when keyboard mode is active.
+    input.rumble({ durationMs: 80, strongMagnitude: 0.4, weakMagnitude: 0.2 });
+    expect(playEffect).not.toHaveBeenCalled();
+
+    mockGamepads(pad);
+    input.pollGamepad(0.016);
+    expect(connections).toEqual([pad.id]);
+    expect(modes).toEqual(['gamepad']);
+
+    input.rumble({ durationMs: 80, strongMagnitude: 0.4, weakMagnitude: 0.2 });
+    expect(playEffect).toHaveBeenCalledWith('dual-rumble', {
+      startDelay: 0,
+      duration: 80,
+      strongMagnitude: 0.4,
+      weakMagnitude: 0.2,
+    });
+
+    dispatchKey('keydown', 'KeyW');
+    expect(modes).toEqual(['gamepad', 'keyboard']);
+
+    mockGamepads(null);
+    input.pollGamepad(0.016);
+    expect(connections).toEqual([pad.id, null]);
   });
 });

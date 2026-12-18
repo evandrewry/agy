@@ -1,12 +1,15 @@
 import type { JSX } from 'preact';
+import type { InputMode } from '@/types/game';
 
 interface TitleOverlayProps {
   muted: boolean;
+  inputMode: InputMode;
+  gamepadConnected: boolean;
   onPlay: () => void;
   onToggleMute: () => void;
 }
 
-const CONTROLS_LEGEND: readonly { label: string; kbd: string }[] = [
+const KEYBOARD_LEGEND: readonly { label: string; kbd: string }[] = [
   { label: 'Move', kbd: 'W A S D' },
   { label: 'Sprint', kbd: 'Shift' },
   { label: 'Jump', kbd: 'Space' },
@@ -15,11 +18,31 @@ const CONTROLS_LEGEND: readonly { label: string; kbd: string }[] = [
   { label: 'Pause', kbd: 'Esc' },
 ];
 
-export function TitleOverlay({ muted, onPlay, onToggleMute }: TitleOverlayProps): JSX.Element {
+const GAMEPAD_LEGEND: readonly { label: string; kbd: string }[] = [
+  { label: 'Move', kbd: 'Left Stick' },
+  { label: 'Sprint', kbd: 'RT / L3' },
+  { label: 'Jump', kbd: 'A / Cross' },
+  { label: 'Look', kbd: 'Right Stick' },
+  { label: 'Zoom', kbd: 'LB / RB' },
+  { label: 'Start / Pause', kbd: 'Start' },
+];
+
+export function TitleOverlay({
+  muted,
+  inputMode,
+  gamepadConnected,
+  onPlay,
+  onToggleMute,
+}: TitleOverlayProps): JSX.Element {
+  const legend = inputMode === 'gamepad' ? GAMEPAD_LEGEND : KEYBOARD_LEGEND;
+
   return (
     <section class="overlay-backdrop">
       <div class="panel title-card">
-        <p class="title-eyebrow">Lower Manhattan · Broadway to Church St</p>
+        <p class="title-eyebrow">
+          Lower Manhattan · Broadway to Church St
+          {gamepadConnected ? ' · Controller Ready' : ''}
+        </p>
         <h1 class="title-heading">10 Barclay Street</h1>
         <p class="title-copy">
           Walkable architectural exterior featuring Barclay Tower, St. Peter&apos;s Church, the Four
@@ -34,7 +57,7 @@ export function TitleOverlay({ muted, onPlay, onToggleMute }: TitleOverlayProps)
           </button>
         </div>
         <div class="controls-legend">
-          {CONTROLS_LEGEND.map((item) => (
+          {legend.map((item) => (
             <div class="legend-item" key={item.label}>
               <span>{item.label}</span>
               <span>

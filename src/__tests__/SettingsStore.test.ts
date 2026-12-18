@@ -41,6 +41,7 @@ describe('SettingsStore', () => {
     const store = new SettingsStore(bus, storage);
     const updated = store.update({
       mouseSensitivity: 12,
+      gamepadSensitivity: 99,
       masterVolume: -0.5,
       sfxVolume: 2.0,
       invertY: true,
@@ -50,6 +51,7 @@ describe('SettingsStore', () => {
     });
 
     expect(updated.mouseSensitivity).toBe(3.0);
+    expect(updated.gamepadSensitivity).toBe(3.0);
     expect(updated.masterVolume).toBe(0);
     expect(updated.sfxVolume).toBe(1);
     expect(updated.invertY).toBe(true);
@@ -60,6 +62,9 @@ describe('SettingsStore', () => {
 
     const reloaded = new SettingsStore(undefined, storage);
     expect(reloaded.get()).toEqual(updated);
+
+    const lowerClamped = store.update({ gamepadSensitivity: -5 });
+    expect(lowerClamped.gamepadSensitivity).toBe(0.2);
   });
 
   it('falls back safely when stored JSON is corrupted', () => {
@@ -76,6 +81,7 @@ describe('SettingsStore', () => {
     store.update({
       muted: true,
       mouseSensitivity: 2.5,
+      gamepadSensitivity: 2.2,
       retroResolution: false,
       retroDither: false,
     });

@@ -2,6 +2,7 @@ import type { ShadowQuality } from './game';
 
 export interface GameSettings {
   mouseSensitivity: number;
+  gamepadSensitivity: number;
   invertY: boolean;
   masterVolume: number;
   sfxVolume: number;

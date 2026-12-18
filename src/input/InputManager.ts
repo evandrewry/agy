@@ -1,4 +1,5 @@
 import { CAMERA_CONFIG, DEFAULT_BINDINGS, type InputAction } from '@/config/constants';
+import type { InputMode } from '@/types/game';
 
 export interface MoveVector {
   x: number;
@@ -10,20 +11,53 @@ export interface LookDelta {
   y: number;
 }
 
+export interface RumbleOptions {
+  durationMs?: number;
+  strongMagnitude?: number;
+  weakMagnitude?: number;
+}
+
 const UI_ONLY_ACTIONS = new Set<InputAction>([
   'pause',
   'toggleDebug',
   'toggleWireframe',
   'toggleHints',
+  'uiConfirm',
+  'uiBack',
+  'uiNavUp',
+  'uiNavDown',
+  'uiNavLeft',
+  'uiNavRight',
 ]);
 
 const GAMEPAD_DEADZONE = 0.16;
+const GAMEPAD_NAV_THRESHOLD = 0.55;
+const GAMEPAD_NAV_INITIAL_DELAY = 0.36;
+const GAMEPAD_NAV_REPEAT_INTERVAL = 0.14;
 
-function applyDeadzone(value: number, deadzone = GAMEPAD_DEADZONE): number {
-  const abs = Math.abs(value);
-  if (abs < deadzone) return 0;
-  const scaled = (abs - deadzone) / (1 - deadzone);
-  return Math.sign(value) * Math.min(1, scaled);
+type NavAction = 'uiNavUp' | 'uiNavDown' | 'uiNavLeft' | 'uiNavRight';
+
+function applyRadialDeadzone(
+  rawX: number,
+  rawY: number,
+  deadzone = GAMEPAD_DEADZONE,
+  exponent = 1.3,
+): { x: number; y: number } {
+  const magnitude = Math.hypot(rawX, rawY);
+  if (magnitude <= deadzone || !Number.isFinite(magnitude)) {
+    return { x: 0, y: 0 };
+  }
+  const clampedMag = Math.min(1, magnitude);
+  const rescaled = (clampedMag - deadzone) / (1 - deadzone);
+  const curved = Math.pow(rescaled, exponent);
+  const scale = curved / magnitude;
+  return { x: rawX * scale, y: rawY * scale };
+}
+
+function isGamepadButtonDown(button: GamepadButton | undefined, analogTrigger = false): boolean {
+  if (!button) return false;
+  const threshold = analogTrigger ? 0.35 : 0.5;
+  return Boolean(button.pressed || button.value > threshold);
 }
 
 export class InputManager {
@@ -32,8 +66,19 @@ export class InputManager {
   private readonly codeToActions = new Map<string, Set<InputAction>>();
 
   private readonly pressedCodes = new Set<string>();
+  private readonly pressedGamepadActions = new Set<InputAction>();
   private readonly justPressedSimActions = new Set<InputAction>();
   private readonly justPressedUiActions = new Set<InputAction>();
+
+  private prevGamepadButtons: boolean[] = [];
+  private readonly uiNavHoldTimers = new Map<NavAction, number>();
+  private gamepadRightX = 0;
+  private gamepadRightY = 0;
+
+  private currentInputMode: InputMode = 'keyboard';
+  private connectedGamepadName: string | null = null;
+  private readonly inputModeListeners = new Set<(mode: InputMode) => void>();
+  private readonly gamepadConnectionListeners = new Set<(name: string | null) => void>();
 
   private lookDeltaX = 0;
   private lookDeltaY = 0;
@@ -58,10 +103,20 @@ export class InputManager {
     }
 
     this.attachListeners();
+    const initialGamepad = this.getFirstGamepad();
+    this.connectedGamepadName = initialGamepad ? initialGamepad.id || 'Controller' : null;
   }
 
   get isPointerLocked(): boolean {
     return this.pointerLockState;
+  }
+
+  get inputMode(): InputMode {
+    return this.currentInputMode;
+  }
+
+  get connectedGamepad(): string | null {
+    return this.connectedGamepadName;
   }
 
   rebind(action: InputAction, codes: readonly string[]): void {
@@ -89,6 +144,9 @@ export class InputManager {
   }
 
   isPressed(action: InputAction): boolean {
+    if (this.pressedGamepadActions.has(action)) {
+      return true;
+    }
     const codes = this.bindings.get(action);
     if (!codes) return false;
     for (const code of codes) {
@@ -117,11 +175,10 @@ export class InputManager {
 
     const gamepad = this.getFirstGamepad();
     if (gamepad && gamepad.axes.length >= 2) {
-      const gx = applyDeadzone(gamepad.axes[0] ?? 0);
-      const gy = applyDeadzone(-(gamepad.axes[1] ?? 0));
-      if (Math.abs(gx) > 0 || Math.abs(gy) > 0) {
-        x += gx;
-        y += gy;
+      const stick = applyRadialDeadzone(gamepad.axes[0] ?? 0, -(gamepad.axes[1] ?? 0));
+      if (stick.x !== 0 || stick.y !== 0) {
+        x += stick.x;
+        y += stick.y;
       }
     }
 
@@ -135,24 +192,20 @@ export class InputManager {
     return { x, y };
   }
 
-  consumeLookDelta(dt = 0): LookDelta {
-    let x = this.lookDeltaX;
-    let y = this.lookDeltaY;
+  consumeLookDelta(): LookDelta {
+    const x = this.lookDeltaX;
+    const y = this.lookDeltaY;
     this.lookDeltaX = 0;
     this.lookDeltaY = 0;
+    return { x, y };
+  }
 
-    if (dt > 0) {
-      const gamepad = this.getFirstGamepad();
-      if (gamepad && gamepad.axes.length >= 4) {
-        const rx = applyDeadzone(gamepad.axes[2] ?? 0);
-        const ry = applyDeadzone(gamepad.axes[3] ?? 0);
-        const equivalentPixels =
-          (CAMERA_CONFIG.gamepadLookSpeedRad * dt) / CAMERA_CONFIG.lookSensitivityRad;
-        x += rx * equivalentPixels;
-        y += ry * equivalentPixels;
-      }
-    }
-
+  consumeGamepadLookRad(dt = 0): LookDelta {
+    const safeDt = Math.max(0, dt);
+    const x = this.gamepadRightX * CAMERA_CONFIG.gamepadLookSpeedRad * safeDt;
+    const y = this.gamepadRightY * CAMERA_CONFIG.gamepadLookSpeedRad * safeDt;
+    this.gamepadRightX = 0;
+    this.gamepadRightY = 0;
     return { x, y };
   }
 
@@ -160,6 +213,165 @@ export class InputManager {
     const delta = this.zoomDelta;
     this.zoomDelta = 0;
     return delta;
+  }
+
+  pollGamepad(dt = 0): void {
+    const pad = this.getFirstGamepad();
+    if (!pad) {
+      this.pressedGamepadActions.clear();
+      this.prevGamepadButtons = [];
+      this.gamepadRightX = 0;
+      this.gamepadRightY = 0;
+      this.uiNavHoldTimers.clear();
+      this.updateConnectedGamepad(null);
+      return;
+    }
+
+    this.updateConnectedGamepad(pad.id || 'Controller');
+
+    const buttons = pad.buttons;
+    const currDown = (idx: number, analogTrigger = false): boolean =>
+      isGamepadButtonDown(buttons[idx], analogTrigger);
+    const justPressed = (idx: number, analogTrigger = false): boolean =>
+      currDown(idx, analogTrigger) && !this.prevGamepadButtons[idx];
+
+    this.pressedGamepadActions.clear();
+    if (currDown(0)) this.pressedGamepadActions.add('jump');
+    if (currDown(2)) this.pressedGamepadActions.add('interact');
+    if (currDown(7, true) || currDown(10)) this.pressedGamepadActions.add('sprint');
+
+    if (justPressed(0)) {
+      this.justPressedSimActions.add('jump');
+      this.justPressedUiActions.add('uiConfirm');
+    }
+    if (justPressed(1)) {
+      this.justPressedUiActions.add('uiBack');
+    }
+    if (justPressed(2)) {
+      this.justPressedSimActions.add('interact');
+    }
+    if (justPressed(3)) {
+      this.justPressedUiActions.add('toggleHints');
+    }
+    if (justPressed(8)) {
+      this.justPressedUiActions.add('toggleDebug');
+    }
+    if (justPressed(9)) {
+      this.justPressedUiActions.add('pause');
+    }
+
+    if (dt > 0) {
+      if (currDown(4)) {
+        this.zoomDelta += CAMERA_CONFIG.gamepadZoomSpeed * dt;
+      }
+      if (currDown(5)) {
+        this.zoomDelta -= CAMERA_CONFIG.gamepadZoomSpeed * dt;
+      }
+    }
+
+    const rawLx = pad.axes[0] ?? 0;
+    const rawLy = pad.axes[1] ?? 0;
+    const moveStick = applyRadialDeadzone(rawLx, -rawLy);
+
+    const rawRx = pad.axes[2] ?? 0;
+    const rawRy = pad.axes[3] ?? 0;
+    const lookStick = applyRadialDeadzone(rawRx, rawRy);
+    this.gamepadRightX = lookStick.x;
+    this.gamepadRightY = lookStick.y;
+
+    let stickUp = false;
+    let stickDown = false;
+    let stickLeft = false;
+    let stickRight = false;
+    if (Math.abs(rawLy) >= Math.abs(rawLx)) {
+      if (rawLy <= -GAMEPAD_NAV_THRESHOLD) stickUp = true;
+      else if (rawLy >= GAMEPAD_NAV_THRESHOLD) stickDown = true;
+    } else if (rawLx <= -GAMEPAD_NAV_THRESHOLD) {
+      stickLeft = true;
+    } else if (rawLx >= GAMEPAD_NAV_THRESHOLD) {
+      stickRight = true;
+    }
+
+    this.updateNavRepeat('uiNavUp', currDown(12) || stickUp, dt);
+    this.updateNavRepeat('uiNavDown', currDown(13) || stickDown, dt);
+    this.updateNavRepeat('uiNavLeft', currDown(14) || stickLeft, dt);
+    this.updateNavRepeat('uiNavRight', currDown(15) || stickRight, dt);
+
+    let anyButtonDown = false;
+    for (let i = 0; i < buttons.length; i += 1) {
+      if (currDown(i, i === 6 || i === 7)) {
+        anyButtonDown = true;
+        break;
+      }
+    }
+    if (
+      anyButtonDown ||
+      moveStick.x !== 0 ||
+      moveStick.y !== 0 ||
+      lookStick.x !== 0 ||
+      lookStick.y !== 0
+    ) {
+      this.setInputMode('gamepad');
+    }
+
+    this.prevGamepadButtons = buttons.map((btn, idx) =>
+      isGamepadButtonDown(btn, idx === 6 || idx === 7),
+    );
+  }
+
+  rumble(options: RumbleOptions = {}): void {
+    if (this.currentInputMode !== 'gamepad') return;
+    const pad = this.getFirstGamepad();
+    if (!pad) return;
+
+    const actuator = pad.vibrationActuator as
+      | {
+          playEffect?: (
+            type: string,
+            params: {
+              startDelay?: number;
+              duration: number;
+              strongMagnitude: number;
+              weakMagnitude: number;
+            },
+          ) => Promise<string>;
+        }
+      | undefined;
+
+    if (!actuator || typeof actuator.playEffect !== 'function') return;
+
+    const duration = Math.max(10, Math.min(1000, options.durationMs ?? 80));
+    const strongMagnitude = Math.max(0, Math.min(1, options.strongMagnitude ?? 0.3));
+    const weakMagnitude = Math.max(0, Math.min(1, options.weakMagnitude ?? 0.3));
+
+    try {
+      void actuator
+        .playEffect('dual-rumble', {
+          startDelay: 0,
+          duration,
+          strongMagnitude,
+          weakMagnitude,
+        })
+        .catch(() => {
+          // Haptics may be unsupported or declined by the browser/controller.
+        });
+    } catch {
+      // Ignore synchronous vibration errors.
+    }
+  }
+
+  onInputModeChange(listener: (mode: InputMode) => void): () => void {
+    this.inputModeListeners.add(listener);
+    return () => {
+      this.inputModeListeners.delete(listener);
+    };
+  }
+
+  onGamepadConnectionChange(listener: (name: string | null) => void): () => void {
+    this.gamepadConnectionListeners.add(listener);
+    return () => {
+      this.gamepadConnectionListeners.delete(listener);
+    };
   }
 
   requestPointerLock(): void {
@@ -215,8 +427,12 @@ export class InputManager {
 
   clearAll(): void {
     this.pressedCodes.clear();
+    this.pressedGamepadActions.clear();
     this.justPressedSimActions.clear();
     this.justPressedUiActions.clear();
+    this.uiNavHoldTimers.clear();
+    this.gamepadRightX = 0;
+    this.gamepadRightY = 0;
     this.lookDeltaX = 0;
     this.lookDeltaY = 0;
     this.zoomDelta = 0;
@@ -228,13 +444,18 @@ export class InputManager {
     this.disposed = true;
     this.detachListeners();
     this.clearAll();
+    this.prevGamepadButtons = [];
     this.pointerLockListeners.clear();
+    this.inputModeListeners.clear();
+    this.gamepadConnectionListeners.clear();
   }
 
   private attachListeners(): void {
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('blur', this.handleWindowBlur);
+    window.addEventListener('gamepadconnected', this.handleGamepadConnected);
+    window.addEventListener('gamepaddisconnected', this.handleGamepadDisconnected);
     document.addEventListener('mousemove', this.handleMouseMove);
     document.addEventListener('pointerlockchange', this.handlePointerLockChange);
 
@@ -252,6 +473,8 @@ export class InputManager {
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
     window.removeEventListener('blur', this.handleWindowBlur);
+    window.removeEventListener('gamepadconnected', this.handleGamepadConnected);
+    window.removeEventListener('gamepaddisconnected', this.handleGamepadDisconnected);
     document.removeEventListener('mousemove', this.handleMouseMove);
     document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
 
@@ -266,6 +489,8 @@ export class InputManager {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    this.setInputMode('keyboard');
+
     const activeTag = document.activeElement?.tagName;
     if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
       if (event.code !== 'Escape') {
@@ -306,6 +531,9 @@ export class InputManager {
 
   private readonly handleMouseMove = (event: MouseEvent): void => {
     if (!this.pointerLockState) return;
+    if (Math.abs(event.movementX) > 0 || Math.abs(event.movementY) > 0) {
+      this.setInputMode('keyboard');
+    }
     this.lookDeltaX += event.movementX;
     this.lookDeltaY += event.movementY;
   };
@@ -313,6 +541,7 @@ export class InputManager {
   private readonly handlePointerDown = (event: PointerEvent): void => {
     if (event.target !== this.targetElement) return;
     if (event.button !== 0 && event.button !== 2) return;
+    this.setInputMode('keyboard');
     this.activeDragPointerId = event.pointerId;
     this.lastDragX = event.clientX;
     this.lastDragY = event.clientY;
@@ -340,6 +569,7 @@ export class InputManager {
   private readonly handleWheel = (event: WheelEvent): void => {
     if (event.target !== this.targetElement) return;
     event.preventDefault();
+    this.setInputMode('keyboard');
     this.zoomDelta += event.deltaY;
   };
 
@@ -364,6 +594,65 @@ export class InputManager {
       listener(locked);
     }
   };
+
+  private readonly handleGamepadConnected = (event: GamepadEvent): void => {
+    const name = event.gamepad?.id || 'Controller';
+    this.updateConnectedGamepad(name);
+  };
+
+  private readonly handleGamepadDisconnected = (): void => {
+    const remaining = this.getFirstGamepad();
+    if (!remaining) {
+      this.pressedGamepadActions.clear();
+      this.prevGamepadButtons = [];
+      this.gamepadRightX = 0;
+      this.gamepadRightY = 0;
+      this.uiNavHoldTimers.clear();
+      this.updateConnectedGamepad(null);
+      return;
+    }
+    this.updateConnectedGamepad(remaining.id || 'Controller');
+  };
+
+  private updateNavRepeat(action: NavAction, active: boolean, dt: number): void {
+    if (!active) {
+      this.uiNavHoldTimers.delete(action);
+      return;
+    }
+
+    const elapsed = this.uiNavHoldTimers.get(action);
+    if (elapsed === undefined) {
+      this.justPressedUiActions.add(action);
+      this.uiNavHoldTimers.set(action, 0);
+      return;
+    }
+
+    if (dt <= 0) return;
+
+    const next = elapsed + dt;
+    if (next >= GAMEPAD_NAV_INITIAL_DELAY) {
+      this.justPressedUiActions.add(action);
+      this.uiNavHoldTimers.set(action, GAMEPAD_NAV_INITIAL_DELAY - GAMEPAD_NAV_REPEAT_INTERVAL);
+    } else {
+      this.uiNavHoldTimers.set(action, next);
+    }
+  }
+
+  private setInputMode(mode: InputMode): void {
+    if (this.currentInputMode === mode) return;
+    this.currentInputMode = mode;
+    for (const listener of [...this.inputModeListeners]) {
+      listener(mode);
+    }
+  }
+
+  private updateConnectedGamepad(name: string | null): void {
+    if (this.connectedGamepadName === name) return;
+    this.connectedGamepadName = name;
+    for (const listener of [...this.gamepadConnectionListeners]) {
+      listener(name);
+    }
+  }
 
   private getFirstGamepad(): Gamepad | null {
     if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') {

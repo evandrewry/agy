@@ -23,6 +23,10 @@ function sanitizeSettings(raw: Partial<GameSettings> | null | undefined): GameSe
       typeof src.mouseSensitivity === 'number' && Number.isFinite(src.mouseSensitivity)
         ? clamp(src.mouseSensitivity, 0.2, 3.0)
         : DEFAULT_SETTINGS.mouseSensitivity,
+    gamepadSensitivity:
+      typeof src.gamepadSensitivity === 'number' && Number.isFinite(src.gamepadSensitivity)
+        ? clamp(src.gamepadSensitivity, 0.2, 3.0)
+        : DEFAULT_SETTINGS.gamepadSensitivity,
     invertY: typeof src.invertY === 'boolean' ? src.invertY : DEFAULT_SETTINGS.invertY,
     masterVolume:
       typeof src.masterVolume === 'number' && Number.isFinite(src.masterVolume)
