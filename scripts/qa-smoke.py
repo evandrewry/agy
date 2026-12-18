@@ -194,6 +194,16 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '06-woolworth-tower.png').write_bytes(page.screenshot())
 
+                # Public Plaza looking straight east over open terrace into Woolworth light court & twin wings
+                page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -24.8, -1.57, -0.32)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '07-plaza-woolworth-court.png').write_bytes(page.screenshot())
+
+                # Plaza upward view framing both shorter copper-gabled wings, wide empty court sky slot & square Broadway tower
+                page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.15, -24.8, -1.57, -0.68)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '08-woolworth-u-profile.png').write_bytes(page.screenshot())
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             elapsed = time.monotonic() - t0
             shots_msg = (

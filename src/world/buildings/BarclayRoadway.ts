@@ -55,16 +55,17 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
   }
 
   // Cross-avenue corner sidewalks (Church St & Broadway)
-  for (const [sx, sz] of [
-    [-47.3, -21.0],
-    [-47.3, 21.0],
-    [47.3, -21.0],
-    [47.3, 21.0],
-  ] as const) {
+  const cornerSidewalks: readonly [number, number, number][] = [
+    [-47.3, -21.0, 22.0],
+    [-47.3, 21.0, 22.0],
+    [47.3, -24.5, 29.0],
+    [47.3, 21.0, 22.0],
+  ];
+  for (const [sx, sz, depth] of cornerSidewalks) {
     parts.push(
-      box([2.6, 0.15, 22.0], 'sidewalkConcrete', { pos: [sx, 0.075, sz], receiveShadow: true }),
+      box([2.6, 0.15, depth], 'sidewalkConcrete', { pos: [sx, 0.075, sz], receiveShadow: true }),
     );
-    colliders.push(collider([sx, 0.075, sz], [1.3, 0.075, 11.0]));
+    colliders.push(collider([sx, 0.075, sz], [1.3, 0.075, depth * 0.5]));
   }
 
   for (const fx of [-70.0, 70.0]) {

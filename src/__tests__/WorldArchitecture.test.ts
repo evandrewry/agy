@@ -252,6 +252,14 @@ describe('WorldArchitecture', () => {
       2.0,
     );
     expect(woolworthPortalRay).toBeNull();
+
+    // Plaza-to-Woolworth open east corridor (x = -2..13.5, z = -23.6) must remain unobstructed at eye level
+    const plazaToCourtRay = physics.castRay(
+      { x: -2.0, y: 2.0, z: -23.6 },
+      { x: 1, y: 0, z: 0 },
+      15.5,
+    );
+    expect(plazaToCourtRay).toBeNull();
   });
 
   it('builds and caches pointedArch geometry with valid vertex and UV buffers', () => {
@@ -275,5 +283,51 @@ describe('WorldArchitecture', () => {
     const uvAttr = mesh.geometry.getAttribute('uv');
     expect(posAttr.count).toBeGreaterThan(24);
     expect(uvAttr.count).toBe(posAttr.count);
+  });
+
+  it('models Woolworth Building as U-shaped wings framing an open west court and taller Broadway tower', async () => {
+    const { createWoolworthBuildingBlueprint } =
+      await import('@/world/buildings/WoolworthBuilding');
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const built = builder.build(createWoolworthBuildingBlueprint());
+    built.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+    const dirEast = new THREE.Vector3(1, 0, 0);
+
+    // Mid-wing elevation (y = 45m): south & north wings project west to x ≈ 14m,
+    // while the wide center court (z = -23.6) stays open until the Broadway tower wall near x ≈ 33.4m.
+    raycaster.set(new THREE.Vector3(5, 45, -14.0), dirEast);
+    const southWingHit = raycaster.intersectObject(built.root, true)[0];
+    expect(southWingHit).toBeDefined();
+    expect(southWingHit.distance).toBeGreaterThan(8.0);
+    expect(southWingHit.distance).toBeLessThan(10.0);
+
+    raycaster.set(new THREE.Vector3(5, 45, -33.2), dirEast);
+    const northWingHit = raycaster.intersectObject(built.root, true)[0];
+    expect(northWingHit).toBeDefined();
+    expect(northWingHit.distance).toBeGreaterThan(8.0);
+    expect(northWingHit.distance).toBeLessThan(10.0);
+
+    raycaster.set(new THREE.Vector3(5, 45, -23.6), dirEast);
+    const courtCenterHit = raycaster.intersectObject(built.root, true)[0];
+    expect(courtCenterHit).toBeDefined();
+    expect(courtCenterHit.distance).toBeGreaterThan(27.0);
+    expect(courtCenterHit.distance).toBeLessThan(30.0);
+
+    // Above wing roofs (y = 100m): both wings stop below (~86.4m), while central square tower rises past.
+    raycaster.set(new THREE.Vector3(5, 100, -14.0), dirEast);
+    expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+
+    raycaster.set(new THREE.Vector3(5, 100, -33.2), dirEast);
+    expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
+
+    raycaster.set(new THREE.Vector3(5, 100, -23.6), dirEast);
+    const upperTowerHit = raycaster.intersectObject(built.root, true)[0];
+    expect(upperTowerHit).toBeDefined();
+    expect(upperTowerHit.distance).toBeGreaterThan(27.0);
+    expect(upperTowerHit.distance).toBeLessThan(30.0);
   });
 });

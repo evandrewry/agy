@@ -25,14 +25,14 @@ import { createGothicPinnacleBlueprint } from '@/world/prefabs/GothicPinnacle';
 
 /**
  * The Woolworth Building (233 Broadway / 1–15 Barclay St — "The Cathedral of Commerce"):
- * - Monumental rusticated limestone lower base (floors 1–4) with triple pointed Gothic
- *   entrance arches, dark-bronze rose tracery, carved owl & eagle crests, 4th-story balustrade,
- *   and street-visible projecting sentinel gargoyles
- * - 5th–26th floor glazed ivory terracotta shaft with diagonal diamond-section piers, belt
- *   courses, bronze spandrels, and 27th-story projecting ogee canopies
- * - West wing standing-seam copper pavilion roof + 30th–53rd story Broadway cathedral tower
- *   braced by double flying buttresses, crocket corner tourelles, and oversized guardians
- * - 3-tier verdigris & gold-leaf spire with gabled dormers and glowing octagonal lantern
+ * Authentic U-shaped massing based on Cass Gilbert's 1913 plan and Broadway–Barclay geometry:
+ * - East Broadway frontage (x = 48.0), South Barclay St wing (z in [-18.0, -10.0]),
+ *   North Park Place wing (z in [-37.2, -29.2])
+ * - Two lower ~26-story copper-gabled wings (79..86.4m) projecting 19.4m west to x = 14.0,
+ *   framing a wide 11.2m-wide open west-facing light court (z in [-29.2, -18.0]) clearly visible
+ *   over the Park Place terrace from Public Plaza Park above a low 2-story skylit staircase hall
+ * - Soaring 14.6 x 14.8m square central tower anchored over the east Broadway spine (x in [33.4, 48.0]),
+ *   rising unobstructed from 77.2m to its 232.5m verdigris-gold cathedral spire
  */
 export function createWoolworthBuildingBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
@@ -47,31 +47,78 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
   const compactPinnacle = createGothicPinnacleBlueprint('compact');
   const flyingButtress = createGothicFlyingButtressBlueprint();
 
+  const towerCenterX = 40.7;
+  const towerCenterZ = -23.6;
+
   // =========================================================================
-  // 1. FLOORS 1–4 MONUMENTAL LIMESTONE BASE (y = 0..15.2m)
+  // 1. FLOORS 1–4 MONUMENTAL LIMESTONE U-SHAPED BASE (y = 0..15.2m)
   // =========================================================================
-  // Solid recessed podium backing so triple-arch bays have authentic deep reveals
   parts.push(
-    box([33.2, 15.2, 19.2], 'woolworthBaseLimestone', {
-      pos: [30.6, 7.6, -20.8],
+    // South Wing limestone backing recessed to x >= 14.7 behind west arch + Barclay & west spandrel headers
+    box([32.1, 15.2, 7.2], 'woolworthBaseLimestone', {
+      pos: [30.75, 7.6, -14.4],
       castShadow: true,
       receiveShadow: true,
     }),
-    // Upper spandrel masonry walls above Barclay retail & grand portals
-    box([14.4, 7.8, 1.0], 'woolworthBaseLimestone', { pos: [21.2, 11.3, -10.45] }),
-    box([19.4, 4.0, 1.0], 'woolworthBaseLimestone', { pos: [38.1, 13.2, -10.45] }),
-    // Broadway east header wall above triple Broadway arches
-    box([1.0, 4.0, 19.8], 'woolworthBaseLimestone', { pos: [47.4, 13.2, -20.2] }),
-    // Continuous 4th-story carved stone cornice collar
-    box([34.8, 0.9, 21.2], 'woolworthCarvedStone', { pos: [31.0, 14.95, -20.2] }),
+    box([0.7, 7.8, 8.0], 'woolworthBaseLimestone', { pos: [14.35, 11.3, -14.0] }),
+    box([0.7, 7.4, 2.0], 'woolworthBaseLimestone', { pos: [14.35, 3.7, -11.0] }),
+    box([0.7, 7.4, 2.0], 'woolworthBaseLimestone', { pos: [14.35, 3.7, -17.0] }),
+    box([14.4, 7.8, 0.8], 'woolworthBaseLimestone', { pos: [21.2, 11.3, -10.4] }),
+    box([18.4, 4.0, 0.8], 'woolworthBaseLimestone', { pos: [37.6, 13.2, -10.4] }),
+    // East Central Spine limestone backing (x in [33.4, 46.8], z in [-29.2, -18.0])
+    box([13.4, 15.2, 11.2], 'woolworthBaseLimestone', {
+      pos: [40.1, 7.6, towerCenterZ],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // North Wing limestone backing recessed to x >= 14.7 behind west arch + west piers/header
+    box([32.1, 15.2, 8.0], 'woolworthBaseLimestone', {
+      pos: [30.75, 7.6, -33.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.7, 7.8, 8.0], 'woolworthBaseLimestone', { pos: [14.35, 11.3, -33.2] }),
+    box([0.7, 7.4, 2.0], 'woolworthBaseLimestone', { pos: [14.35, 3.7, -30.2] }),
+    box([0.7, 7.4, 2.0], 'woolworthBaseLimestone', { pos: [14.35, 3.7, -36.2] }),
+    // Broadway east header wall above triple Broadway arches + solid SE/NE retail corner piers
+    box([1.2, 4.0, 27.2], 'woolworthBaseLimestone', { pos: [47.4, 13.2, towerCenterZ] }),
+    box([1.2, 11.2, 4.8], 'woolworthBaseLimestone', { pos: [47.4, 5.6, -12.4] }),
+    box([1.2, 11.2, 4.8], 'woolworthBaseLimestone', { pos: [47.4, 5.6, -34.8] }),
+    // Continuous 4th-story carved stone cornice collar wrapping the U-shape without overlap
+    box([34.8, 0.9, 8.8], 'woolworthCarvedStone', { pos: [31.2, 14.95, -14.0] }),
+    box([34.8, 0.9, 8.8], 'woolworthCarvedStone', { pos: [31.2, 14.95, -33.2] }),
+    box([15.4, 0.9, 10.4], 'woolworthCarvedStone', { pos: [40.9, 14.95, towerCenterZ] }),
+    // Low 2-story skylit Staircase Hall inside the West Light Court (open empty air above y = 8.45m)
+    box([18.4, 6.8, 11.2], 'woolworthBaseLimestone', {
+      pos: [24.2, 3.4, towerCenterZ],
+      receiveShadow: true,
+    }),
+    box([0.6, 6.8, 3.85], 'woolworthBaseLimestone', { pos: [14.7, 3.4, -19.925] }),
+    box([0.6, 6.8, 3.85], 'woolworthBaseLimestone', { pos: [14.7, 3.4, -27.275] }),
+    box([0.6, 0.55, 3.5], 'woolworthBaseLimestone', { pos: [14.7, 6.525, towerCenterZ] }),
+    box([19.2, 0.45, 11.2], 'woolworthCarvedStone', { pos: [23.9, 7.025, towerCenterZ] }),
+    trianglePrism(5.6, 1.2, 14.8, 'woolworthLanternGlow', {
+      pos: [16.6, 7.25, towerCenterZ],
+      rot: [0, Math.PI * 0.5, 0],
+    }),
+    box([14.8, 0.16, 0.22], 'woolworthDarkBronze', { pos: [24.0, 8.42, towerCenterZ] }),
   );
+  for (const rx of [18.4, 21.8, 25.2, 28.6]) {
+    parts.push(box([0.14, 0.12, 5.6], 'woolworthDarkBronze', { pos: [rx, 7.35, towerCenterZ] }));
+  }
 
   // Barclay Street West Retail Gothic Arcade (x = 16.8, 21.2, 25.6)
   for (const sx of [16.8, 21.2, 25.6]) {
     children.push(child(storefrontArch, [sx, 0, -10.25]));
   }
+  // West Plaza-Facing Wing Ground Arches + Skylit Court Apse Portal Facing Public Plaza Park
+  children.push(
+    child(storefrontArch, [14.3, 0, -14.0], [0, -Math.PI * 0.5, 0]),
+    child(storefrontArch, [14.3, 0, -33.2], [0, -Math.PI * 0.5, 0]),
+    child(storefrontArch, [14.65, 0, towerCenterZ], [0, -Math.PI * 0.5, 0], 0.85),
+  );
 
-  // Barclay Street East Grand Triple-Arch Entrance (aligned beneath Broadway tower at x = 37.0)
+  // Barclay Street East Grand Triple-Arch Entrance (aligned beneath South Wing portal at x = 37.0)
   children.push(
     child(narrowArch, [30.8, 0, -10.25]),
     child(grandArch, [37.0, 0, -10.2]),
@@ -102,35 +149,38 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
     children.push(child(owl, [ox, 10.6, -9.85]));
   }
 
-  // East Broadway Elevation Grand Triple Arcade + crest facing City Hall Park
+  // East Broadway Elevation Grand Triple Arcade + crest centered under tower (z = -23.6) facing City Hall Park
   children.push(
-    child(narrowArch, [47.65, 0, -14.2], [0, Math.PI * 0.5, 0]),
-    child(grandArch, [47.7, 0, -20.2], [0, Math.PI * 0.5, 0]),
-    child(narrowArch, [47.65, 0, -26.2], [0, Math.PI * 0.5, 0]),
-    child(owl, [47.95, 10.6, -16.8], [0, Math.PI * 0.5, 0]),
-    child(owl, [47.95, 10.6, -23.6], [0, Math.PI * 0.5, 0]),
+    child(narrowArch, [47.65, 0, -17.6], [0, Math.PI * 0.5, 0]),
+    child(grandArch, [47.7, 0, towerCenterZ], [0, Math.PI * 0.5, 0]),
+    child(narrowArch, [47.65, 0, -29.6], [0, Math.PI * 0.5, 0]),
+    child(owl, [47.95, 10.6, -20.2], [0, Math.PI * 0.5, 0]),
+    child(owl, [47.95, 10.6, -27.0], [0, Math.PI * 0.5, 0]),
   );
   parts.push(
-    box([0.28, 1.38, 1.15], 'woolworthCobaltGold', { pos: [47.98, 12.6, -20.2] }),
-    dodecahedron(0.42, 'goldAccent', { pos: [48.16, 12.65, -20.2], scale: [0.7, 1.3, 1.0] }),
+    box([0.28, 1.38, 1.15], 'woolworthCobaltGold', { pos: [47.98, 12.6, towerCenterZ] }),
+    dodecahedron(0.42, 'goldAccent', {
+      pos: [48.16, 12.65, towerCenterZ],
+      scale: [0.7, 1.3, 1.0],
+    }),
   );
 
   // 4th-Floor Balcony Balustrade, Entrance Pier Finials & Street-Visible Sentinel Gargoyles
   parts.push(
-    box([34.8, 0.24, 0.28], 'woolworthCarvedStone', { pos: [31.0, 16.05, -9.68] }),
-    box([0.28, 0.24, 21.0], 'woolworthCarvedStone', { pos: [48.32, 16.05, -20.2] }),
+    box([34.8, 0.24, 0.28], 'woolworthCarvedStone', { pos: [31.2, 16.05, -9.68] }),
+    box([0.28, 0.24, 27.2], 'woolworthCarvedStone', { pos: [48.32, 16.05, towerCenterZ] }),
   );
   for (let bx = 14.5; bx <= 47.5; bx += 2.2) {
     parts.push(box([0.28, 0.72, 0.28], 'woolworthCarvedStone', { pos: [bx, 15.6, -9.68] }));
   }
-  for (let bz = -29.8; bz <= -10.6; bz += 2.4) {
+  for (let bz = -36.6; bz <= -10.6; bz += 2.6) {
     parts.push(box([0.28, 0.72, 0.28], 'woolworthCarvedStone', { pos: [48.32, 15.6, bz] }));
   }
 
   for (const gx of [14.8, 27.6, 33.4, 40.6, 46.8]) {
     children.push(child(gargoyle, [gx, 15.1, -9.65]));
   }
-  for (const gz of [-11.0, -17.0, -23.4, -29.4]) {
+  for (const gz of [-11.4, -17.6, towerCenterZ, -29.6, -35.8]) {
     children.push(child(gargoyle, [48.35, 15.1, gz], [0, Math.PI * 0.5, 0]));
   }
   for (const fx of [27.6, 33.4, 40.6, 46.8]) {
@@ -138,61 +188,168 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
   }
 
   // =========================================================================
-  // 2. FLOORS 5–26 TERRACOTTA SHAFT, DIAGONAL PIERS & BELT COURSES (y = 15.2..112m)
+  // 2. FLOORS 5–24 U-SHAPED TERRACOTTA WINGS, COURT WALLS & PIERS (y = 15.2..77.2m)
   // =========================================================================
   parts.push(
-    box([34.0, 96.8, 20.4], 'woolworthShaftLower', {
-      pos: [31.0, 63.6, -20.2],
+    // South Wing shaft (Barclay St frontage, x in [14.0, 48.0], z in [-18.0, -10.0])
+    box([34.0, 62.0, 8.0], 'woolworthShaftLower', {
+      pos: [31.0, 46.2, -14.0],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // North Wing shaft (Park Place frontage, x in [14.0, 48.0], z in [-37.2, -29.2])
+    box([34.0, 62.0, 8.0], 'woolworthShaftLower', {
+      pos: [31.0, 46.2, -33.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // East Central Spine connecting the wings along Broadway (x in [33.4, 48.0], z in [-29.2, -18.0])
+    box([14.6, 62.0, 11.2], 'woolworthShaftLower', {
+      pos: [towerCenterX, 46.2, towerCenterZ],
       castShadow: true,
       receiveShadow: true,
     }),
   );
 
-  // Diagonal protruding diamond-section vertical piers along Barclay St & Broadway
-  for (const pxPos of [14.8, 19.2, 23.6, 28.0, 32.5, 37.0, 41.5, 46.0]) {
+  // Diagonal protruding diamond-section vertical piers along outer streets, west ends & court walls
+  for (const pxPos of [14.8, 19.2, 23.6, 28.0, 33.4, 38.2, 43.0, 47.4]) {
     parts.push(
-      box([1.15, 96.8, 1.15], 'woolworthIvory', {
-        pos: [pxPos, 63.6, -9.9],
+      box([1.05, 62.0, 1.05], 'woolworthIvory', {
+        pos: [pxPos, 46.2, -9.95],
+        rot: [0, Math.PI * 0.25, 0],
+      }),
+      box([1.05, 62.0, 1.05], 'woolworthIvory', {
+        pos: [pxPos, 46.2, -37.25],
         rot: [0, Math.PI * 0.25, 0],
       }),
     );
   }
-  for (const pzPos of [-11.4, -15.8, -20.2, -24.6, -29.0]) {
+  for (const pxCourt of [14.8, 19.2, 23.6, 28.0, 32.6]) {
     parts.push(
-      box([1.15, 96.8, 1.15], 'woolworthIvory', {
-        pos: [48.1, 63.6, pzPos],
+      // South Wing inner courtyard face (facing north into the wide open court)
+      box([1.05, 62.0, 1.05], 'woolworthIvory', {
+        pos: [pxCourt, 46.2, -18.05],
+        rot: [0, Math.PI * 0.25, 0],
+      }),
+      // North Wing inner courtyard face (facing south into the wide open court)
+      box([1.05, 62.0, 1.05], 'woolworthIvory', {
+        pos: [pxCourt, 46.2, -29.15],
+        rot: [0, Math.PI * 0.25, 0],
+      }),
+    );
+  }
+  for (const pzWest of [-10.8, -14.0, -17.2, -30.0, -33.2, -36.4]) {
+    parts.push(
+      box([1.05, 62.0, 1.05], 'woolworthIvory', {
+        pos: [13.95, 46.2, pzWest],
+        rot: [0, Math.PI * 0.25, 0],
+      }),
+    );
+  }
+  for (const pzCourtWall of [-20.8, -26.4]) {
+    parts.push(
+      box([1.05, 70.0, 1.05], 'woolworthIvory', {
+        pos: [33.35, 42.2, pzCourtWall],
+        rot: [0, Math.PI * 0.25, 0],
+      }),
+    );
+  }
+  for (const pzEast of [-10.8, -16.2, -20.8, -26.4, -31.0, -36.4]) {
+    parts.push(
+      box([1.05, 62.0, 1.05], 'woolworthIvory', {
+        pos: [48.05, 46.2, pzEast],
         rot: [0, Math.PI * 0.25, 0],
       }),
     );
   }
 
-  // Horizontal belt courses (9th, 14th, 19th, 24th floors) & bronze spandrel bands (25th–26th)
-  for (const by of [34.0, 52.0, 70.0, 88.0]) {
-    parts.push(box([34.7, 0.9, 21.1], 'woolworthCarvedStone', { pos: [31.0, by, -20.2] }));
+  // Horizontal belt courses & bronze spandrel bands wrapping the U-plan
+  for (const by of [29.0, 44.5, 60.0]) {
+    parts.push(
+      box([34.6, 0.9, 8.6], 'woolworthCarvedStone', { pos: [31.0, by, -14.0] }),
+      box([34.6, 0.9, 8.6], 'woolworthCarvedStone', { pos: [31.0, by, -33.2] }),
+      box([15.2, 0.9, 10.6], 'woolworthCarvedStone', { pos: [towerCenterX, by, towerCenterZ] }),
+    );
   }
-  for (const sy of [92.5, 96.5]) {
-    parts.push(box([34.3, 1.1, 20.7], 'woolworthDarkBronze', { pos: [31.0, sy, -20.2] }));
+  for (const sy of [66.5, 69.5]) {
+    parts.push(
+      box([34.3, 1.0, 8.3], 'woolworthDarkBronze', { pos: [31.0, sy, -14.0] }),
+      box([34.3, 1.0, 8.3], 'woolworthDarkBronze', { pos: [31.0, sy, -33.2] }),
+      box([14.9, 1.0, 10.9], 'woolworthDarkBronze', { pos: [towerCenterX, sy, towerCenterZ] }),
+    );
   }
 
   // =========================================================================
-  // 3. FLOORS 27–30 OGEE CANOPIES, 27TH-STORY GARGOYLES & WEST COPPER PAVILION
+  // 3. FLOORS 25–28 OGEE CANOPIES, GARGOYLES & TWIN COPPER WING ROOFS (y = 70..86.4m)
   // =========================================================================
-  for (const cx of [17.0, 21.4, 25.8, 30.2, 34.7, 39.2, 43.7]) {
+  for (const cx of [17.0, 21.4, 25.8, 30.2, 35.8, 40.7, 45.4]) {
     parts.push(
-      box([3.2, 6.2, 0.2], 'woolworthCobaltGold', { pos: [cx, 103.6, -9.95] }),
-      pointedArch(4.2, 8.2, 0.75, 'woolworthCarvedStone', {
-        pos: [cx, 100.2, -9.75],
+      box([3.0, 5.6, 0.18], 'woolworthCobaltGold', { pos: [cx, 73.1, -9.92] }),
+      pointedArch(3.8, 7.6, 0.7, 'woolworthCarvedStone', {
+        pos: [cx, 70.0, -9.9],
+        archWidthRatio: 0.72,
+        springRatio: 0.56,
+        apexRatio: 0.92,
+      }),
+      box([3.0, 5.6, 0.18], 'woolworthCobaltGold', { pos: [cx, 73.1, -37.28] }),
+      pointedArch(3.8, 7.6, 0.7, 'woolworthCarvedStone', {
+        pos: [cx, 70.0, -37.3],
+        rot: [0, Math.PI, 0],
         archWidthRatio: 0.72,
         springRatio: 0.56,
         apexRatio: 0.92,
       }),
     );
   }
-  for (const cz of [-13.6, -18.0, -22.4, -26.8]) {
+  // Courtyard-facing 26th-story canopies on both wings
+  for (const cxCourt of [17.0, 21.4, 25.8, 30.2]) {
     parts.push(
-      box([0.2, 6.2, 3.2], 'woolworthCobaltGold', { pos: [48.05, 103.6, cz] }),
-      pointedArch(4.2, 8.2, 0.75, 'woolworthCarvedStone', {
-        pos: [48.25, 100.2, cz],
+      box([3.0, 5.6, 0.18], 'woolworthCobaltGold', { pos: [cxCourt, 73.1, -18.08] }),
+      pointedArch(3.8, 7.6, 0.7, 'woolworthCarvedStone', {
+        pos: [cxCourt, 70.0, -18.1],
+        rot: [0, Math.PI, 0],
+        archWidthRatio: 0.72,
+        springRatio: 0.56,
+        apexRatio: 0.92,
+      }),
+      box([3.0, 5.6, 0.18], 'woolworthCobaltGold', { pos: [cxCourt, 73.1, -29.12] }),
+      pointedArch(3.8, 7.6, 0.7, 'woolworthCarvedStone', {
+        pos: [cxCourt, 70.0, -29.1],
+        archWidthRatio: 0.72,
+        springRatio: 0.56,
+        apexRatio: 0.92,
+      }),
+    );
+  }
+  // West plaza-facing wing ends + court back wall ogee canopies
+  for (const czWest of [-12.4, -15.6, -31.6, -34.8]) {
+    parts.push(
+      box([0.18, 5.6, 2.5], 'woolworthCobaltGold', { pos: [13.92, 73.1, czWest] }),
+      pointedArch(3.0, 7.6, 0.7, 'woolworthCarvedStone', {
+        pos: [13.9, 70.0, czWest],
+        rot: [0, -Math.PI * 0.5, 0],
+        archWidthRatio: 0.72,
+        springRatio: 0.56,
+        apexRatio: 0.92,
+      }),
+    );
+  }
+  parts.push(
+    box([0.18, 5.6, 3.6], 'woolworthCobaltGold', { pos: [33.32, 73.1, towerCenterZ] }),
+    pointedArch(4.2, 7.6, 0.7, 'woolworthCarvedStone', {
+      pos: [33.3, 70.0, towerCenterZ],
+      rot: [0, -Math.PI * 0.5, 0],
+      archWidthRatio: 0.72,
+      springRatio: 0.56,
+      apexRatio: 0.92,
+    }),
+  );
+  // Broadway east elevation canopies
+  for (const czEast of [-13.4, -18.5, towerCenterZ, -28.7, -33.8]) {
+    parts.push(
+      box([0.18, 5.6, 3.2], 'woolworthCobaltGold', { pos: [48.08, 73.1, czEast] }),
+      pointedArch(4.0, 7.6, 0.7, 'woolworthCarvedStone', {
+        pos: [48.1, 70.0, czEast],
         rot: [0, Math.PI * 0.5, 0],
         archWidthRatio: 0.72,
         springRatio: 0.56,
@@ -201,184 +358,217 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
     );
   }
 
-  // 30th-Floor Heavy Gothic Cornice Shoulder
-  parts.push(box([35.0, 2.0, 21.4], 'woolworthCarvedStone', { pos: [31.0, 112.4, -20.2] }));
-
-  // Overscaled 27th-Story Projecting Gargoyles & West Wing Cresting Pinnacles
-  for (const gx of [14.8, 28.0, 37.0, 46.0]) {
-    children.push(child(gargoyle, [gx, 111.5, -9.45], undefined, 1.75));
-  }
-  for (const gz of [-15.8, -24.6]) {
-    children.push(child(gargoyle, [48.55, 111.5, gz], [0, Math.PI * 0.5, 0], 1.75));
-  }
-  for (const pxPos of [14.8, 21.4, 26.0]) {
-    children.push(child(compactPinnacle, [pxPos, 113.4, -9.8]));
-  }
-
-  // West Wing Verdigris & Gold Copper Gable Pavilion (x in [14.2..26.4], y = 113.4..125m)
+  // Wing Eaves Heavy Gothic Cornice Shoulder wrapping the U-plan (y = 77.2..79.0m)
   parts.push(
-    trianglePrism(20.4, 11.0, 12.2, 'woolworthVerdigrisGold', {
-      pos: [14.2, 113.4, -20.2],
+    box([34.8, 1.8, 8.8], 'woolworthCarvedStone', { pos: [31.0, 78.1, -14.0] }),
+    box([34.8, 1.8, 8.8], 'woolworthCarvedStone', { pos: [31.0, 78.1, -33.2] }),
+    box([15.4, 1.8, 10.4], 'woolworthCarvedStone', { pos: [towerCenterX, 78.1, towerCenterZ] }),
+  );
+
+  // Projecting wing cornice gargoyles along Barclay St, Broadway & West Plaza wing corners
+  for (const gx of [14.8, 23.6, 33.4, 40.7, 47.2]) {
+    children.push(child(gargoyle, [gx, 77.4, -9.45], undefined, 1.6));
+  }
+  for (const gz of [-16.2, towerCenterZ, -31.0]) {
+    children.push(child(gargoyle, [48.55, 77.4, gz], [0, Math.PI * 0.5, 0], 1.6));
+  }
+  for (const gzWest of [-10.8, -17.2, -30.0, -36.4]) {
+    children.push(child(gargoyle, [13.55, 77.4, gzWest], [0, -Math.PI * 0.5, 0], 1.5));
+  }
+
+  // Twin Parallel Verdigris & Gold Copper Wing Roofs (y = 79.0..86.4m) framing the wide open court
+  for (const wingZ of [-14.0, -33.2]) {
+    parts.push(
+      trianglePrism(8.0, 7.4, 19.4, 'woolworthVerdigrisGold', {
+        pos: [14.0, 79.0, wingZ],
+        rot: [0, Math.PI * 0.5, 0],
+      }),
+      box([19.4, 0.5, 0.5], 'goldAccent', { pos: [23.7, 86.4, wingZ] }),
+      pointedArch(6.0, 6.4, 0.7, 'woolworthCarvedStone', {
+        pos: [14.05, 79.0, wingZ],
+        rot: [0, -Math.PI * 0.5, 0],
+      }),
+    );
+    children.push(
+      child(tallPinnacle, [14.8, 79.0, wingZ + 3.2], undefined, 0.72),
+      child(tallPinnacle, [14.8, 79.0, wingZ - 3.2], undefined, 0.72),
+    );
+  }
+  // Eaves pinnacles lining South & North wings along street and courtyard rims
+  for (const pxPos of [19.2, 23.6, 28.0]) {
+    children.push(
+      child(compactPinnacle, [pxPos, 79.0, -10.1], undefined, 0.86),
+      child(compactPinnacle, [pxPos, 79.0, -17.9], undefined, 0.86),
+      child(compactPinnacle, [pxPos, 79.0, -29.3], undefined, 0.86),
+      child(compactPinnacle, [pxPos, 79.0, -37.1], undefined, 0.86),
+    );
+  }
+
+  // East Broadway wing shoulder caps outside the central square tower (z in [-16.2,-10.0] & [-37.2,-31.0])
+  parts.push(
+    trianglePrism(6.2, 5.8, 14.6, 'woolworthVerdigrisGold', {
+      pos: [33.4, 79.0, -13.1],
       rot: [0, Math.PI * 0.5, 0],
     }),
-    box([12.4, 0.7, 0.7], 'goldAccent', { pos: [20.3, 124.5, -20.2] }),
-    // South dormer gable facing Barclay Street
-    trianglePrism(4.6, 5.2, 3.8, 'woolworthVerdigrisGold', { pos: [20.3, 114.4, -14.2] }),
-    pointedArch(3.4, 4.8, 0.6, 'woolworthCarvedStone', { pos: [20.3, 113.4, -10.35] }),
+    box([14.6, 0.45, 0.45], 'goldAccent', { pos: [towerCenterX, 84.8, -13.1] }),
+    trianglePrism(6.2, 5.8, 14.6, 'woolworthVerdigrisGold', {
+      pos: [33.4, 79.0, -34.1],
+      rot: [0, Math.PI * 0.5, 0],
+    }),
+    box([14.6, 0.45, 0.45], 'goldAccent', { pos: [towerCenterX, 84.8, -34.1] }),
   );
   children.push(
-    child(tallPinnacle, [15.4, 113.4, -11.4], undefined, 0.72),
-    child(tallPinnacle, [15.4, 113.4, -29.0], undefined, 0.72),
+    child(tallPinnacle, [47.0, 79.0, -10.8], undefined, 0.72),
+    child(tallPinnacle, [47.0, 79.0, -36.4], undefined, 0.72),
   );
 
   // =========================================================================
-  // 4. FLOORS 30–53 EASTERN CATHEDRAL TOWER, BUTTRESSES & OCTAGONAL CROWN
+  // 4. FLOORS 29–53 TALL SQUARE BROADWAY TOWER, BUTTRESSES & OCTAGONAL CROWN (y = 77.2..188m)
   // =========================================================================
-  // Floors 30–45 Tower Shaft (x = 37.0, z = -20.2, y = 112..154m)
+  // Central Square Shaft (14.6 x 78.8 x 14.8 at center x = 40.7, z = -23.6) rising cleanly over wings
   parts.push(
-    box([21.0, 42.0, 19.6], 'woolworthShaftUpper', {
-      pos: [37.0, 133.0, -20.2],
+    box([14.6, 78.8, 14.8], 'woolworthShaftUpper', {
+      pos: [towerCenterX, 116.6, towerCenterZ],
       castShadow: true,
     }),
+    box([14.9, 1.0, 15.1], 'woolworthDarkBronze', { pos: [towerCenterX, 116.0, towerCenterZ] }),
+    box([14.9, 1.0, 15.1], 'woolworthDarkBronze', { pos: [towerCenterX, 146.5, towerCenterZ] }),
   );
-  for (const tx of [27.4, 32.2, 37.0, 41.8, 46.6]) {
+  for (const tx of [33.9, 38.4, 43.0, 47.5]) {
     parts.push(
-      box([1.05, 42.0, 1.05], 'woolworthIvory', {
-        pos: [tx, 133.0, -10.35],
+      box([1.0, 78.8, 1.0], 'woolworthIvory', {
+        pos: [tx, 116.6, -16.15],
         rot: [0, Math.PI * 0.25, 0],
       }),
-      box([1.05, 42.0, 1.05], 'woolworthIvory', {
-        pos: [tx, 133.0, -30.05],
+      box([1.0, 78.8, 1.0], 'woolworthIvory', {
+        pos: [tx, 116.6, -31.05],
         rot: [0, Math.PI * 0.25, 0],
       }),
     );
   }
-  for (const tz of [-11.0, -15.6, -20.2, -24.8, -29.4]) {
+  for (const tz of [-16.8, -21.3, -25.9, -30.4]) {
     parts.push(
-      box([1.05, 42.0, 1.05], 'woolworthIvory', {
-        pos: [47.55, 133.0, tz],
+      box([1.0, 78.8, 1.0], 'woolworthIvory', {
+        pos: [48.05, 116.6, tz],
         rot: [0, Math.PI * 0.25, 0],
       }),
-      box([1.05, 42.0, 1.05], 'woolworthIvory', {
-        pos: [26.45, 133.0, tz],
+      box([1.0, 78.8, 1.0], 'woolworthIvory', {
+        pos: [33.35, 116.6, tz],
         rot: [0, Math.PI * 0.25, 0],
       }),
     );
   }
 
-  // 4 Double-Tier Flying Buttresses bracing the 30th-story Tower Base
+  // Double-Tier Flying Buttresses on North & South wing shoulders (seated solidly at y = 79.0m)
   children.push(
-    child(flyingButtress, [37.0, 113.4, -10.5], undefined, 1.35),
-    child(flyingButtress, [37.0, 113.4, -29.9], [0, Math.PI, 0], 1.35),
-    child(flyingButtress, [47.4, 113.4, -20.2], [0, Math.PI * 0.5, 0], 1.35),
-    child(flyingButtress, [26.6, 113.4, -20.2], [0, -Math.PI * 0.5, 0], 1.35),
+    child(flyingButtress, [towerCenterX, 79.0, -16.4], undefined, 1.2),
+    child(flyingButtress, [towerCenterX, 79.0, -30.8], [0, Math.PI, 0], 1.2),
   );
 
-  // 45th-Floor Setback Watchtower Pinnacles & Corner Gargoyles
-  parts.push(box([21.8, 1.6, 20.4], 'woolworthCarvedStone', { pos: [37.0, 154.0, -20.2] }));
+  // 45th-Floor Setback Watchtower Pinnacles & Corner Gargoyles (y = 156.0m)
+  parts.push(
+    box([15.4, 1.6, 15.6], 'woolworthCarvedStone', { pos: [towerCenterX, 156.0, towerCenterZ] }),
+  );
   const corners45: readonly [number, number, number][] = [
-    [27.2, -11.0, -Math.PI * 0.25],
-    [46.8, -11.0, Math.PI * 0.25],
-    [27.2, -29.4, -Math.PI * 0.75],
-    [46.8, -29.4, Math.PI * 0.75],
+    [33.9, -16.8, -Math.PI * 0.25],
+    [47.5, -16.8, Math.PI * 0.25],
+    [33.9, -30.4, -Math.PI * 0.75],
+    [47.5, -30.4, Math.PI * 0.75],
   ];
   for (const [cx, cz, cornerYaw] of corners45) {
     children.push(
-      child(tallPinnacle, [cx, 154.2, cz], undefined, 1.15),
-      child(gargoyle, [cx, 153.4, cz], [0, cornerYaw, 0], 2.2),
+      child(tallPinnacle, [cx, 156.2, cz], undefined, 1.08),
+      child(gargoyle, [cx, 155.4, cz], [0, cornerYaw, 0], 1.95),
     );
   }
 
-  // Floors 46–50 Setback (16.6 x 18.0 x 15.6) + Deep Lancet Arches & Upper Flying Buttresses
+  // Floors 46–50 Setback Square Shaft (12.0 x 20.0 x 12.0) + Deep Lancet Arches & Upper Buttresses
   parts.push(
-    box([16.6, 18.0, 15.6], 'woolworthShaftUpper', { pos: [37.0, 163.0, -20.2] }),
-    pointedArch(12.6, 15.5, 0.85, 'woolworthCarvedStone', { pos: [37.0, 155.0, -12.15] }),
-    pointedArch(12.6, 15.5, 0.85, 'woolworthCarvedStone', {
-      pos: [37.0, 155.0, -28.25],
+    box([12.0, 20.0, 12.0], 'woolworthShaftUpper', { pos: [towerCenterX, 166.0, towerCenterZ] }),
+    pointedArch(9.2, 16.5, 0.75, 'woolworthCarvedStone', { pos: [towerCenterX, 157.0, -17.55] }),
+    pointedArch(9.2, 16.5, 0.75, 'woolworthCarvedStone', {
+      pos: [towerCenterX, 157.0, -29.65],
       rot: [0, Math.PI, 0],
     }),
-    pointedArch(12.0, 15.5, 0.85, 'woolworthCarvedStone', {
-      pos: [45.55, 155.0, -20.2],
+    pointedArch(9.2, 16.5, 0.75, 'woolworthCarvedStone', {
+      pos: [46.75, 157.0, towerCenterZ],
       rot: [0, Math.PI * 0.5, 0],
     }),
-    pointedArch(12.0, 15.5, 0.85, 'woolworthCarvedStone', {
-      pos: [28.45, 155.0, -20.2],
+    pointedArch(9.2, 16.5, 0.75, 'woolworthCarvedStone', {
+      pos: [34.65, 157.0, towerCenterZ],
       rot: [0, -Math.PI * 0.5, 0],
     }),
   );
   children.push(
-    child(flyingButtress, [37.0, 154.6, -12.4], undefined, 1.05),
-    child(flyingButtress, [37.0, 154.6, -28.0], [0, Math.PI, 0], 1.05),
-    child(flyingButtress, [45.2, 154.6, -20.2], [0, Math.PI * 0.5, 0], 1.05),
-    child(flyingButtress, [28.8, 154.6, -20.2], [0, -Math.PI * 0.5, 0], 1.05),
+    child(flyingButtress, [towerCenterX, 156.6, -17.7], undefined, 0.48),
+    child(flyingButtress, [towerCenterX, 156.6, -29.5], [0, Math.PI, 0], 0.48),
+    child(flyingButtress, [46.6, 156.6, towerCenterZ], [0, Math.PI * 0.5, 0], 0.48),
+    child(flyingButtress, [34.8, 156.6, towerCenterZ], [0, -Math.PI * 0.5, 0], 0.48),
   );
 
-  // Floors 51–53 Octagonal Belvedere Crown + Four Tall Corner Tourelles & Guardians
+  // Floors 51–53 Octagonal Belvedere Crown + Four Tall Corner Tourelles & Guardians (y = 176..188m)
   parts.push(
-    cylinder(8.2, 8.6, 12.0, 8, 'woolworthIvory', {
-      pos: [37.0, 178.0, -20.2],
+    cylinder(6.2, 6.6, 12.0, 8, 'woolworthIvory', {
+      pos: [towerCenterX, 182.0, towerCenterZ],
       rot: [0, Math.PI * 0.125, 0],
     }),
-    cylinder(8.9, 8.9, 1.4, 8, 'woolworthCarvedStone', {
-      pos: [37.0, 184.2, -20.2],
+    cylinder(6.9, 6.9, 1.4, 8, 'woolworthCarvedStone', {
+      pos: [towerCenterX, 188.2, towerCenterZ],
       rot: [0, Math.PI * 0.125, 0],
     }),
   );
   for (let i = 0; i < 8; i += 1) {
     const theta = (i / 8) * Math.PI * 2;
     parts.push(
-      box([1.8, 7.6, 0.5], 'woolworthCobaltGold', {
-        pos: [37.0 + Math.sin(theta) * 7.85, 178.0, -20.2 + Math.cos(theta) * 7.85],
+      box([1.45, 7.6, 0.45], 'woolworthCobaltGold', {
+        pos: [towerCenterX + Math.sin(theta) * 6.0, 182.0, towerCenterZ + Math.cos(theta) * 6.0],
         rot: [0, theta, 0],
       }),
     );
   }
   const corners52: readonly [number, number, number][] = [
-    [29.2, -12.4, -Math.PI * 0.25],
-    [44.8, -12.4, Math.PI * 0.25],
-    [29.2, -28.0, -Math.PI * 0.75],
-    [44.8, -28.0, Math.PI * 0.75],
+    [35.2, -18.1, -Math.PI * 0.25],
+    [46.2, -18.1, Math.PI * 0.25],
+    [35.2, -29.1, -Math.PI * 0.75],
+    [46.2, -29.1, Math.PI * 0.75],
   ];
   for (const [cx, cz, cornerYaw] of corners52) {
     children.push(
-      child(tallPinnacle, [cx, 172.0, cz], undefined, 1.45),
-      child(gargoyle, [cx, 183.5, cz], [0, cornerYaw, 0], 2.3),
+      child(tallPinnacle, [cx, 176.0, cz], undefined, 1.32),
+      child(gargoyle, [cx, 187.5, cz], [0, cornerYaw, 0], 2.0),
     );
   }
 
   // =========================================================================
-  // 5. THREE-TIER VERDIGRIS & GOLD-LEAF SPIRE CROWN (y = 184..230m)
+  // 5. THREE-TIER VERDIGRIS & GOLD-LEAF SPIRE CROWN (y = 188..232.5m)
   // =========================================================================
   parts.push(
-    // Tier 1 steep 4-sided pyramid with gilded cresting bands
-    cone(10.8, 26.0, 4, 'woolworthVerdigrisGold', {
-      pos: [37.0, 197.5, -20.2],
+    cone(8.6, 25.0, 4, 'woolworthVerdigrisGold', {
+      pos: [towerCenterX, 201.0, towerCenterZ],
       rot: [0, Math.PI * 0.25, 0],
     }),
-    // Tier 2 glowing octagonal observation lantern + mullions
-    cylinder(3.4, 3.8, 6.2, 8, 'woolworthLanternGlow', {
-      pos: [37.0, 211.8, -20.2],
+    cylinder(2.9, 3.3, 6.0, 8, 'woolworthLanternGlow', {
+      pos: [towerCenterX, 214.8, towerCenterZ],
       rot: [0, Math.PI * 0.125, 0],
     }),
-    cone(4.1, 10.5, 8, 'woolworthVerdigrisGold', {
-      pos: [37.0, 220.0, -20.2],
+    cone(3.6, 10.0, 8, 'woolworthVerdigrisGold', {
+      pos: [towerCenterX, 222.5, towerCenterZ],
       rot: [0, Math.PI * 0.125, 0],
     }),
-    // Tier 3 gold-leaf summit needle & orb finial
-    cylinder(0.22, 0.75, 5.5, 6, 'goldAccent', { pos: [37.0, 227.5, -20.2] }),
-    octahedron(0.75, 'goldAccent', { pos: [37.0, 230.4, -20.2] }),
+    cylinder(0.2, 0.65, 5.2, 6, 'goldAccent', { pos: [towerCenterX, 229.8, towerCenterZ] }),
+    octahedron(0.7, 'goldAccent', { pos: [towerCenterX, 232.5, towerCenterZ] }),
   );
 
   // Projecting gabled spire dormers + Tier 2 lantern ribs around the 4 cardinal faces
   const dormerAngles = [0, Math.PI * 0.5, Math.PI, -Math.PI * 0.5];
   for (const angle of dormerAngles) {
     parts.push(
-      pointedArch(3.4, 5.8, 2.2, 'woolworthCarvedStone', {
-        pos: [37.0 + Math.sin(angle) * 5.8, 187.0, -20.2 + Math.cos(angle) * 5.8],
+      pointedArch(3.0, 5.2, 1.9, 'woolworthCarvedStone', {
+        pos: [towerCenterX + Math.sin(angle) * 4.7, 190.6, towerCenterZ + Math.cos(angle) * 4.7],
         rot: [0, angle, 0],
       }),
-      trianglePrism(3.4, 3.6, 2.4, 'woolworthVerdigrisGold', {
-        pos: [37.0 + Math.sin(angle) * 4.5, 192.4, -20.2 + Math.cos(angle) * 4.5],
+      trianglePrism(3.0, 3.2, 2.0, 'woolworthVerdigrisGold', {
+        pos: [towerCenterX + Math.sin(angle) * 3.6, 195.4, towerCenterZ + Math.cos(angle) * 3.6],
         rot: [0, angle, 0],
       }),
     );
@@ -386,8 +576,8 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
   for (let i = 0; i < 8; i += 1) {
     const theta = (i / 8) * Math.PI * 2 + Math.PI * 0.125;
     parts.push(
-      box([0.42, 6.4, 0.42], 'woolworthIvory', {
-        pos: [37.0 + Math.sin(theta) * 3.65, 211.8, -20.2 + Math.cos(theta) * 3.65],
+      box([0.36, 6.2, 0.36], 'woolworthIvory', {
+        pos: [towerCenterX + Math.sin(theta) * 3.15, 214.8, towerCenterZ + Math.cos(theta) * 3.15],
       }),
     );
   }
@@ -395,9 +585,18 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
   return {
     name: 'Woolworth_Building',
     parts,
-    colliders: [collider([31.0, 12.0, -20.2], [17.0, 12.0, 10.2])],
+    colliders: [
+      // South Wing (x in [14.0, 48.0], z in [-18.0, -10.0])
+      collider([31.0, 12.0, -14.0], [17.0, 12.0, 4.0]),
+      // East Central Spine / Broadway frontage (x in [33.4, 48.0], z in [-37.2, -10.0])
+      collider([towerCenterX, 12.0, towerCenterZ], [7.3, 12.0, 13.6]),
+      // North Wing (x in [14.0, 48.0], z in [-37.2, -29.2])
+      collider([31.0, 12.0, -33.2], [17.0, 12.0, 4.0]),
+      // Low 2-story Skylit Staircase Hall inside West Light Court (x in [14.4, 33.4], z in [-29.2, -18.0])
+      collider([23.9, 4.0, towerCenterZ], [9.5, 4.0, 5.6]),
+    ],
     lights: [pointLight([37.0, 6.2, -8.2], 0xffcc7a, 16, 22, 1.35)],
-    halos: [halo([37.0, 230.4, -20.2], [5.8, 5.8], 0xffe09c, 0.68)],
+    halos: [halo([towerCenterX, 232.5, towerCenterZ], [5.8, 5.8], 0xffe09c, 0.68)],
     children,
   };
 }
