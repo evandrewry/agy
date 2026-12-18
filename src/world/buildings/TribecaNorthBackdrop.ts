@@ -16,152 +16,138 @@ import { createCornerStreetSignBlueprint } from '@/world/prefabs/StreetSignPost'
 
 /**
  * North Side of Park Place (`z in [-67.0, -45.4]`):
- * - East of Church St (facing Public Plaza Park & Woolworth):
- *   11–15 Park Place (Park-Murray Bldg), 19 Park Place (Iris Tribeca w/ curved balconies),
- *   21–23 Park Place (Cast-Iron Brick Loft), 25 Park Place (1857 White Marble Landmark),
- *   27 Park Place / 111 Church St (Charcoal Brick Loft w/ 7-band cornice & black retail bays)
- * - West of Church St:
- *   45 Park Place (43-story SOMA glass tower) & 53 Park Place / 50 Murray St (Tribeca House)
+ * Strictly 4–5 story (16.5m–20.5m) historic Tribeca store-and-loft facades west of 250 Broadway
+ * so ONLY 250 Broadway sits tall on Broadway and the sky through Public Plaza Park remains wide open
+ * for 33 Thomas Street (AT&T Long Lines) & 56 Leonard Street (The Jenga Building).
  */
 function createParkPlaceNorthRowBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
 
-  // 1. 11–15 PARK PLACE (Park-Murray Building, 1927, 64m: x in [-5.4..15.8], z in [-67.0..-45.4])
+  // 1. 11–15 PARK PLACE (Low-Rise Commercial Loft: x in [-4.0..+15.8], H = 18.6m, z in [-67.0..-45.4])
   parts.push(
-    box([21.2, 11.2, 21.6], 'parkRowLimestone', {
-      pos: [5.2, 5.6, -56.2],
+    box([19.8, 5.2, 21.4], 'parkRowLimestone', {
+      pos: [5.9, 2.6, -56.2],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([21.4, 1.3, 21.8], 'fourSeasonsGranite', { pos: [5.2, 0.65, -56.2] }),
-    box([21.6, 0.55, 22.0], 'cityHallLimestone', { pos: [5.2, 11.35, -56.2] }),
-    // Grand centered limestone entrance frame + bronze marquee sign
-    box([4.2, 6.2, 0.45], 'cityHallMarble', { pos: [5.2, 3.1, -45.28] }),
-    box([3.0, 4.6, 0.25], 'fourSeasonsLobbyGlow', { pos: [5.2, 2.5, -45.18] }),
-    box([3.8, 0.65, 0.85], 'darkMetal', { pos: [5.2, 5.2, -44.85] }),
+    box([20.0, 1.0, 21.6], 'fourSeasonsGranite', { pos: [5.9, 0.5, -56.2] }),
+    box([20.2, 0.45, 21.8], 'cityHallLimestone', { pos: [5.9, 5.3, -56.2] }),
+    // Centered limestone entrance frame + glowing lobby + bronze marquee sign
+    box([4.0, 5.2, 0.45], 'cityHallMarble', { pos: [5.9, 2.6, -45.28] }),
+    box([2.8, 4.2, 0.25], 'fourSeasonsLobbyGlow', { pos: [5.9, 2.2, -45.18] }),
+    box([3.8, 0.65, 0.85], 'darkMetal', { pos: [5.9, 4.9, -44.85] }),
     plane(
       3.5,
       0.58,
       {
         sign: {
-          label: '11 PARK PLACE',
-          subtitle: 'PARK-MURRAY BLDG',
+          label: '11–15 PARK PLACE',
+          subtitle: 'TRIBECA LOFTS',
           bg: '#1c1a17',
           fg: '#f2dfb8',
           finish: SIGN_FINISH.marquee,
         },
       },
-      { pos: [5.2, 5.2, -44.41] },
+      { pos: [5.9, 4.9, -44.41] },
     ),
-    // Main warm buff-brick & limestone shaft + Art Deco setbacks (y = 11.4..64m)
-    box([21.0, 36.6, 21.0], 'parkMurrayFacade', {
-      pos: [5.2, 29.7, -56.2],
+    // Upper 4-story buff-masonry commercial loft shaft + corner piers + classical cornice
+    box([19.8, 12.6, 21.2], 'parkMurrayFacade', {
+      pos: [5.9, 11.7, -56.2],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([1.1, 37.0, 21.3], 'parkRowLimestone', { pos: [-4.8, 29.9, -56.2] }),
-    box([1.1, 37.0, 21.3], 'parkRowLimestone', { pos: [15.2, 29.9, -56.2] }),
-    box([21.4, 0.85, 21.4], 'parkRowLimestone', { pos: [5.2, 48.2, -56.2] }),
-    box([17.6, 9.0, 17.6], 'parkMurrayFacade', { pos: [5.2, 52.8, -56.2], castShadow: true }),
-    box([14.0, 6.8, 14.2], 'parkRowLimestone', { pos: [5.2, 60.6, -56.2] }),
+    box([1.1, 12.8, 21.5], 'parkRowLimestone', { pos: [-3.6, 11.8, -56.2] }),
+    box([1.1, 12.8, 21.5], 'parkRowLimestone', { pos: [15.4, 11.8, -56.2] }),
+    box([20.4, 0.9, 22.0], 'parkRowLimestone', { pos: [5.9, 18.2, -56.2] }),
   );
-  // Glowing Park Place ground-floor retail storefronts, crisp glazed upper bays & awnings at 11–15 Park Place
-  for (const sx of [-3.4, -0.4, 2.0, 8.4, 11.0, 13.8]) {
+  // 6 glowing Park Place ground-floor retail storefronts & canopies at 11–15 Park Place
+  for (const sx of [-2.4, 0.2, 2.8, 9.0, 11.6, 14.2]) {
     parts.push(
-      box([2.2, 3.8, 0.25], 'fourSeasonsLobbyGlow', { pos: [sx, 2.4, -45.32] }),
-      box([0.14, 4.0, 0.28], 'darkMetal', { pos: [sx - 1.12, 2.4, -45.28] }),
-      box([0.14, 4.0, 0.28], 'darkMetal', { pos: [sx + 1.12, 2.4, -45.28] }),
-      box([2.1, 2.4, 0.22], 'fourSeasonsLobbyGlow', { pos: [sx, 6.6, -45.34] }),
-      box([2.05, 2.35, 0.12], 'fourSeasonsGlass', { pos: [sx, 6.6, -45.26] }),
-      box([2.2, 0.26, 0.34], 'cityHallMarble', { pos: [sx, 5.3, -45.24] }),
-      box([2.1, 2.2, 0.22], 'fourSeasonsLobbyGlow', { pos: [sx, 9.5, -45.34] }),
-      box([2.05, 2.15, 0.12], 'fourSeasonsGlass', { pos: [sx, 9.5, -45.26] }),
-      box([0.18, 5.2, 0.28], 'parkRowLimestone', { pos: [sx, 8.0, -45.2] }),
+      box([2.1, 3.6, 0.25], 'fourSeasonsLobbyGlow', { pos: [sx, 2.25, -45.36] }),
+      box([0.14, 3.8, 0.28], 'darkMetal', { pos: [sx - 1.08, 2.25, -45.32] }),
+      box([0.14, 3.8, 0.28], 'darkMetal', { pos: [sx + 1.08, 2.25, -45.32] }),
     );
   }
-  for (const ax of [-2.0, 12.2]) {
+  for (const ax of [-1.1, 12.9]) {
     parts.push(
       box([5.0, 0.55, 1.35], 'fourSeasonsAwning', {
-        pos: [ax, 4.1, -44.68],
+        pos: [ax, 4.0, -44.68],
         rot: [0.34, 0, 0],
       }),
     );
   }
 
-  // 2. 19 PARK PLACE (Iris Tribeca, 2022, 84m: x in [-13.8..-5.6], z in [-67.0..-45.4])
+  // 2. 17–19 PARK PLACE (4–5 Story Historic Limestone & Cast-Iron Loft: x in [-14.2..-4.2], H = 16.6m)
   parts.push(
-    box([8.2, 7.6, 21.4], 'javitsDarkGranite', {
-      pos: [-9.7, 3.8, -56.2],
+    box([10.0, 4.6, 21.4], 'javitsDarkGranite', {
+      pos: [-9.2, 2.3, -56.2],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([6.6, 6.2, 0.28], 'fourSeasonsLobbyGlow', { pos: [-9.7, 3.4, -45.4] }),
-    box([0.18, 6.4, 0.32], 'darkMetal', { pos: [-11.8, 3.4, -45.35] }),
-    box([0.18, 6.4, 0.32], 'darkMetal', { pos: [-7.6, 3.4, -45.35] }),
+    box([8.4, 3.5, 0.26], 'fourSeasonsLobbyGlow', { pos: [-9.2, 2.1, -45.4] }),
+    box([10.0, 11.2, 21.4], 'parkRowLimestone', {
+      pos: [-9.2, 10.2, -56.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.65, 11.4, 21.7], 'cityHallLimestone', { pos: [-13.9, 10.3, -56.2] }),
+    box([0.65, 11.4, 21.7], 'cityHallLimestone', { pos: [-4.5, 10.3, -56.2] }),
+    box([10.3, 0.35, 21.8], 'cityHallMarble', { pos: [-9.2, 4.65, -56.2] }),
+    box([10.4, 0.85, 21.8], 'darkMetal', { pos: [-9.2, 16.2, -56.2] }),
     plane(
       2.6,
       0.52,
       { sign: { label: '19 PARK PLACE', bg: '#16181c', fg: '#e8e2d5' } },
-      { pos: [-9.7, 7.0, -45.26] },
+      { pos: [-9.2, 4.9, -45.28] },
     ),
-    box([8.0, 66.4, 21.0], 'irisBronzeGlass', {
-      pos: [-9.7, 40.8, -56.2],
-      castShadow: true,
-      receiveShadow: true,
-    }),
-    box([6.4, 10.0, 15.8], 'irisBronzeGlass', { pos: [-9.7, 79.0, -56.2], castShadow: true }),
-    box([6.6, 0.8, 16.0], 'cityHallMarble', { pos: [-9.7, 84.2, -56.2] }),
   );
-  // Signature cantilevered curved balconies along the south Park Place facade of 19 Park Place
-  for (let by = 11.6; by <= 71.0; by += 4.6) {
-    parts.push(
-      cylinder(2.55, 2.55, 0.32, 10, 'cityHallMarble', {
-        pos: [-9.7, by, -45.45],
-        scale: [1.0, 1.0, 0.56],
-        castShadow: true,
-      }),
-      cylinder(2.6, 2.6, 0.95, 10, 'darkMetal', {
-        pos: [-9.7, by + 0.58, -45.45],
-        scale: [1.0, 1.0, 0.56],
-        openEnded: true,
-      }),
-    );
+  for (const mx of [-12.0, -9.2, -6.4]) {
+    parts.push(box([0.16, 3.7, 0.3], 'darkMetal', { pos: [mx, 2.1, -45.34] }));
+  }
+  for (const wx of [-11.8, -9.2, -6.6]) {
+    for (const wy of [7.1, 10.2, 13.3]) {
+      parts.push(
+        box([1.75, 2.1, 0.2], 'fourSeasonsLobbyGlow', { pos: [wx, wy, -45.42] }),
+        box([1.68, 2.02, 0.1], 'fourSeasonsGlass', { pos: [wx, wy, -45.34] }),
+        box([1.85, 0.18, 0.26], 'cityHallMarble', { pos: [wx, wy - 1.08, -45.32] }),
+      );
+    }
   }
 
-  // 3. 21–23 PARK PLACE (Historic Brick & Cast-Iron Loft, 20.5m: x in [-22.4..-14.0])
+  // 3. 21–23 PARK PLACE (Historic Red-Brick & Cast-Iron Loft, 17.5m: x in [-22.4..-14.4])
   parts.push(
-    box([8.4, 4.6, 21.4], 'castIron', {
-      pos: [-18.2, 2.3, -56.2],
+    box([8.0, 4.6, 21.4], 'castIron', {
+      pos: [-18.4, 2.3, -56.2],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([7.0, 3.3, 0.25], 'fourSeasonsLobbyGlow', { pos: [-18.2, 2.0, -45.4] }),
-    box([7.6, 0.5, 1.2], 'darkMetal', { pos: [-18.2, 3.9, -44.8], rot: [0.3, 0, 0] }),
-    box([8.4, 15.2, 21.4], 'parkRowRedBrick', {
-      pos: [-18.2, 12.2, -56.2],
+    box([6.8, 3.3, 0.25], 'fourSeasonsLobbyGlow', { pos: [-18.4, 2.0, -45.4] }),
+    box([7.4, 0.5, 1.2], 'darkMetal', { pos: [-18.4, 3.9, -44.8], rot: [0.3, 0, 0] }),
+    box([8.0, 12.2, 21.4], 'parkRowRedBrick', {
+      pos: [-18.4, 10.7, -56.2],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([8.7, 0.9, 21.8], 'darkMetal', { pos: [-18.2, 20.1, -56.2] }),
+    box([8.4, 0.85, 21.8], 'darkMetal', { pos: [-18.4, 17.15, -56.2] }),
   );
-  for (const cx of [-22.1, -19.5, -16.9, -14.3]) {
+  for (const cx of [-22.1, -19.6, -17.2, -14.7]) {
     parts.push(cylinder(0.16, 0.19, 4.3, 6, 'castIron', { pos: [cx, 2.15, -45.3] }));
   }
 
-  // 4. 25 PARK PLACE (1857 Tuckahoe White Marble Landmark, 20.2m: x in [-32.4..-22.6])
+  // 4. 25 PARK PLACE (1857 Tuckahoe White Marble Landmark, 19.2m: x in [-32.4..-22.6])
   parts.push(
     box([9.8, 4.5, 21.4], 'cityHallMarble', {
       pos: [-27.5, 2.25, -56.2],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([9.8, 14.9, 21.4], 'tweedMarbleFacade', {
-      pos: [-27.5, 11.95, -56.2],
+    box([9.8, 13.9, 21.4], 'tweedMarbleFacade', {
+      pos: [-27.5, 11.45, -56.2],
       castShadow: true,
       receiveShadow: true,
     }),
     box([10.1, 0.55, 21.8], 'cityHallMarble', { pos: [-27.5, 4.6, -56.2] }),
-    box([10.3, 1.05, 22.0], 'cityHallMarble', { pos: [-27.5, 19.75, -56.2] }),
+    box([10.3, 0.95, 22.0], 'cityHallMarble', { pos: [-27.5, 18.85, -56.2] }),
     plane(
       3.0,
       0.56,
@@ -176,7 +162,7 @@ function createParkPlaceNorthRowBlueprint(): Blueprint {
     );
   }
   for (const px of [-32.15, -29.8, -25.2, -22.85]) {
-    parts.push(box([0.38, 15.0, 0.3], 'cityHallMarble', { pos: [px, 12.1, -45.38] }));
+    parts.push(box([0.38, 14.0, 0.3], 'cityHallMarble', { pos: [px, 11.6, -45.38] }));
   }
 
   // 5. 27 PARK PLACE / 111 CHURCH ST (NE Corner Charcoal Brick Loft, 19.2m: x in [-46.0..-32.6])
@@ -218,57 +204,60 @@ function createParkPlaceNorthRowBlueprint(): Blueprint {
     parts.push(cylinder(0.18, 0.2, 4.6, 6, 'castIron', { pos: [colX, 2.3, -45.22] }));
   }
 
-  // 6. NW CORNER OF CHURCH & PARK PLACE: Low Historic Corner Loft (26m, keeping 101 Warren St clear)
+  // 6. 35–41 PARK PLACE (NW Corner of Church & Park Place: 5-story brick loft, H = 19.5m)
   parts.push(
-    box([15.5, 4.8, 20.5], 'javitsDarkGranite', {
-      pos: [-77.75, 2.4, -56.25],
+    box([15.5, 4.6, 20.5], 'javitsDarkGranite', {
+      pos: [-77.75, 2.3, -56.25],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([0.26, 3.6, 16.5], 'fourSeasonsLobbyGlow', { pos: [-69.92, 2.1, -56.25] }),
-    box([12.0, 3.6, 0.26], 'fourSeasonsLobbyGlow', { pos: [-77.75, 2.1, -45.92] }),
-    box([15.5, 20.4, 20.5], 'parkRowRedBrick', {
-      pos: [-77.75, 15.0, -56.25],
+    box([0.26, 3.4, 16.5], 'fourSeasonsLobbyGlow', { pos: [-69.92, 2.1, -56.25] }),
+    box([12.0, 3.4, 0.26], 'fourSeasonsLobbyGlow', { pos: [-77.75, 2.1, -45.92] }),
+    box([15.5, 14.0, 20.5], 'parkRowRedBrick', {
+      pos: [-77.75, 11.6, -56.25],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([15.9, 1.0, 20.9], 'parkRowLimestone', { pos: [-77.75, 25.6, -56.25] }),
+    box([15.9, 0.9, 20.9], 'parkRowLimestone', { pos: [-77.75, 19.05, -56.25] }),
   );
 
-  // 7. 45 PARK PLACE (43-story slender glass tower mid-block W of Church St, 168m: x in [-101..-87])
+  // 7. 45–49 PARK PLACE (Mid-block W of Church St: 5-story historic marble/limestone loft, H = 18.2m)
   parts.push(
-    box([14.0, 14.0, 18.0], 'cityHallLimestone', {
-      pos: [-94.0, 7.0, -55.0],
+    box([15.5, 4.6, 20.5], 'cityHallMarble', {
+      pos: [-93.75, 2.3, -56.25],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([12.0, 7.6, 0.28], 'fourSeasonsLobbyGlow', { pos: [-94.0, 5.0, -45.9] }),
-    // Staggered glass shaft tiers + pale slab bands up to 168m
-    box([13.4, 68.0, 16.4], 'irisBronzeGlass', { pos: [-94.0, 48.0, -55.0], castShadow: true }),
-    box([12.2, 46.0, 14.8], 'jengaGlassFacade', { pos: [-93.6, 105.0, -54.8], castShadow: true }),
-    box([10.8, 36.0, 13.0], 'irisBronzeGlass', { pos: [-93.2, 146.0, -54.6], castShadow: true }),
-    box([11.2, 4.4, 13.4], 'jengaConcreteSlab', { pos: [-93.2, 166.2, -54.6] }),
-    box([7.6, 3.8, 9.2], 'javitsDarkGranite', { pos: [-93.2, 170.3, -54.6] }),
+    box([12.4, 3.4, 0.26], 'fourSeasonsLobbyGlow', { pos: [-93.75, 2.0, -45.92] }),
+    box([15.5, 12.8, 20.5], 'tweedMarbleFacade', {
+      pos: [-93.75, 11.0, -56.25],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([15.9, 0.85, 20.9], 'darkMetal', { pos: [-93.75, 17.8, -56.25] }),
   );
-  for (const slabY of [14.4, 38.0, 62.0, 82.2, 106.0, 128.2, 150.0]) {
-    parts.push(box([13.8, 0.7, 16.8], 'jengaConcreteSlab', { pos: [-93.8, slabY, -55.0] }));
+  for (const mx of [-98.4, -95.3, -92.2, -89.1]) {
+    parts.push(box([0.2, 3.6, 0.3], 'darkMetal', { pos: [mx, 2.0, -45.88] }));
   }
 
-  // 8. 53 PARK PLACE / 50 MURRAY ST (Tribeca House: x in [-128..-102], z in [-66.8..-45.8])
+  // 8. 51–55 PARK PLACE (W of 49 Park Pl: 5-story buff-masonry loft keeping 101 Warren clean, H = 20.5m)
   parts.push(
-    box([26.0, 40.0, 10.6], 'parkMurrayFacade', {
-      pos: [-115.0, 20.0, -51.1],
+    box([26.0, 4.8, 20.5], 'parkRowLimestone', {
+      pos: [-115.0, 2.4, -56.25],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([26.4, 1.4, 11.0], 'parkRowLimestone', { pos: [-115.0, 40.7, -51.1] }),
-    box([26.0, 64.0, 11.2], 'parkRowArtDeco', {
-      pos: [-115.0, 32.0, -61.2],
+    box([22.0, 3.5, 0.26], 'fourSeasonsLobbyGlow', { pos: [-115.0, 2.1, -45.92] }),
+    box([26.0, 14.8, 20.5], 'parkMurrayFacade', {
+      pos: [-115.0, 12.2, -56.25],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([26.4, 1.6, 11.6], 'parkRowLimestone', { pos: [-115.0, 64.8, -61.2] }),
+    box([26.4, 0.95, 20.9], 'parkRowLimestone', { pos: [-115.0, 20.05, -56.25] }),
   );
+  for (const mx of [-123.5, -119.2, -115.0, -110.8, -106.5]) {
+    parts.push(box([0.22, 3.7, 0.3], 'darkMetal', { pos: [mx, 2.1, -45.88] }));
+  }
 
   return {
     name: 'Park_Place_North_Facades',
@@ -277,9 +266,10 @@ function createParkPlaceNorthRowBlueprint(): Blueprint {
 }
 
 /**
- * North Church Street & West Tribeca Cross-Street Corridor (z = -45 to -290):
+ * North Church Street & West Tribeca Cross-Street Corridor (z = -45 to -365):
  * Continuous Church St sidewalks, granite curbs, lane dashes, extended west cross streets,
- * 125 Church St / 25 Murray, 30 Warren St, and low-rise historic Tribeca lofts.
+ * 125 Church St / 25 Murray, trimmed 30 Warren St, and low-rise historic Tribeca lofts
+ * extending all the way past 56 Leonard Street.
  */
 function createChurchWarrenCorridorBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
@@ -287,7 +277,7 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
   const streetLamp = createStreetLampBlueprint();
   const oliveTree = createRetroTreeBlueprint('olive');
 
-  // Church St north curb/sidewalk block spans between Park Pl (-45.2) and Leonard St (-287.5)
+  // Church St north curb/sidewalk block spans between Park Pl (-45.2) and Leonard St (-357.0)
   const churchBlockSpans: readonly [number, number][] = [
     [-67.2, -45.2],
     [-97.2, -75.2],
@@ -296,7 +286,9 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
     [-193.5, -169.0],
     [-219.5, -199.5],
     [-252.0, -225.5],
-    [-284.0, -259.0],
+    [-291.0, -259.0],
+    [-324.0, -297.0],
+    [-357.0, -330.0],
   ];
 
   for (const [z0, z1] of churchBlockSpans) {
@@ -311,8 +303,8 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
     children.push(child(streetLamp, [-47.2, 0, z1 - 2.6], [0, Math.PI * 0.5, 0]));
   }
 
-  // White lane dashes up Church St centerline (x = -58.0) from Barclay (-8) to Leonard (-285)
-  for (let z = -8.0; z >= -285.0; z -= 6.5) {
+  // White lane dashes up Church St centerline (x = -58.0) from Barclay (-8) to Leonard (-362)
+  for (let z = -8.0; z >= -362.0; z -= 6.5) {
     parts.push(box([0.16, 0.014, 2.6], 'roadPaintWhite', { pos: [-58.0, 0.007, z] }));
   }
 
@@ -334,12 +326,14 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
     );
   }
 
-  // Northern Tribeca east-west streets: Duane (-196.5), Thomas (-222.5), Worth (-255.5), Leonard (-287.5)
+  // Northern Tribeca east-west streets: Duane, Thomas, Worth, Catharine Ln, Franklin/White & Leonard St
   const northernCrossStreets: readonly [number, number][] = [
     [-199.5, -193.5],
     [-225.5, -219.5],
     [-259.0, -252.0],
-    [-290.5, -284.0],
+    [-297.0, -291.0],
+    [-330.0, -324.0],
+    [-364.0, -357.0],
   ];
   for (const [z0, z1] of northernCrossStreets) {
     const cz = (z0 + z1) * 0.5;
@@ -364,7 +358,7 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
       { street: 'WARREN ST', ave: 'CHURCH ST', pos: [-47.2, 0, -104.4] },
       { street: 'CHAMBERS ST', ave: 'CHURCH ST', pos: [-47.2, 0, -136.4] },
       { street: 'THOMAS ST', ave: 'CHURCH ST', pos: [-47.2, 0, -225.2] },
-      { street: 'LEONARD ST', ave: 'CHURCH ST', pos: [-69.2, 0, -284.4] },
+      { street: 'LEONARD ST', ave: 'CHURCH ST', pos: [-69.2, 0, -356.5] },
       { street: 'WARREN ST', ave: 'W BROADWAY', pos: [-99.2, 0, -104.4] },
     ];
   for (const s of signs) {
@@ -388,30 +382,30 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
     box([38.0, 1.0, 21.7], 'parkRowLimestone', { pos: [-27.25, 23.0, -86.2] }),
   );
 
-  // 30 WARREN STREET (Church between Warren & Chambers: x in [-46..-22], z in [-126.8..-105.4], 44m)
+  // 30 WARREN STREET (Church between Warren & Chambers: x in [-46..-22], z in [-126.8..-105.4], 34m)
   parts.push(
-    box([24.0, 6.4, 21.4], 'javitsDarkGranite', {
-      pos: [-34.0, 3.2, -116.1],
+    box([24.0, 5.6, 21.4], 'javitsDarkGranite', {
+      pos: [-34.0, 2.8, -116.1],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([0.28, 4.8, 17.6], 'fourSeasonsLobbyGlow', { pos: [-46.06, 2.7, -116.1] }),
-    box([19.6, 4.8, 0.28], 'fourSeasonsLobbyGlow', { pos: [-34.0, 2.7, -105.36] }),
-    box([23.6, 29.0, 21.0], 'cityHallLimestone', {
-      pos: [-34.0, 20.9, -116.1],
+    box([0.28, 4.2, 17.6], 'fourSeasonsLobbyGlow', { pos: [-46.06, 2.5, -116.1] }),
+    box([19.6, 4.2, 0.28], 'fourSeasonsLobbyGlow', { pos: [-34.0, 2.5, -105.36] }),
+    box([23.6, 22.4, 21.0], 'cityHallLimestone', {
+      pos: [-34.0, 16.8, -116.1],
       castShadow: true,
       receiveShadow: true,
     }),
     // Signature extruded modern glass box cantilevered at upper Church/Chambers corner
-    box([12.8, 9.2, 13.8], 'irisBronzeGlass', { pos: [-41.0, 39.8, -119.6], castShadow: true }),
-    box([13.2, 0.85, 14.2], 'darkMetal', { pos: [-41.0, 44.6, -119.6] }),
-    box([22.0, 6.0, 19.6], 'parkRowLimestone', { pos: [-33.6, 38.4, -115.6] }),
+    box([12.8, 5.6, 13.8], 'irisBronzeGlass', { pos: [-41.0, 30.8, -119.6], castShadow: true }),
+    box([13.2, 0.7, 14.2], 'darkMetal', { pos: [-41.0, 33.95, -119.6] }),
+    box([22.0, 2.8, 19.6], 'parkRowLimestone', { pos: [-33.6, 29.4, -115.6] }),
   );
   // Extruded vertical limestone fins + setback roof terrace tree on 30 Warren
   for (const fz of [-124.0, -119.0, -114.0, -109.0]) {
-    parts.push(box([0.75, 29.4, 0.75], 'cityHallMarble', { pos: [-46.0, 21.0, fz] }));
+    parts.push(box([0.75, 22.8, 0.75], 'cityHallMarble', { pos: [-46.0, 17.0, fz] }));
   }
-  children.push(child(oliveTree, [-26.0, 41.4, -110.0], undefined, 0.78));
+  children.push(child(oliveTree, [-26.0, 30.8, -110.0], undefined, 0.78));
 
   // 50–55 WARREN ST / 120–122 CHAMBERS (Mid-block Italianate Marble & Red Brick Loft: x in [-21.5..-8.5])
   parts.push(
@@ -423,7 +417,7 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
     box([13.4, 0.9, 21.6], 'darkMetal', { pos: [-15.0, 21.95, -116.1] }),
   );
 
-  // West Church St historic Tribeca framing blocks + East Church low lofts south of Thomas St
+  // West & East Church St low-rise historic Tribeca lofts (keeps 33 Thomas & 56 Leonard completely visible!)
   const lowLofts: readonly {
     pos: readonly [number, number, number];
     size: readonly [number, number, number];
@@ -431,16 +425,22 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
   }[] = [
     // Murray -> Warren (W of Church St)
     { pos: [-84.0, 12.0, -86.2], size: [26.0, 24.0, 21.0], mat: 'parkRowRedBrick' },
-    // 108 Chambers (SW corner of Chambers & Church)
-    { pos: [-84.0, 18.0, -116.1], size: [26.0, 36.0, 21.2], mat: 'broadwayBeauxArtsMarble' },
+    // 108 Chambers (SW corner of Chambers & Church, trimmed to 26m)
+    { pos: [-84.0, 13.0, -116.1], size: [26.0, 26.0, 21.2], mat: 'broadwayBeauxArtsMarble' },
     { pos: [-114.0, 13.0, -116.1], size: [28.0, 26.0, 21.0], mat: 'parkRowRedBrick' },
     // Chambers -> Reade (W of Church St)
     { pos: [-84.0, 12.5, -149.6], size: [26.0, 25.0, 23.2], mat: 'parkRowLimestone' },
-    // Reade -> Thomas low historic Tribeca roofs (keeps 33 Thomas & 56 Leonard completely visible!)
+    // Reade -> Thomas low historic Tribeca roofs
     { pos: [-26.0, 11.5, -181.2], size: [38.0, 23.0, 22.8], mat: 'tweedMarbleFacade' },
     { pos: [-26.0, 12.5, -209.5], size: [38.0, 25.0, 18.8], mat: 'parkRowRedBrick' },
     { pos: [-84.0, 12.0, -181.2], size: [26.0, 24.0, 22.8], mat: 'parkRowRedBrick' },
     { pos: [-84.0, 13.0, -210.0], size: [26.0, 26.0, 18.8], mat: 'parkRowLimestone' },
+    // Worth -> Leonard low historic Tribeca blocks framing Church St north to 56 Leonard
+    { pos: [-84.0, 11.0, -275.0], size: [26.0, 22.0, 26.0], mat: 'parkRowRedBrick' },
+    { pos: [-26.0, 10.5, -275.0], size: [38.0, 21.0, 26.0], mat: 'parkRowLimestone' },
+    { pos: [-84.0, 11.0, -310.5], size: [26.0, 22.0, 24.0], mat: 'tweedMarbleFacade' },
+    { pos: [-26.0, 11.0, -310.5], size: [38.0, 22.0, 24.0], mat: 'parkRowRedBrick' },
+    { pos: [-26.0, 11.0, -343.5], size: [38.0, 22.0, 24.0], mat: 'parkRowLimestone' },
   ];
   for (const loft of lowLofts) {
     parts.push(
@@ -580,17 +580,17 @@ function create101WarrenTowerBlueprint(): Blueprint {
 }
 
 /**
- * 33 Thomas Street (AT&T Long Lines Building, John Carl Warnecke, 1974, 174m):
- * Iconic windowless Brutalist monolithic fortress on east side of Church St (`x in [-46..-4], z in [-252..-226]`):
+ * 33 Thomas Street (AT&T Long Lines Building, John Carl Warnecke, 1974, 178m):
+ * Iconic windowless Brutalist monolithic fortress mid-block east of Church St (`[-17, 0, -239]`):
  * - Flame-treated pinkish-grey Swedish granite precast concrete cladding (zero emissive windows)
- * - 6 monumental full-height projecting ventilation & stairwell shafts
- * - Matte-black horizontal air-intake louver galleries at the 10th (y = 58..68m) & 29th (y = 148..162m) floors
+ * - 8 monumental full-height projecting ventilation & stairwell shafts
+ * - Matte-black horizontal air-intake louver galleries at the 10th (y = 58..68m) & 29th (y = 148..164m) floors
  */
 function createAttLongLinesBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [
-    // Windowless main fortress shaft (38 x 22 x 168m)
-    box([38.0, 168.0, 22.0], 'attLongLinesGranite', {
-      pos: [0, 84.0, 0],
+    // Windowless main fortress shaft (38 x 22 x 172m)
+    box([38.0, 172.0, 22.0], 'attLongLinesGranite', {
+      pos: [0, 86.0, 0],
       castShadow: true,
       receiveShadow: true,
     }),
@@ -614,30 +614,30 @@ function createAttLongLinesBlueprint(): Blueprint {
       },
       { pos: [-20.55, 6.6, 0], rot: [0, -Math.PI * 0.5, 0] },
     ),
-    // Recessed 10th-floor (y = 58..68m) & 29th-floor (y = 148..162m) matte-black ventilation louver belts
+    // Recessed 10th-floor (y = 58..68m) & 29th-floor (y = 148..164m) matte-black ventilation louver belts
     box([38.6, 10.0, 22.6], 'attLouverDark', { pos: [0, 63.0, 0] }),
-    box([38.6, 14.0, 22.6], 'attLouverDark', { pos: [0, 155.0, 0] }),
+    box([38.6, 16.0, 22.6], 'attLouverDark', { pos: [0, 156.0, 0] }),
     // Slanted concrete drip hoods capping the louver galleries & top parapet
     box([39.4, 1.8, 23.4], 'attLongLinesGranite', { pos: [0, 68.8, 0] }),
-    box([39.4, 2.0, 23.4], 'attLongLinesGranite', { pos: [0, 162.8, 0] }),
-    box([40.0, 3.2, 23.6], 'attLongLinesGranite', { pos: [0, 169.6, 0] }),
+    box([39.4, 2.0, 23.4], 'attLongLinesGranite', { pos: [0, 165.0, 0] }),
+    box([40.0, 3.2, 23.6], 'attLongLinesGranite', { pos: [0, 173.6, 0] }),
   ];
 
-  // 4 Massive Full-Height Projecting Corner Bastions (y = 0..174m) + 2 Central Mid-Wall Towers + West/East Spine Shafts
+  // 4 Massive Full-Height Projecting Corner Bastions (y = 0..178m) + 2 Central Mid-Wall Towers + West/East Spine Shafts
   const shafts: readonly {
     pos: readonly [number, number, number];
     size: readonly [number, number, number];
   }[] = [
-    { pos: [-17.4, 87.0, 9.6], size: [7.2, 174.0, 6.8] },
-    { pos: [17.4, 87.0, 9.6], size: [7.2, 174.0, 6.8] },
-    { pos: [-17.4, 87.0, -9.6], size: [7.2, 174.0, 6.8] },
-    { pos: [17.4, 87.0, -9.6], size: [7.2, 174.0, 6.8] },
+    { pos: [-17.4, 89.0, 9.6], size: [7.2, 178.0, 6.8] },
+    { pos: [17.4, 89.0, 9.6], size: [7.2, 178.0, 6.8] },
+    { pos: [-17.4, 89.0, -9.6], size: [7.2, 178.0, 6.8] },
+    { pos: [17.4, 89.0, -9.6], size: [7.2, 178.0, 6.8] },
     // Central south & north projecting shafts (creating triple-bay louver pockets on broad elevations)
-    { pos: [0.0, 87.0, 11.4], size: [8.0, 174.0, 4.4] },
-    { pos: [0.0, 87.0, -11.4], size: [8.0, 174.0, 4.4] },
+    { pos: [0.0, 89.0, 11.4], size: [8.0, 178.0, 4.4] },
+    { pos: [0.0, 89.0, -11.4], size: [8.0, 178.0, 4.4] },
     // Central west (Church St) & east projecting spine shafts
-    { pos: [-19.6, 87.0, 0.0], size: [4.2, 174.0, 7.6] },
-    { pos: [19.6, 87.0, 0.0], size: [4.2, 174.0, 7.6] },
+    { pos: [-19.6, 89.0, 0.0], size: [4.2, 178.0, 7.6] },
+    { pos: [19.6, 89.0, 0.0], size: [4.2, 178.0, 7.6] },
   ];
 
   for (const s of shafts) {
@@ -648,16 +648,16 @@ function createAttLongLinesBlueprint(): Blueprint {
         receiveShadow: true,
       }),
       box([s.size[0] + 0.5, 1.4, s.size[2] + 0.5], 'cityHallLimestone', {
-        pos: [s.pos[0], 174.2, s.pos[2]],
+        pos: [s.pos[0], 178.2, s.pos[2]],
       }),
     );
   }
 
   // Rooftop air-handling bulkhead + red aviation obstruction warning lights
   parts.push(
-    box([26.0, 4.6, 12.0], 'attLouverDark', { pos: [0, 172.3, 0] }),
-    box([0.55, 0.7, 0.55], 'brooklynBridgeBeacon', { pos: [-17.4, 175.2, 9.6] }),
-    box([0.55, 0.7, 0.55], 'brooklynBridgeBeacon', { pos: [17.4, 175.2, -9.6] }),
+    box([26.0, 4.6, 12.0], 'attLouverDark', { pos: [0, 176.3, 0] }),
+    box([0.55, 0.7, 0.55], 'brooklynBridgeBeacon', { pos: [-17.4, 179.2, 9.6] }),
+    box([0.55, 0.7, 0.55], 'brooklynBridgeBeacon', { pos: [17.4, 179.2, -9.6] }),
   );
 
   return {
@@ -667,34 +667,34 @@ function createAttLongLinesBlueprint(): Blueprint {
 }
 
 /**
- * 56 Leonard Street ("The Jenga Building", Herzog & de Meuron, 2017, 242m):
- * SW corner of Church St & Leonard St (`x in [-94..-70], z in [-284..-260]`):
+ * 56 Leonard Street ("The Jenga Building", Herzog & de Meuron, 2017, ~270m):
+ * SW corner of Church St & Leonard St (`[-79.5, 0, -345.0]`):
  * Double-height sculpted base with Anish Kapoor chrome Bean sculpture,
  * alternating cantilevered lower & mid glass bays with crisp white exposed concrete floor plates,
- * and 11 dramatically shifting cantilevered penthouse "Jenga" blocks.
+ * and 11 dramatically shifting cantilevered penthouse "Jenga" blocks clearly visible through Public Plaza Park.
  */
 function create56LeonardJengaBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [
     // Double-height sleek black granite & illuminated glass lobby podium (y = 0..11m)
-    box([22.0, 11.0, 22.0], 'javitsDarkGranite', {
+    box([23.0, 11.0, 23.0], 'javitsDarkGranite', {
       pos: [0, 5.5, 0],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([20.0, 7.6, 20.6], 'fourSeasonsLobbyGlow', { pos: [1.2, 4.6, 0.8] }),
-    box([23.6, 1.3, 23.6], 'jengaConcreteSlab', { pos: [0.6, 11.6, 0.4] }),
+    box([21.0, 7.6, 21.6], 'fourSeasonsLobbyGlow', { pos: [1.2, 4.6, 0.8] }),
+    box([24.6, 1.3, 24.6], 'jengaConcreteSlab', { pos: [0.6, 11.6, 0.4] }),
     // Anish Kapoor mirror-stainless "Bean" sculpture squeezed under the NE corner overhang
     dodecahedron(2.0, 'plazaSteelRod', {
-      pos: [10.4, 2.0, -9.8],
+      pos: [11.0, 2.0, -10.4],
       scale: [1.2, 0.9, 1.35],
     }),
     dodecahedron(1.75, 'plazaSteelRod', {
-      pos: [9.0, 1.75, -10.8],
+      pos: [9.6, 1.75, -11.4],
       scale: [1.15, 0.85, 1.25],
     }),
   ];
 
-  // Lower shifting 7 stories (5 offset blocks: y = 12..42m)
+  // Lower shifting 7 stories (5 offset blocks: y = 12.2..46.2m)
   const lowerTiers: readonly {
     dx: number;
     dz: number;
@@ -702,11 +702,11 @@ function create56LeonardJengaBlueprint(): Blueprint {
     h: number;
     d: number;
   }[] = [
-    { dx: 1.4, dz: 1.0, w: 20.0, h: 5.8, d: 19.6 },
-    { dx: -1.6, dz: -0.8, w: 19.6, h: 6.0, d: 19.2 },
-    { dx: 1.8, dz: -1.2, w: 19.0, h: 6.0, d: 19.0 },
-    { dx: -1.2, dz: 1.4, w: 18.6, h: 6.0, d: 18.6 },
-    { dx: 1.2, dz: -1.0, w: 18.2, h: 6.2, d: 18.2 },
+    { dx: 1.4, dz: 1.0, w: 21.2, h: 5.9, d: 20.6 },
+    { dx: -1.6, dz: -0.8, w: 20.6, h: 6.1, d: 20.0 },
+    { dx: 1.8, dz: -1.2, w: 20.0, h: 6.1, d: 19.8 },
+    { dx: -1.2, dz: 1.4, w: 19.6, h: 6.1, d: 19.4 },
+    { dx: 1.2, dz: -1.0, w: 19.2, h: 6.3, d: 19.0 },
   ];
   let curY = 12.2;
   for (const tier of lowerTiers) {
@@ -723,26 +723,26 @@ function create56LeonardJengaBlueprint(): Blueprint {
     curY += tier.h + 0.7;
   }
 
-  // Alternating A/B cantilevered mid-shaft (y = 45.7..166.7m)
-  const midFloors = 16;
-  const midFloorH = 7.5;
+  // Alternating A/B cantilevered mid-shaft (y = 46.2..182.2m)
+  const midFloors = 17;
+  const midFloorH = 8.0;
   for (let i = 0; i < midFloors; i += 1) {
     const shiftSign = i % 2 === 0 ? 1 : -1;
-    const dx = shiftSign * 2.1;
-    const dz = (i % 3 === 0 ? 1 : -1) * 1.4;
+    const dx = shiftSign * 2.2;
+    const dz = (i % 3 === 0 ? 1 : -1) * 1.5;
     parts.push(
-      box([16.8, midFloorH - 0.65, 16.4], 'jengaGlassFacade', {
-        pos: [dx, curY + (midFloorH - 0.65) * 0.5, dz],
+      box([18.6, midFloorH - 0.75, 18.0], 'jengaGlassFacade', {
+        pos: [dx, curY + (midFloorH - 0.75) * 0.5, dz],
         castShadow: true,
       }),
-      box([17.8, 0.65, 17.4], 'jengaConcreteSlab', {
-        pos: [dx, curY + midFloorH - 0.32, dz],
+      box([19.6, 0.75, 19.0], 'jengaConcreteSlab', {
+        pos: [dx, curY + midFloorH - 0.375, dz],
       }),
     );
     curY += midFloorH;
   }
 
-  // Top 11 iconic dramatic "Jenga" cantilevered penthouse sky-houses (y = 166..242m)
+  // Top 11 iconic dramatic "Jenga" cantilevered penthouse sky-houses (y = 182..266.8m)
   const penthouseCantilevers: readonly {
     dx: number;
     dz: number;
@@ -750,38 +750,38 @@ function create56LeonardJengaBlueprint(): Blueprint {
     h: number;
     d: number;
   }[] = [
-    { dx: -4.2, dz: 3.4, w: 19.6, h: 6.4, d: 18.0 },
-    { dx: 4.8, dz: -3.2, w: 20.4, h: 6.4, d: 17.6 },
-    { dx: -2.8, dz: -4.8, w: 17.8, h: 6.5, d: 19.8 },
-    { dx: 5.2, dz: 2.6, w: 21.0, h: 6.4, d: 16.4 },
-    { dx: -5.4, dz: 1.8, w: 19.8, h: 6.4, d: 17.0 },
-    { dx: 2.4, dz: -4.4, w: 16.8, h: 6.5, d: 19.2 },
-    { dx: -4.6, dz: 3.8, w: 18.6, h: 6.6, d: 16.8 },
-    { dx: 4.2, dz: -2.2, w: 17.6, h: 6.6, d: 16.4 },
-    { dx: -3.2, dz: -3.8, w: 16.0, h: 6.6, d: 17.2 },
-    { dx: 3.8, dz: 2.4, w: 16.4, h: 6.8, d: 15.6 },
-    { dx: -1.2, dz: -0.8, w: 14.4, h: 7.2, d: 14.8 },
+    { dx: -4.4, dz: 3.4, w: 22.0, h: 7.4, d: 19.4 },
+    { dx: 5.0, dz: -3.2, w: 22.8, h: 7.5, d: 19.0 },
+    { dx: -3.2, dz: -4.8, w: 20.0, h: 7.6, d: 21.4 },
+    { dx: 5.6, dz: 2.6, w: 23.0, h: 7.5, d: 18.2 },
+    { dx: -5.8, dz: 1.8, w: 22.0, h: 7.6, d: 18.8 },
+    { dx: 2.8, dz: -4.4, w: 19.2, h: 7.6, d: 20.8 },
+    { dx: -5.0, dz: 3.8, w: 21.2, h: 7.8, d: 18.4 },
+    { dx: 4.6, dz: -2.2, w: 20.0, h: 7.8, d: 18.0 },
+    { dx: -3.6, dz: -3.8, w: 18.6, h: 7.8, d: 18.8 },
+    { dx: 4.0, dz: 2.4, w: 18.8, h: 7.9, d: 17.6 },
+    { dx: -1.4, dz: -0.8, w: 17.5, h: 8.1, d: 16.8 },
   ];
 
   for (const p of penthouseCantilevers) {
-    const bodyH = p.h - 0.85;
+    const bodyH = p.h - 1.0;
     parts.push(
       box([p.w, bodyH, p.d], 'jengaGlassFacade', {
         pos: [p.dx, curY + bodyH * 0.5, p.dz],
         castShadow: true,
         receiveShadow: true,
       }),
-      box([p.w + 1.2, 0.85, p.d + 1.2], 'jengaConcreteSlab', {
-        pos: [p.dx, curY + bodyH + 0.425, p.dz],
+      box([p.w + 1.4, 1.0, p.d + 1.4], 'jengaConcreteSlab', {
+        pos: [p.dx, curY + bodyH + 0.5, p.dz],
       }),
     );
     curY += p.h;
   }
 
-  // Sculptural stepped glass parapet crown & aviation obstruction beacon at ~243m
+  // Sculptural stepped glass parapet crown & aviation obstruction beacon at ~270m
   parts.push(
-    box([10.4, 3.2, 10.6], 'jengaConcreteSlab', { pos: [-1.2, curY + 1.6, -0.8] }),
-    box([0.6, 0.75, 0.6], 'brooklynBridgeBeacon', { pos: [-1.2, curY + 3.6, -0.8] }),
+    box([11.6, 3.6, 11.6], 'jengaConcreteSlab', { pos: [-1.4, curY + 1.8, -0.8] }),
+    box([0.65, 0.85, 0.65], 'brooklynBridgeBeacon', { pos: [-1.4, curY + 4.0, -0.8] }),
   );
 
   return {
@@ -792,11 +792,11 @@ function create56LeonardJengaBlueprint(): Blueprint {
 
 /**
  * Northern Tribeca & Church Street Backdrop Ensemble:
- * - Park Place North Row (11–15, 19, 21–23, 25, 27 Park Place & 45 Park Place / 53 Park Place)
- * - Church St North Extension, 125 Church St, 30 Warren St & Tribeca Lofts
+ * - Park Place North Row: low-rise 4–5 story historic lofts (11–15, 17–19, 21–23, 25, 27, 35–55 Park Place)
+ * - Church St North Extension, 125 Church St, trimmed 30 Warren St & low Tribeca Lofts
  * - 101 Warren Street (35-story SOM limestone grid + Whole Foods podium + pine terrace)
- * - 33 Thomas Street (AT&T Long Lines windowless Brutalist fortress)
- * - 56 Leonard Street (The Jenga Building with Anish Kapoor Bean sculpture)
+ * - 33 Thomas Street (AT&T Long Lines windowless Brutalist fortress at [-17, 0, -239])
+ * - 56 Leonard Street (The Jenga Building with Anish Kapoor Bean sculpture at [-79.5, 0, -345])
  */
 export function createTribecaNorthBackdropBlueprint(): Blueprint {
   return {
@@ -805,8 +805,8 @@ export function createTribecaNorthBackdropBlueprint(): Blueprint {
       child(createParkPlaceNorthRowBlueprint(), [0, 0, 0]),
       child(createChurchWarrenCorridorBlueprint(), [0, 0, 0]),
       child(create101WarrenTowerBlueprint(), [-126.0, 0, -86.2]),
-      child(createAttLongLinesBlueprint(), [-25.0, 0, -239.0]),
-      child(create56LeonardJengaBlueprint(), [-82.0, 0, -272.0]),
+      child(createAttLongLinesBlueprint(), [-17.0, 0, -239.0]),
+      child(create56LeonardJengaBlueprint(), [-79.5, 0, -345.0]),
     ],
   };
 }

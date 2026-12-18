@@ -38,7 +38,7 @@ export const barclayExteriorLevel: LevelDefinition = {
   sky: {
     backgroundColor: 0x524b59,
     fogColor: 0x6d616b,
-    fogDensity: 0.0028,
+    fogDensity: 0.0023,
     domeRadius: 640,
     usePixelSkyDome: true,
   },

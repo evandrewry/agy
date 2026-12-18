@@ -289,9 +289,9 @@ export function createCivicEastMaterials(t: ResourceTracker) {
       }),
     parkMurrayFacade: () =>
       new THREE.MeshStandardMaterial({
-        map: createParkMurrayFacadeTexture(t, 4, 9),
+        map: createParkMurrayFacadeTexture(t, 4, 3),
         emissive: 0xffcf82,
-        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 8, 907, 3, 7),
+        emissiveMap: createTowerWindowEmissiveTexture(t, 4, 4, 907, 3, 3),
         emissiveIntensity: 0.6,
         roughness: 0.76,
         metalness: 0.05,
@@ -339,9 +339,9 @@ export function createCivicEastMaterials(t: ResourceTracker) {
       }),
     jengaGlassFacade: () =>
       new THREE.MeshStandardMaterial({
-        map: createJengaGlassFacadeTexture(t, 5, 6),
+        map: createJengaGlassFacadeTexture(t, 4, 2),
         emissive: 0xffe0a8,
-        emissiveMap: createTowerWindowEmissiveTexture(t, 6, 6, 953, 5, 5),
+        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 2, 953, 4, 2),
         emissiveIntensity: 0.68,
         roughness: 0.36,
         metalness: 0.42,

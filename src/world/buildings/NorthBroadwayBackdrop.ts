@@ -333,13 +333,13 @@ export function createNorthBroadwayBackdropBlueprint(): Blueprint {
     size: readonly [number, number, number];
     mat: 'parkRowRedBrick' | 'parkRowLimestone' | 'tweedMarbleFacade' | 'broadwayBeauxArtsMarble';
   }[] = [
-    // Murray St / Warren St mid-block Tribeca loft west of Home Life
-    { pos: [6.0, 17.0, -86.2], size: [24.0, 34.0, 21.0], mat: 'tweedMarbleFacade' },
-    // Warren St / Chambers St mid-block cast-iron & limestone loft west of 270 Broadway
-    { pos: [4.0, 20.0, -116.2], size: [24.0, 40.0, 21.0], mat: 'broadwayBeauxArtsMarble' },
-    // Chambers St / Reade St north Tribeca streetwall
-    { pos: [4.0, 18.0, -149.5], size: [24.0, 36.0, 23.0], mat: 'parkRowLimestone' },
-    { pos: [-24.0, 15.0, -149.5], size: [28.0, 30.0, 23.0], mat: 'parkRowRedBrick' },
+    // Murray St / Warren St mid-block Tribeca loft west of Home Life (22m low-rise)
+    { pos: [6.0, 11.0, -86.2], size: [24.0, 22.0, 21.0], mat: 'tweedMarbleFacade' },
+    // Warren St / Chambers St mid-block cast-iron & limestone loft west of 270 Broadway (24m)
+    { pos: [4.0, 12.0, -116.2], size: [24.0, 24.0, 21.0], mat: 'broadwayBeauxArtsMarble' },
+    // Chambers St / Reade St north Tribeca streetwall (24m / 23m low-rise)
+    { pos: [4.0, 12.0, -149.5], size: [24.0, 24.0, 23.0], mat: 'parkRowLimestone' },
+    { pos: [-24.0, 11.5, -149.5], size: [28.0, 23.0, 23.0], mat: 'parkRowRedBrick' },
   ];
 
   for (const loft of sideStreetLofts) {

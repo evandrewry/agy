@@ -471,6 +471,32 @@ describe('WorldArchitecture', () => {
       expect(hit!.distance).toBeGreaterThan(check.min);
       expect(hit!.distance).toBeLessThan(check.max);
     }
+
+    // Barclay Street looking north through Public Plaza Park: unobstructed sky sightlines to 33 Thomas & 56 Leonard
+    built.root.updateMatrixWorld(true);
+    const sightRaycaster = new THREE.Raycaster();
+    sightRaycaster.camera = new THREE.PerspectiveCamera();
+    const barclayOrigin = new THREE.Vector3(0.0, 2.5, 4.0);
+
+    sightRaycaster.far = 350.0;
+    sightRaycaster.set(
+      barclayOrigin,
+      new THREE.Vector3(-17.0, 155.0, -239.0).sub(barclayOrigin).normalize(),
+    );
+    const longLinesHit = sightRaycaster.intersectObject(built.root, true)[0];
+    expect(longLinesHit).toBeDefined();
+    expect(longLinesHit.distance).toBeGreaterThan(255.0);
+    expect(longLinesHit.distance).toBeLessThan(295.0);
+
+    sightRaycaster.far = 450.0;
+    sightRaycaster.set(
+      barclayOrigin,
+      new THREE.Vector3(-79.5, 225.0, -345.0).sub(barclayOrigin).normalize(),
+    );
+    const jengaHit = sightRaycaster.intersectObject(built.root, true)[0];
+    expect(jengaHit).toBeDefined();
+    expect(jengaHit.distance).toBeGreaterThan(390.0);
+    expect(jengaHit.distance).toBeLessThan(435.0);
   });
 
   it('builds and caches pointedArch geometry with valid vertex and UV buffers', () => {
@@ -713,7 +739,7 @@ describe('WorldArchitecture', () => {
     }
   });
 
-  it('models TribecaNorthBackdrop with open Church & Warren cross streets, Park Place north row, 101 Warren, 33 Thomas, and cantilevered 56 Leonard', async () => {
+  it('models TribecaNorthBackdrop with open Church & Warren cross streets, low-rise Park Place north row, 101 Warren, 33 Thomas, and cantilevered 56 Leonard', async () => {
     const { createTribecaNorthBackdropBlueprint } =
       await import('@/world/buildings/TribecaNorthBackdrop');
     tracker = new ResourceTracker();
@@ -726,24 +752,30 @@ describe('WorldArchitecture', () => {
     const dirWest = new THREE.Vector3(-1, 0, 0);
     const dirNorth = new THREE.Vector3(0, 0, -1);
 
-    // 1. Open cross streets (Park Place, Murray, Warren, Chambers) & open Church St corridor (x = -58)
+    // 1. Open cross streets (Park Place, Murray, Warren, Chambers) & open Church St corridor (x = -58 up to z = -355)
     raycaster.far = 140.0;
     for (const cz of [-41.2, -71.2, -101.2, -132.2]) {
       raycaster.set(new THREE.Vector3(-20.0, 10.0, cz), dirWest);
       expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
     }
-    raycaster.far = 265.0;
+    raycaster.far = 335.0;
     raycaster.set(new THREE.Vector3(-58.0, 10.0, -20.0), dirNorth);
     expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
 
-    // 2. Park Place North Row (11 Park Pl, 19 Park Pl, 25 Park Pl, 27 Park Pl, 45 Park Pl)
+    // 2. Park Place North Row is strictly low-rise (<= 22m) west of 250 Broadway
     raycaster.far = 25.0;
-    for (const px of [5.2, -9.7, -27.5, -39.3, -78.0]) {
+    const parkPlaceSamples = [5.2, -9.2, -18.4, -27.5, -39.3, -77.75, -93.75, -115.0];
+    for (const px of parkPlaceSamples) {
       raycaster.set(new THREE.Vector3(px, 13.0, -30.0), dirNorth);
       const hit = raycaster.intersectObject(built.root, true)[0];
       expect(hit).toBeDefined();
       expect(hit.distance).toBeGreaterThan(14.5);
       expect(hit.distance).toBeLessThan(17.5);
+    }
+    raycaster.far = 38.0;
+    for (const px of parkPlaceSamples) {
+      raycaster.set(new THREE.Vector3(px, 26.0, -30.0), dirNorth);
+      expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
     }
 
     // 3. 101 Warren Street (50m wide Jura limestone grid tower at [-126, 0, -86.2])
@@ -756,9 +788,9 @@ describe('WorldArchitecture', () => {
       expect(warrenHit.distance).toBeLessThan(20.0);
     }
 
-    // 4. 33 Thomas Street (AT&T Long Lines windowless monolith & shafts at [-25, 0, -239])
+    // 4. 33 Thomas Street (AT&T Long Lines windowless monolith & shafts at [-17, 0, -239])
     raycaster.far = 35.0;
-    for (const ax of [-42.4, -25.0, -7.6]) {
+    for (const ax of [-34.4, -17.0, 0.4]) {
       raycaster.set(new THREE.Vector3(ax, 150.0, -210.0), dirNorth);
       const attHit = raycaster.intersectObject(built.root, true)[0];
       expect(attHit).toBeDefined();
@@ -766,20 +798,20 @@ describe('WorldArchitecture', () => {
       expect(attHit.distance).toBeLessThan(18.5);
     }
 
-    // 5. 56 Leonard Street (Jenga Building cantilevered upper tiers & 236m penthouse at [-82, 0, -272])
-    raycaster.far = 45.0;
-    raycaster.set(new THREE.Vector3(-82.0, 168.5, -240.0), dirNorth);
+    // 5. 56 Leonard Street (Jenga Building cantilevered upper tiers & >260m penthouse at [-79.5, 0, -345])
+    raycaster.far = 55.0;
+    raycaster.set(new THREE.Vector3(-79.5, 185.0, -310.0), dirNorth);
     const tierAHit = raycaster.intersectObject(built.root, true)[0];
-    raycaster.set(new THREE.Vector3(-82.0, 181.0, -240.0), dirNorth);
+    raycaster.set(new THREE.Vector3(-79.5, 193.0, -310.0), dirNorth);
     const tierBHit = raycaster.intersectObject(built.root, true)[0];
     expect(tierAHit).toBeDefined();
     expect(tierBHit).toBeDefined();
     expect(Math.abs(tierBHit.distance - tierAHit.distance)).toBeGreaterThan(2.0);
 
-    raycaster.set(new THREE.Vector3(-83.0, 236.0, -240.0), dirNorth);
+    raycaster.set(new THREE.Vector3(-80.9, 262.0, -310.0), dirNorth);
     const jengaTopHit = raycaster.intersectObject(built.root, true)[0];
     expect(jengaTopHit).toBeDefined();
     expect(jengaTopHit.distance).toBeGreaterThan(20.0);
-    expect(jengaTopHit.distance).toBeLessThan(30.0);
+    expect(jengaTopHit.distance).toBeLessThan(35.0);
   });
 });
