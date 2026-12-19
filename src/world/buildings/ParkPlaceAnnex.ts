@@ -7,6 +7,7 @@ import {
   type MeshPartSpec,
   PART_TAG,
   plane,
+  propCollider,
 } from '@/world/core/Blueprint';
 
 /**
@@ -230,6 +231,11 @@ export function createParkPlaceAnnexBlueprint(): Blueprint {
       collider([13.65, 6.0, -16.75], [0.35, 6.0, 6.75]),
       collider([11.2, 7.8, -16.75], [2.1, 4.2, 6.75]),
       collider([10.5, 6.0, -30.35], [3.5, 6.0, 6.85]),
+      propCollider([9.38, 0.58, -10.45], [0.2, 0.58, 0.2]),
+      propCollider([8.95, 0.53, -9.8], [0.12, 0.53, 0.12]),
+      propCollider([13.45, 0.53, -9.8], [0.12, 0.53, 0.12]),
+      propCollider([8.6, 0.53, -37.4], [0.12, 0.53, 0.12]),
+      propCollider([12.4, 0.53, -37.4], [0.12, 0.53, 0.12]),
     ],
     children: [
       child(gateArm, [9.38, 0.92, -10.45], undefined, undefined, PART_TAG.woolworthGarageGateArm),

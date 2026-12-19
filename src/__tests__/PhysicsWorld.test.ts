@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
+import { COLLISION_GROUPS, initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
 
 describe('PhysicsWorld', () => {
   let physics: PhysicsWorld | null = null;
@@ -42,5 +42,52 @@ describe('PhysicsWorld', () => {
     expect(hit).not.toBeNull();
     expect(hit?.collider.handle).toBe(wall.collider.handle);
     expect(hit?.distance).toBeCloseTo(4.5, 2);
+  });
+
+  it('blocks character movement on prop colliders while letting cameraRay ignore props', async () => {
+    const rapier = await initRapier();
+    physics = new PhysicsWorld(rapier);
+
+    physics.createStaticBox({ x: 0, y: -0.5, z: 0 }, { x: 10, y: 0.5, z: 10 });
+    const prop = physics.createStaticBox(
+      { x: 0, y: 1.0, z: -2.0 },
+      { x: 0.25, y: 1.0, z: 0.25 },
+      undefined,
+      COLLISION_GROUPS.prop,
+    );
+    const wall = physics.createStaticBox(
+      { x: 0, y: 2.0, z: -5.0 },
+      { x: 2.0, y: 2.0, z: 0.5 },
+      undefined,
+      COLLISION_GROUPS.world,
+    );
+    const player = physics.createKinematicCapsule({ x: 0, y: 1.0, z: 0 }, 0.36, 0.28);
+    const controller = physics.createCharacterController(0.02);
+    physics.step(0);
+
+    // Kinematic character controller stops short of the prop collider.
+    controller.computeColliderMovement(player.collider, { x: 0, y: 0, z: -3.0 });
+    const resolved = controller.computedMovement();
+    expect(Math.abs(resolved.z)).toBeLessThan(1.55);
+
+    // Default raycast strikes the prop collider.
+    const defaultHit = physics.castRay(
+      { x: 0, y: 1.0, z: 0 },
+      { x: 0, y: 0, z: -1 },
+      10,
+      player.collider,
+    );
+    expect(defaultHit?.collider.handle).toBe(prop.collider.handle);
+
+    // Camera raycast ignores props and hits the solid world wall behind it.
+    const cameraHit = physics.castRay(
+      { x: 0, y: 1.0, z: 0 },
+      { x: 0, y: 0, z: -1 },
+      10,
+      player.collider,
+      COLLISION_GROUPS.cameraRay,
+    );
+    expect(cameraHit?.collider.handle).toBe(wall.collider.handle);
+    expect(cameraHit?.distance).toBeCloseTo(4.5, 2);
   });
 });

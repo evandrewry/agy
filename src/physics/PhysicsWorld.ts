@@ -12,6 +12,22 @@ export async function initRapier(): Promise<typeof RAPIER> {
   return rapierPromise;
 }
 
+export const COLLISION_GROUP = {
+  world: 0x0001,
+  prop: 0x0002,
+  all: 0xffff,
+} as const;
+
+export function makeInteractionGroups(membership: number, filter: number): number {
+  return (((membership & 0xffff) << 16) | (filter & 0xffff)) >>> 0;
+}
+
+export const COLLISION_GROUPS = {
+  world: makeInteractionGroups(COLLISION_GROUP.world, COLLISION_GROUP.all),
+  prop: makeInteractionGroups(COLLISION_GROUP.prop, COLLISION_GROUP.all),
+  cameraRay: makeInteractionGroups(COLLISION_GROUP.all, COLLISION_GROUP.world),
+} as const;
+
 export interface DynamicBodyOptions {
   density?: number;
   friction?: number;
@@ -79,6 +95,7 @@ export class PhysicsWorld {
     position: Vector3Like,
     halfExtents: Vector3Like,
     rotationEuler?: Vector3Like,
+    collisionGroups: number = COLLISION_GROUPS.world,
   ): { body: RAPIER.RigidBody; collider: RAPIER.Collider } {
     const bodyDesc = this.rapier.RigidBodyDesc.fixed().setTranslation(
       position.x,
@@ -98,7 +115,9 @@ export class PhysicsWorld {
       halfExtents.x,
       halfExtents.y,
       halfExtents.z,
-    ).setFriction(0.7);
+    )
+      .setFriction(0.7)
+      .setCollisionGroups(collisionGroups);
     const collider = this.world.createCollider(colliderDesc, body);
     return { body, collider };
   }
@@ -174,6 +193,7 @@ export class PhysicsWorld {
     direction: Vector3Like,
     maxDistance: number,
     excludeCollider?: RAPIER.Collider,
+    filterGroups?: number,
   ): RaycastHit | null {
     const len = Math.hypot(direction.x, direction.y, direction.z);
     if (len < 1e-6 || maxDistance <= 0) return null;
@@ -184,7 +204,14 @@ export class PhysicsWorld {
       z: direction.z / len,
     });
 
-    const hit = this.world.castRay(ray, maxDistance, true, undefined, undefined, excludeCollider);
+    const hit = this.world.castRay(
+      ray,
+      maxDistance,
+      true,
+      undefined,
+      filterGroups,
+      excludeCollider,
+    );
     if (!hit) return null;
 
     return {

@@ -1,4 +1,11 @@
-import { type Blueprint, box, cone, cylinder, type MeshPartSpec } from '@/world/core/Blueprint';
+import {
+  type Blueprint,
+  box,
+  cone,
+  cylinder,
+  type MeshPartSpec,
+  propCollider,
+} from '@/world/core/Blueprint';
 
 /**
  * White 8-petal flower-style round cafe table + Bertoia wire patio chairs for Public Plaza Park.
@@ -40,6 +47,11 @@ export function createPlazaBistroSetBlueprint(): Blueprint {
   return {
     name: 'Plaza_BistroSet',
     parts,
+    colliders: [
+      propCollider([0, 0.38, 0], [0.42, 0.38, 0.42]),
+      propCollider([0.74, 0.42, 0], [0.28, 0.42, 0.26]),
+      propCollider([-0.74, 0.42, 0], [0.28, 0.42, 0.26]),
+    ],
   };
 }
 
@@ -58,6 +70,10 @@ export function createCutCafeUnitBlueprint(): Blueprint {
       cylinder(0.035, 0.035, 2.35, 6, 'barclayBronze', { pos: [0, 1.35, 0] }),
       cone(1.15, 0.45, 7, 'fourSeasonsUmbrella', { pos: [0, 2.55, 0] }),
       cylinder(0.42, 0.42, 0.05, 8, 'fourSeasonsTableWhite', { pos: [0, 0.92, 0] }),
+    ],
+    colliders: [
+      propCollider([0, 0.55, 1.1], [1.1, 0.55, 0.33]),
+      propCollider([0, 0.5, 0], [0.42, 0.5, 0.42]),
     ],
   };
 }

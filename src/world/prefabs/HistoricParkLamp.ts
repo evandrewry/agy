@@ -1,4 +1,12 @@
-import { type Blueprint, box, cone, cylinder, halo, octahedron } from '@/world/core/Blueprint';
+import {
+  type Blueprint,
+  box,
+  cone,
+  cylinder,
+  halo,
+  octahedron,
+  propCollider,
+} from '@/world/core/Blueprint';
 
 /**
  * Historic NYC Parks cast-iron pedestrian post lamp with amber octagon lantern and warm pixel halo.
@@ -16,6 +24,7 @@ export function createHistoricParkLampBlueprint(): Blueprint {
       octahedron(0.2, 'lampBulb', { pos: [0, 3.22, 0] }),
       cone(0.28, 0.24, 6, 'castIron', { pos: [0, 3.48, 0] }),
     ],
+    colliders: [propCollider([0, 1.75, 0], [0.22, 1.75, 0.22])],
     halos: [halo([0, 3.22, 0], [1.65, 1.65], 0xffcc7a, 0.56)],
   };
 }

@@ -11,6 +11,7 @@ import {
   type MeshPartSpec,
   plane,
   pointLight,
+  propCollider,
   SIGN_FINISH,
 } from '@/world/core/Blueprint';
 import {
@@ -239,6 +240,8 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     collider([-8.95, 0.46, 0.2], [0.42, 0.46, 1.35]),
     collider([-4.8, 2.6, -3.02], [0.18, 2.6, 0.34]),
     collider([-4.8, 2.6, 3.42], [0.18, 2.6, 0.34]),
+    propCollider([-8.8, 0.45, -2.35], [0.3, 0.45, 0.3]),
+    propCollider([-8.8, 0.45, 2.75], [0.3, 0.45, 0.3]),
   );
 
   // NORTH REAR ROSSO ALICANTE ELEVATOR HALL (z = -4.6..-11.8): filigree bronze doors + red "L" indicators

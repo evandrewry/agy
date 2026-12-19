@@ -1,7 +1,7 @@
 import type RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 
-import type { PhysicsWorld } from '@/physics/PhysicsWorld';
+import { COLLISION_GROUPS, type PhysicsWorld } from '@/physics/PhysicsWorld';
 import type {
   Blueprint,
   ColliderSpec,
@@ -252,6 +252,7 @@ export class BlueprintBuilder {
           { x: col.center[0], y: col.center[1], z: col.center[2] },
           { x: col.halfExtents[0], y: col.halfExtents[1], z: col.halfExtents[2] },
           col.rot ? { x: col.rot[0], y: col.rot[1], z: col.rot[2] } : undefined,
+          col.blocksCamera === false ? COLLISION_GROUPS.prop : COLLISION_GROUPS.world,
         ).body,
       );
     }
@@ -419,6 +420,7 @@ export class BlueprintBuilder {
       { x: _worldCenter.x, y: _worldCenter.y, z: _worldCenter.z },
       halfExtents,
       rotationEuler,
+      spec.blocksCamera === false ? COLLISION_GROUPS.prop : COLLISION_GROUPS.world,
     ).body;
   }
 

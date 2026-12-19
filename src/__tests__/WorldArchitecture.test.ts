@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PLAYER_CONFIG } from '@/config/constants';
 import { EventBus } from '@/engine/EventBus';
 import { WorldStateStore } from '@/engine/WorldStateStore';
-import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
+import { COLLISION_GROUPS, initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
 import { InteriorStreamingSystem } from '@/systems/InteriorStreamingSystem';
 import type { GameEvents } from '@/types/events';
 import {
@@ -356,12 +356,61 @@ describe('WorldArchitecture', () => {
     expect(2.0 - midFloorHit!.distance).toBeCloseTo(0.55, 1);
 
     const northFloorHit = physics.castRay(
-      { x: -1.5, y: 2.0, z: -30.2 },
+      { x: -1.5, y: 2.0, z: -29.6 },
       { x: 0, y: -1, z: 0 },
       3.0,
     );
     expect(northFloorHit).not.toBeNull();
     expect(2.0 - northFloorHit!.distance).toBeCloseTo(0.91, 1);
+
+    // Exterior prop collision checks (raycast downwards onto solid prop tops / centers)
+    const propHitPoints: readonly { label: string; x: number; y: number; z: number }[] = [
+      { label: 'streetlamp', x: -15.0, y: 4.5, z: 5.85 },
+      { label: 'street-sign', x: 46.8, y: 4.5, z: -5.85 },
+      { label: 'fire-hydrant', x: 29.5, y: 2.0, z: 5.7 },
+      { label: 'citibike-dock', x: 42.0, y: 2.0, z: -6.17 },
+      { label: 'barclay-tree', x: -21.5, y: 4.0, z: 6.25 },
+      { label: 'cityhall-tree', x: 80.0, y: 4.5, z: 4.0 },
+      { label: 'cityhall-bench', x: 77.0, y: 2.0, z: 11.5 },
+      { label: 'cityhall-lamp', x: 75.4, y: 4.5, z: 8.5 },
+      { label: 'liberty-pole', x: 90.0, y: 4.5, z: -50.0 },
+      { label: 'plaza-straight-bench', x: 5.2, y: 2.5, z: -30.8 },
+      { label: 'plaza-curved-bench', x: -8.33, y: 2.5, z: -23.8 },
+      { label: 'plaza-granite-bench', x: 5.4, y: 2.0, z: -14.0 },
+      { label: 'plaza-bistro-table', x: -1.5, y: 2.5, z: -30.6 },
+      { label: 'plaza-waste-bin', x: -4.8, y: 2.0, z: -10.5 },
+      { label: 'plaza-boom-lamp', x: -7.2, y: 4.5, z: -13.4 },
+      { label: 'plaza-drinking-fountain', x: 5.96, y: 2.5, z: -21.0 },
+      { label: 'plaza-bike-rack', x: -7.2, y: 2.5, z: -36.0 },
+      { label: 'annex-bollard', x: 8.95, y: 2.0, z: -9.8 },
+      { label: 'annex-stanchion', x: 9.38, y: 2.0, z: -10.45 },
+      { label: 'barclay-alcove-fountain', x: -12.48, y: 2.5, z: 12.1 },
+      { label: 'traffic-cone', x: -44.9, y: 2.0, z: -4.6 },
+    ];
+    for (const p of propHitPoints) {
+      const hit = physics.castRay({ x: p.x, y: p.y, z: p.z }, { x: 0, y: -1, z: 0 }, 5.0);
+      expect(hit, `expected solid collider hit on ${p.label}`).not.toBeNull();
+      expect(p.y - hit!.distance, `expected elevated top on ${p.label}`).toBeGreaterThan(0.42);
+    }
+
+    // Orbiting camera raycast ignores streetlamp prop collider and hits 10 Barclay podium wing behind it
+    const lampHitDefault = physics.castRay(
+      { x: -15.0, y: 1.5, z: 3.0 },
+      { x: 0, y: 0, z: 1 },
+      10.0,
+    );
+    expect(lampHitDefault).not.toBeNull();
+    expect(lampHitDefault!.distance).toBeLessThan(3.0);
+
+    const lampIgnoredByCamera = physics.castRay(
+      { x: -15.0, y: 1.5, z: 3.0 },
+      { x: 0, y: 0, z: 1 },
+      10.0,
+      undefined,
+      COLLISION_GROUPS.cameraRay,
+    );
+    expect(lampIgnoredByCamera).not.toBeNull();
+    expect(lampIgnoredByCamera!.distance).toBeGreaterThan(6.5);
 
     // South into 10 Barclay Colonnade from sidewalk (z = 8.0 to 12.0) must be unobstructed
     const colonnadeRay = physics.castRay({ x: 0, y: 1.0, z: 8.0 }, { x: 0, y: 0, z: 1 }, 4.0);
@@ -1188,6 +1237,34 @@ describe('WorldArchitecture', () => {
             expect(cutFloorHit).not.toBeNull();
             expect(2.0 - cutFloorHit!.distance).toBeCloseTo(0, 1);
           }
+
+          // CUT barstool & dining chair colliders
+          const barstoolHit = levelPhysics.castRay(
+            { x: -19.2, y: 2.0, z: 6.45 },
+            { x: 0, y: -1, z: 0 },
+            4.0,
+          );
+          expect(barstoolHit).not.toBeNull();
+          expect(2.0 - barstoolHit!.distance).toBeGreaterThan(0.95);
+
+          const diningChairHit = levelPhysics.castRay(
+            { x: -14.4, y: 2.0, z: -3.8 },
+            { x: 0, y: -1, z: 0 },
+            4.0,
+          );
+          expect(diningChairHit).not.toBeNull();
+          expect(2.0 - diningChairHit!.distance).toBeGreaterThan(0.5);
+        }
+
+        if (id === LEVEL_ID.barclayLobby) {
+          // West vestibule terracotta amphora urn collider
+          const urnHit = levelPhysics.castRay(
+            { x: -8.8, y: 2.0, z: -2.35 },
+            { x: 0, y: -1, z: 0 },
+            4.0,
+          );
+          expect(urnHit).not.toBeNull();
+          expect(2.0 - urnHit!.distance).toBeGreaterThan(0.8);
         }
 
         if (id === LEVEL_ID.stPetersInterior) {

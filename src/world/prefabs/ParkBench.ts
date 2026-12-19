@@ -1,4 +1,10 @@
-import { type Blueprint, box, type MeshPartSpec } from '@/world/core/Blueprint';
+import {
+  type Blueprint,
+  box,
+  type ColliderSpec,
+  type MeshPartSpec,
+  propCollider,
+} from '@/world/core/Blueprint';
 
 /**
  * Honed granite & dark slatted bench with recessed warm under-bench LED strip.
@@ -11,6 +17,7 @@ export function createParkBenchBlueprint(): Blueprint {
       box([0.58, 0.05, 2.8], 'plazaStepLight', { pos: [0, 0.36, 0] }),
       box([0.75, 0.14, 3.2], 'plazaBenchWood', { pos: [0, 0.45, 0] }),
     ],
+    colliders: [propCollider([0, 0.26, 0], [0.38, 0.26, 1.6])],
   };
 }
 
@@ -21,6 +28,7 @@ export function createParkBenchBlueprint(): Blueprint {
  */
 export function createCurvedPlazaBenchBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
+  const colliders: ColliderSpec[] = [];
   const angles = [-0.42, 0, 0.42];
   const radius = 1.65;
 
@@ -50,6 +58,13 @@ export function createCurvedPlazaBenchBlueprint(): Blueprint {
         pos: [segX + Math.cos(ang) * 0.18, 0.21, segZ + Math.sin(ang) * 0.18],
       }),
     );
+    colliders.push(
+      propCollider(
+        [segX - Math.cos(ang) * 0.04, 0.44, segZ - Math.sin(ang) * 0.04],
+        [0.3, 0.44, 0.58],
+        [0, -ang, 0],
+      ),
+    );
   }
 
   // Sculpted end armrests
@@ -68,5 +83,6 @@ export function createCurvedPlazaBenchBlueprint(): Blueprint {
   return {
     name: 'Plaza_CurvedBench',
     parts,
+    colliders,
   };
 }

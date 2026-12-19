@@ -8,6 +8,7 @@ import {
   cylinder,
   type MeshPartSpec,
   PART_TAG,
+  propCollider,
 } from '@/world/core/Blueprint';
 import { createPlazaBistroSetBlueprint } from '@/world/prefabs/BistroSet';
 import {
@@ -113,6 +114,18 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
   );
   colliders.push(
     collider([4.0, (southY + midY) * 0.5 - 0.06, -18.4], [1.6, 0.06, 1.42], [rampAngle, 0, 0]),
+    propCollider([-4.65, southY + 0.26, -19.2], [0.15, 0.26, 0.7]),
+    propCollider([1.65, southY + 0.26, -19.2], [0.15, 0.26, 0.7]),
+    propCollider(
+      [2.45, (southY + midY) * 0.5 + 0.36, -18.4],
+      [0.05, 0.36, 1.42],
+      [rampAngle, 0, 0],
+    ),
+    propCollider(
+      [5.55, (southY + midY) * 0.5 + 0.36, -18.4],
+      [0.05, 0.36, 1.42],
+      [rampAngle, 0, 0],
+    ),
   );
 
   // =========================================================================
@@ -156,6 +169,18 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
   );
   colliders.push(
     collider([-7.1, (midY + northY) * 0.5 - 0.06, -27.6], [1.5, 0.06, 1.42], [rampAngle, 0, 0]),
+    propCollider([-4.65, midY + 0.26, -28.4], [0.15, 0.26, 0.7]),
+    propCollider([1.65, midY + 0.26, -28.4], [0.15, 0.26, 0.7]),
+    propCollider(
+      [-8.55, (midY + northY) * 0.5 + 0.36, -27.6],
+      [0.05, 0.36, 1.42],
+      [rampAngle, 0, 0],
+    ),
+    propCollider(
+      [-5.65, (midY + northY) * 0.5 + 0.36, -27.6],
+      [0.05, 0.36, 1.42],
+      [rampAngle, 0, 0],
+    ),
   );
 
   // =========================================================================
@@ -286,7 +311,6 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
   treeSpots.forEach(([tx, ty, tz], idx) => {
     parts.push(box([1.3, 0.03, 1.3], 'castIron', { pos: [tx, ty + 0.015, tz] }));
     children.push(child(idx % 2 === 1 ? autumnTree : oliveTree, [tx, ty, tz], undefined, 0.92));
-    colliders.push(collider([tx, ty + 1.0, tz], [0.28, 1.0, 0.28]));
   });
 
   // White Bertoia chairs & 8-petal flower tables throughout all three thirds
@@ -316,6 +340,7 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
       receiveShadow: true,
     }),
   );
+  colliders.push(propCollider([5.4, southY + 0.23, -14.0], [0.33, 0.23, 1.8]));
 
   // Semi-circular curved under-lit slatted benches in Middle Third east & west alcoves
   const curvedBench = createCurvedPlazaBenchBlueprint();
@@ -353,6 +378,10 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
     // Bike rack hoop near North Third NW terrace
     box([0.85, 0.75, 0.06], 'plazaSteelRod', { pos: [-7.2, northY + 0.375, -36.0] }),
   );
+  colliders.push(
+    propCollider([5.96, midY + 0.48, -21.0], [0.28, 0.48, 0.18]),
+    propCollider([-7.2, northY + 0.38, -36.0], [0.44, 0.38, 0.08]),
+  );
   for (const [tx, ty, tz] of [
     [-4.8, southY, -10.5],
     [1.8, southY, -10.5],
@@ -363,6 +392,7 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
       box([0.46, 0.86, 0.46], 'darkMetal', { pos: [tx, ty + 0.43, tz], castShadow: true }),
       box([0.48, 0.08, 0.48], 'plazaSteelRod', { pos: [tx, ty + 0.88, tz] }),
     );
+    colliders.push(propCollider([tx, ty + 0.46, tz], [0.24, 0.46, 0.24]));
   }
 
   return {

@@ -4,6 +4,7 @@ import {
   dodecahedron,
   type MeshPartSpec,
   plane,
+  propCollider,
 } from '@/world/core/Blueprint';
 
 /**
@@ -40,5 +41,6 @@ export function createRetroTreeBlueprint(variant: 'olive' | 'autumn' = 'olive'):
   return {
     name: `RetroTree_${variant}`,
     parts,
+    colliders: [propCollider([0, 1.6, 0], [0.24, 1.6, 0.24])],
   };
 }

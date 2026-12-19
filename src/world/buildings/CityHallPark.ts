@@ -14,6 +14,7 @@ import {
   PART_TAG,
   pointLight,
   type PointLightSpec,
+  propCollider,
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { createClassicParkBenchBlueprint } from '@/world/prefabs/ClassicParkBench';
@@ -193,6 +194,7 @@ export function createCityHallParkBlueprint(): Blueprint {
       cylinder(0.14, 0.2, 0.45, 8, 'cityHallBronze', { pos: [72.0, 2.86, gz] }),
       octahedron(0.24, 'lampBulb', { pos: [72.0, 3.24, gz] }),
     );
+    colliders.push(collider([72.0, 1.5, gz], [0.52, 1.5, 0.52]));
     halos.push(halo([72.0, 3.24, gz], [2.1, 2.1], 0xffcc7a, 0.6));
   }
 
@@ -249,6 +251,7 @@ export function createCityHallParkBlueprint(): Blueprint {
       octahedron(0.11, 'lampBulb', { pos: [cx - 0.26, 2.98, cz] }),
       octahedron(0.11, 'lampBulb', { pos: [cx + 0.26, 2.98, cz] }),
     );
+    colliders.push(propCollider([cx, 1.6, cz], [0.28, 1.6, 0.28]));
     halos.push(halo([cx, 3.08, cz], [1.9, 1.9], 0xffca7a, 0.58));
   }
   lights.push(pointLight([fx, 2.8, fz], 0xffca7a, 3.2, 22, 1.4));
@@ -268,6 +271,10 @@ export function createCityHallParkBlueprint(): Blueprint {
     cylinder(0.12, 0.22, 13.5, 8, 'cityHallMarble', { pos: [90.0, 7.8, -50.0], castShadow: true }),
     box([3.2, 0.1, 0.1], 'cityHallMarble', { pos: [90.0, 11.4, -50.0] }),
     cone(0.28, 0.65, 6, 'goldAccent', { pos: [90.0, 14.8, -50.0] }),
+  );
+  colliders.push(
+    propCollider([126.0, 1.8, -62.0], [0.7, 1.8, 0.7]),
+    propCollider([90.0, 1.8, -50.0], [0.58, 1.8, 0.58]),
   );
 
   // Classic NYC Parks benches facing Fountain Circle, walkways & lawns

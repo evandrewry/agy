@@ -1,4 +1,12 @@
-import { type Blueprint, box, cone, cylinder, halo, octahedron } from '@/world/core/Blueprint';
+import {
+  type Blueprint,
+  box,
+  cone,
+  cylinder,
+  halo,
+  octahedron,
+  propCollider,
+} from '@/world/core/Blueprint';
 
 /**
  * NYC black cast-iron Bishop Crook pendant streetlamp extending along +Z.
@@ -14,6 +22,7 @@ export function createStreetLampBlueprint(): Blueprint {
       cone(0.3, 0.22, 7, 'castIron', { pos: [0, 6.26, 1.1] }),
       octahedron(0.16, 'lampBulb', { pos: [0, 6.08, 1.1] }),
     ],
+    colliders: [propCollider([0, 1.8, 0], [0.22, 1.8, 0.22])],
     halos: [halo([0, 6.08, 1.1], [1.75, 1.75], 0xffcb7a, 0.56)],
   };
 }

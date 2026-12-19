@@ -1,4 +1,10 @@
-import { type Blueprint, box, cylinder, type MeshPartSpec } from '@/world/core/Blueprint';
+import {
+  type Blueprint,
+  box,
+  cylinder,
+  type MeshPartSpec,
+  propCollider,
+} from '@/world/core/Blueprint';
 
 /**
  * NYC Citi Bike docking rail with 5 docked blue bicycles.
@@ -19,5 +25,6 @@ export function createCitiBikeDockBlueprint(): Blueprint {
   return {
     name: 'NYC_CitiBikeDock',
     parts,
+    colliders: [propCollider([0, 0.48, -0.32], [3.1, 0.48, 0.5])],
   };
 }

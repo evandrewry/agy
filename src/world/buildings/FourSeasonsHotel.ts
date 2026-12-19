@@ -12,6 +12,7 @@ import {
   PART_TAG,
   plane,
   pointLight,
+  propCollider,
   SIGN_FINISH,
 } from '@/world/core/Blueprint';
 import { createCutCafeUnitBlueprint } from '@/world/prefabs/BistroSet';
@@ -331,6 +332,8 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
       collider([-36.975, 12.0, -10.25], [9.025, 12.0, 0.35]),
       collider([-17.025, 12.0, -10.25], [7.025, 12.0, 0.35]),
       collider([-26.0, 14.025, -10.25], [2.05, 9.975, 0.35]),
+      propCollider([-46.5, 0.72, -20.5], [0.35, 0.72, 0.35]),
+      propCollider([-46.5, 0.72, -24.5], [0.35, 0.72, 0.35]),
     ],
     lights: [
       pointLight([-26.0, 3.9, -8.3], 0xffd28e, 14, 18, 1.4),

@@ -90,6 +90,7 @@ export interface ColliderSpec {
   center: Vec3;
   halfExtents: Vec3;
   rot?: Vec3;
+  blocksCamera?: boolean;
 }
 
 export interface PointLightSpec {
@@ -215,6 +216,12 @@ export function pointedArch(
 
 export function collider(center: Vec3, halfExtents: Vec3, rot?: Vec3): ColliderSpec {
   return rot ? { center, halfExtents, rot } : { center, halfExtents };
+}
+
+export function propCollider(center: Vec3, halfExtents: Vec3, rot?: Vec3): ColliderSpec {
+  return rot
+    ? { center, halfExtents, rot, blocksCamera: false }
+    : { center, halfExtents, blocksCamera: false };
 }
 
 export function pointLight(

@@ -11,6 +11,7 @@ import {
   type MeshPartSpec,
   plane,
   pointLight,
+  propCollider,
   SIGN_FINISH,
 } from '@/world/core/Blueprint';
 import {
@@ -383,6 +384,7 @@ export function createFourSeasonsLobbyInteriorBlueprint(): Blueprint {
       cylinder(0.24, 0.24, 0.14, 8, 'cutCrimsonVelvet', { pos: [sx, 0.72, 6.5] }),
       box([0.46, 0.28, 0.08], 'cutCrimsonVelvet', { pos: [sx, 0.9, 6.3] }),
     );
+    colliders.push(propCollider([sx, 0.52, 6.45], [0.25, 0.52, 0.25]));
   }
   for (const lx of [-18.9, -14.7]) {
     parts.push(
@@ -425,7 +427,11 @@ export function createFourSeasonsLobbyInteriorBlueprint(): Blueprint {
       box([0.52, 0.46, 0.52], 'cutCrimsonVelvet', { pos: [tx, 0.23, tz - 1.0] }),
       box([0.52, 0.46, 0.52], 'cutCrimsonVelvet', { pos: [tx, 0.23, tz + 1.0] }),
     );
-    colliders.push(collider([tx, 0.44, tz], [0.75, 0.44, 0.75]));
+    colliders.push(
+      collider([tx, 0.44, tz], [0.75, 0.44, 0.75]),
+      propCollider([tx, 0.28, tz - 1.0], [0.27, 0.28, 0.27]),
+      propCollider([tx, 0.28, tz + 1.0], [0.27, 0.28, 0.27]),
+    );
   }
 
   return {

@@ -1,4 +1,4 @@
-import { type Blueprint, box, collider, cone, plane } from '@/world/core/Blueprint';
+import { type Blueprint, box, collider, cone, plane, propCollider } from '@/world/core/Blueprint';
 
 /**
  * NYPD painted wood sawhorse police barricade ("POLICE LINE · DO NOT CROSS · NYPD").
@@ -70,5 +70,6 @@ export function createTrafficConeBlueprint(): Blueprint {
       box([0.38, 0.06, 0.38], 'carTire', { pos: [0, 0.03, 0], receiveShadow: true }),
       cone(0.14, 0.68, 6, 'trafficConeOrange', { pos: [0, 0.4, 0], castShadow: true }),
     ],
+    colliders: [propCollider([0, 0.37, 0], [0.19, 0.37, 0.19])],
   };
 }

@@ -1,4 +1,4 @@
-import { type Blueprint, box, type MeshPartSpec } from '@/world/core/Blueprint';
+import { type Blueprint, box, type MeshPartSpec, propCollider } from '@/world/core/Blueprint';
 
 /**
  * Classic 1939 World's Fair NYC Parks bench (cast-iron loop frames with oak seat and back slats).
@@ -58,5 +58,9 @@ export function createClassicParkBenchBlueprint(): Blueprint {
   return {
     name: 'CityHall_ClassicParkBench',
     parts,
+    colliders: [
+      propCollider([0, 0.24, 0.02], [1.05, 0.24, 0.25]),
+      propCollider([0, 0.65, -0.24], [1.05, 0.21, 0.06]),
+    ],
   };
 }

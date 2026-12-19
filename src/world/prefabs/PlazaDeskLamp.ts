@@ -1,4 +1,4 @@
-import { type Blueprint, box, cylinder, halo } from '@/world/core/Blueprint';
+import { type Blueprint, box, cylinder, halo, propCollider } from '@/world/core/Blueprint';
 
 /**
  * Distinctive angled counterweight boom-arm dark-grey plaza lighting standard
@@ -22,6 +22,7 @@ export function createPlazaDeskLampBlueprint(): Blueprint {
       cylinder(0.28, 0.28, 0.05, 10, 'plazaSteelRod', { pos: [1.42, 4.71, 0] }),
       cylinder(0.14, 0.12, 0.34, 8, 'plazaStepLight', { pos: [1.42, 4.54, 0] }),
     ],
+    colliders: [propCollider([0, 1.8, 0], [0.14, 1.8, 0.14])],
     halos: [halo([1.42, 4.46, 0], [1.9, 1.6], 0xffd188, 0.58)],
   };
 }

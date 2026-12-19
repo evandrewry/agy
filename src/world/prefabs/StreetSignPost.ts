@@ -1,4 +1,4 @@
-import { type Blueprint, box, cylinder } from '@/world/core/Blueprint';
+import { type Blueprint, box, cylinder, propCollider } from '@/world/core/Blueprint';
 
 /**
  * NYC DOT corner green street sign blade tree ("BARCLAY ST" + cross avenue + "<- ONE WAY").
@@ -31,6 +31,7 @@ export function createStreetSignPostBlueprint(avenueLabel: 'BROADWAY' | 'CHURCH 
         },
       ),
     ],
+    colliders: [propCollider([0, 1.75, 0], [0.1, 1.75, 0.1])],
   };
 }
 
@@ -69,5 +70,6 @@ export function createCornerStreetSignBlueprint(
   return {
     name: `CornerSign_${streetLabel.replace(/\s+/g, '_')}_${avenueLabel.replace(/\s+/g, '_')}`,
     parts,
+    colliders: [propCollider([0, 1.75, 0], [0.1, 1.75, 0.1])],
   };
 }

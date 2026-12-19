@@ -9,6 +9,7 @@ import {
   cylinder,
   type MeshPartSpec,
   pointedArch,
+  propCollider,
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { createStreetLampBlueprint } from '@/world/prefabs/StreetLamp';
@@ -329,6 +330,7 @@ export function createParkRowFacadesBlueprint(): Blueprint {
     cylinder(0.32, 0.42, 1.85, 8, 'cityHallBronze', { pos: [145.5, 3.55, -2.2] }),
     cylinder(0.22, 0.26, 0.48, 8, 'cityHallBronze', { pos: [145.5, 4.7, -2.2] }),
   );
+  colliders.push(propCollider([145.5, 1.8, -2.2], [0.9, 1.8, 0.9]));
 
   // =========================================================================
   // 8. PARK ROW SEGMENT 2: PRINTING HOUSE SQ -> CENTRE ST / BROOKLYN BRIDGE

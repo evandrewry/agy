@@ -8,6 +8,7 @@ import {
   cylinder,
   type MeshPartSpec,
   PART_TAG,
+  propCollider,
   trianglePrism,
 } from '@/world/core/Blueprint';
 
@@ -62,6 +63,7 @@ export function createStPetersChurchBlueprint(): Blueprint {
         rot: [-0.3, 0, 0],
       }),
     );
+    colliders.push(propCollider([rx, 1.15, 11.2], [0.06, 0.55, 1.38], [-0.3, 0, 0]));
   }
 
   // Six Monumental Faceted Granite Ionic Columns

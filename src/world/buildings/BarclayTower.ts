@@ -8,6 +8,7 @@ import {
   PART_TAG,
   plane,
   pointLight,
+  propCollider,
 } from '@/world/core/Blueprint';
 import { createLanternChandelierBlueprint } from '@/world/prefabs/LanternChandelier';
 import { createRevolvingDoorBlueprint } from '@/world/prefabs/RevolvingDoor';
@@ -130,6 +131,7 @@ export function createBarclayTowerBlueprint(): Blueprint {
   colliders.push(
     collider([-13.3, 4.4, 12.1], [0.55, 4.4, 2.2]),
     collider([13.3, 4.4, 12.1], [0.55, 4.4, 2.2]),
+    propCollider([-12.48, 0.85, 12.1], [0.65, 0.85, 0.68]),
   );
 
   // Podium side wings & rear enclosure wall (extends to z = 38.8 to enclose full lobby)

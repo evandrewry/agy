@@ -2,7 +2,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import { CAMERA_CONFIG } from '@/config/constants';
 import type { InputManager } from '@/input/InputManager';
-import type { PhysicsWorld } from '@/physics/PhysicsWorld';
+import { COLLISION_GROUPS, type PhysicsWorld } from '@/physics/PhysicsWorld';
 import type { GameSettings } from '@/types/settings';
 
 export interface MenuShowcaseRig {
@@ -189,7 +189,13 @@ export class ThirdPersonCamera {
 
     let unobstructedDistance = activeDistance;
     if (maxRayDist > 0.05) {
-      const hit = physics.castRay(this.pivot, this.rayDirection, maxRayDist, playerCollider);
+      const hit = physics.castRay(
+        this.pivot,
+        this.rayDirection,
+        maxRayDist,
+        playerCollider,
+        COLLISION_GROUPS.cameraRay,
+      );
       if (hit) {
         unobstructedDistance = Math.max(1.2, hit.distance - CAMERA_CONFIG.collisionOffset);
       }
