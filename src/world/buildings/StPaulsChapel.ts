@@ -3,10 +3,13 @@ import {
   type BlueprintChild,
   box,
   child,
+  collider,
+  type ColliderSpec,
   cone,
   cylinder,
   type MeshPartSpec,
   plane,
+  propCollider,
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
@@ -17,6 +20,7 @@ import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
  */
 export function createStPaulsChapelBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
+  const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
   const zCenter = 74.5;
 
@@ -28,12 +32,26 @@ export function createStPaulsChapelBlueprint(): Blueprint {
     box([3.8, 0.05, 31.6], 'cityHallBluestone', { pos: [-43.0, 0.34, zCenter] }),
     box([91.8, 0.55, 0.48], 'stPetersSmoothGranite', { pos: [-0.25, 0.275, 58.5] }),
     box([91.8, 0.55, 0.48], 'stPetersSmoothGranite', { pos: [-0.25, 0.275, 90.5] }),
-    box([0.48, 0.55, 32.0], 'stPetersSmoothGranite', { pos: [-46.0, 0.275, zCenter] }),
-    box([0.48, 0.55, 32.0], 'stPetersSmoothGranite', { pos: [45.5, 0.275, zCenter] }),
+    // West & East perimeter coping split around open gate passages (z in [72.2, 76.8])
+    box([0.48, 0.55, 13.7], 'stPetersSmoothGranite', { pos: [-46.0, 0.275, 65.35] }),
+    box([0.48, 0.55, 13.7], 'stPetersSmoothGranite', { pos: [-46.0, 0.275, 83.65] }),
+    box([0.48, 0.55, 13.7], 'stPetersSmoothGranite', { pos: [45.5, 0.275, 65.35] }),
+    box([0.48, 0.55, 13.7], 'stPetersSmoothGranite', { pos: [45.5, 0.275, 83.65] }),
     box([91.8, 0.08, 0.08], 'castIron', { pos: [-0.25, 1.55, 58.5] }),
     box([91.8, 0.08, 0.08], 'castIron', { pos: [-0.25, 1.55, 90.5] }),
-    box([0.08, 0.08, 32.0], 'castIron', { pos: [-46.0, 1.55, zCenter] }),
-    box([0.08, 0.08, 32.0], 'castIron', { pos: [45.5, 1.55, zCenter] }),
+    box([0.08, 0.08, 13.7], 'castIron', { pos: [-46.0, 1.55, 65.35] }),
+    box([0.08, 0.08, 13.7], 'castIron', { pos: [-46.0, 1.55, 83.65] }),
+    box([0.08, 0.08, 13.7], 'castIron', { pos: [45.5, 1.55, 65.35] }),
+    box([0.08, 0.08, 13.7], 'castIron', { pos: [45.5, 1.55, 83.65] }),
+  );
+  colliders.push(
+    collider([-0.25, 0.16, zCenter], [45.75, 0.16, 16.0]),
+    collider([-0.25, 1.0, 58.5], [46.0, 1.0, 0.35]),
+    collider([-0.25, 1.0, 90.5], [46.0, 1.0, 0.35]),
+    collider([-46.0, 1.0, 65.35], [0.35, 1.0, 6.85]),
+    collider([-46.0, 1.0, 83.65], [0.35, 1.0, 6.85]),
+    collider([45.5, 1.0, 65.35], [0.35, 1.0, 6.85]),
+    collider([45.5, 1.0, 83.65], [0.35, 1.0, 6.85]),
   );
 
   for (let fx = -46.0; fx <= 45.5; fx += 9.15) {
@@ -53,6 +71,7 @@ export function createStPaulsChapelBlueprint(): Blueprint {
         box([0.85, 2.75, 0.85], 'stPetersSmoothGranite', { pos: [fx, 1.375, gz] }),
         box([0.98, 0.24, 0.98], 'stPaulsBrownstone', { pos: [fx, 2.86, gz] }),
       );
+      colliders.push(collider([fx, 1.4, gz], [0.46, 1.4, 0.46]));
     }
   }
 
@@ -94,6 +113,7 @@ export function createStPaulsChapelBlueprint(): Blueprint {
       const mat = stoneMats[(row + col) % stoneMats.length];
       const h = 0.85 + ((row * 3 + col) % 3) * 0.28;
       parts.push(box([0.16, h, 0.62], mat, { pos: [gx, 0.32 + h * 0.5, gz] }));
+      colliders.push(propCollider([gx, 0.32 + h * 0.5, gz], [0.16, h * 0.5, 0.34]));
     }
   }
   parts.push(
@@ -104,6 +124,7 @@ export function createStPaulsChapelBlueprint(): Blueprint {
       rot: [0, Math.PI * 0.25, 0],
     }),
   );
+  colliders.push(propCollider([-26.0, 2.0, 69.0], [0.72, 2.0, 0.72]));
 
   const oliveTree = createRetroTreeBlueprint('olive');
   const autumnTree = createRetroTreeBlueprint('autumn');
@@ -223,5 +244,15 @@ export function createStPaulsChapelBlueprint(): Blueprint {
     box([0.78, 0.14, 0.14], 'goldAccent', { pos: [sx, 43.95, zCenter] }),
   );
 
-  return { name: 'St_Pauls_Chapel_Trinity_Parish', parts, children };
+  colliders.push(
+    collider([15.5, 6.0, zCenter], [17.7, 6.0, 8.2]),
+    collider([36.3, 0.45, zCenter], [3.4, 0.45, 7.1]),
+    collider([-5.5, 8.4, zCenter], [3.8, 8.4, 3.8]),
+    collider([-9.8, 0.375, zCenter], [1.1, 0.375, 3.1]),
+  );
+  for (const cz of [zCenter - 5.6, zCenter - 1.9, zCenter + 1.9, zCenter + 5.6]) {
+    colliders.push(propCollider([39.0, 5.5, cz], [0.55, 5.0, 0.55]));
+  }
+
+  return { name: 'St_Pauls_Chapel_Trinity_Parish', parts, colliders, children };
 }

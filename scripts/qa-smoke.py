@@ -295,15 +295,40 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '16-brooklyn-bridge-vista.png').write_bytes(page.screenshot())
 
-                # Barclay Street West end looking toward NYPD wooden police sawhorse barriers & cones
-                page.evaluate('() => window.__GAME__?.teleportForQa(-34.0, 1.15, 0.5, 1.57, 0.04)')
+                # Barclay Street West of Church St looking toward NYPD sawhorse barriers & cones
+                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 1.3, 0.5, 1.57, 0.04)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '17-barclay-west-barriers.png').write_bytes(page.screenshot())
 
-                # Broadway North looking toward Park Place NYPD barriers and the Civic Center landmarks beyond
-                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 1.3, -24.0, -0.22, -0.22)')
+                # Broadway North & Chambers St looking toward relocated north NYPD barriers
+                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 1.5, -172.0, 0.0, -0.08)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '18-broadway-barriers-north.png').write_bytes(page.screenshot())
+
+                # Chambers St East looking toward Centre St & Municipal Building arch barriers
+                page.evaluate('() => window.__GAME__?.teleportForQa(204.0, 2.0, -181.1, -1.35, -0.10)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '49-chambers-centre-barriers.png').write_bytes(page.screenshot())
+
+                # Broadway South & Fulton St looking south toward barriers & Fulton Center
+                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 1.8, 86.0, 3.14159, -0.06)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '50-fulton-broadway-barriers.png').write_bytes(page.screenshot())
+
+                # Church St & Park Place looking WNW at corner barriers
+                page.evaluate('() => window.__GAME__?.teleportForQa(-46.0, 1.8, -43.7, 1.30, -0.06)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '51-park-place-church-barriers.png').write_bytes(page.screenshot())
+
+                # Park Row & Centre St looking at Brooklyn Bridge ramp mouth & Centre St barriers
+                page.evaluate('() => window.__GAME__?.teleportForQa(190.0, 2.2, -96.0, -1.25, -0.08)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '52-park-row-bridge-barriers.png').write_bytes(page.screenshot())
+
+                # Park Place looking south into newly opened Public Plaza Park north steps
+                page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.5, -42.5, 3.14159, 0.06)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '53-plaza-north-park-place-steps.png').write_bytes(page.screenshot())
 
                 # Broadway & City Hall Park looking NNE toward Tweed Courthouse, 280 Broadway, 51 Chambers & Municipal Building
                 page.evaluate('() => window.__GAME__?.teleportForQa(92.0, 1.4, -18.0, -0.39, -0.22)')

@@ -1,4 +1,11 @@
-import { type Blueprint, box, type MeshPartSpec, plane, SIGN_FINISH } from '@/world/core/Blueprint';
+import {
+  type Blueprint,
+  box,
+  collider,
+  type MeshPartSpec,
+  plane,
+  SIGN_FINISH,
+} from '@/world/core/Blueprint';
 
 /**
  * 100 Church Street (Emery Roth & Sons, 1958 Mid-Century Modern office building):
@@ -136,5 +143,6 @@ export function createOneHundredChurchStreetBlueprint(): Blueprint {
   return {
     name: 'Church_100_Building',
     parts,
+    colliders: [collider([-88.3, 12.0, -23.6], [17.75, 12.0, 13.65])],
   };
 }

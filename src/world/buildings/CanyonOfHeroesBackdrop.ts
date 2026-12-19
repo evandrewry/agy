@@ -3,6 +3,8 @@ import {
   type BlueprintChild,
   box,
   child,
+  collider,
+  type ColliderSpec,
   cone,
   cylinder,
   type MeshPartSpec,
@@ -19,6 +21,7 @@ import { createCornerStreetSignBlueprint } from '@/world/prefabs/StreetSignPost'
  */
 export function createCanyonOfHeroesBackdropBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
+  const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
   const streetLamp = createStreetLampBlueprint();
   const oliveTree = createRetroTreeBlueprint('olive');
@@ -196,5 +199,14 @@ export function createCanyonOfHeroesBackdropBlueprint(): Blueprint {
     parts.push(box([0.9, 122.0, 1.1], 'barclayLimestone', { pos: [71.95, 61.0, bz] }));
   }
 
-  return { name: 'Broadway_Canyon_Of_Heroes_Backdrop', parts, children };
+  colliders.push(
+    collider([33.5, 12.0, 38.1], [14.55, 12.0, 7.75]),
+    collider([90.0, 12.0, 74.5], [18.05, 12.0, 16.05]),
+    collider([18.0, 12.0, 121.0], [30.05, 12.0, 17.05]),
+    collider([85.0, 9.0, 114.0], [13.05, 9.0, 10.55]),
+    collider([46.0, 0.075, 81.0], [2.0, 0.075, 29.0]),
+    collider([70.0, 0.075, 81.0], [2.0, 0.075, 29.0]),
+  );
+
+  return { name: 'Broadway_Canyon_Of_Heroes_Backdrop', parts, colliders, children };
 }

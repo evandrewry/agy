@@ -3,6 +3,8 @@ import {
   type BlueprintChild,
   box,
   child,
+  collider,
+  type ColliderSpec,
   cone,
   cylinder,
   halo,
@@ -11,6 +13,7 @@ import {
   octahedron,
   plane,
   pointedArch,
+  propCollider,
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
@@ -124,6 +127,7 @@ function createTweedCourthouseBlueprint(): Blueprint {
   return {
     name: 'Tweed_Courthouse',
     parts,
+    colliders: [collider([0, 9.0, 0], [21.2, 9.0, 10.4])],
     halos: [halo([0, 23.4, 0], [3.2, 3.2], 0xffe099, 0.45)],
   };
 }
@@ -223,6 +227,7 @@ function createDobSunBuildingBlueprint(): Blueprint {
   return {
     name: 'DOB_Sun_Building_280_Broadway',
     parts,
+    colliders: [collider([0, 16.0, 0], [18.1, 16.0, 14.1])],
     halos: [halo([-18.9, 10.6, 15.2], [2.4, 2.4], 0xffe099, 0.55)],
   };
 }
@@ -301,6 +306,7 @@ function createEmigrantBankBlueprint(): Blueprint {
   return {
     name: 'Emigrant_Industrial_Bank_51_Chambers',
     parts,
+    colliders: [collider([0, 16.0, 0], [17.1, 16.0, 14.1])],
     halos: [halo([0, 6.2, 14.6], [3.2, 2.2], 0xffe099, 0.4)],
   };
 }
@@ -368,6 +374,7 @@ function createSurrogatesCourthouseBlueprint(): Blueprint {
   return {
     name: 'Surrogates_Courthouse_31_Chambers',
     parts,
+    colliders: [collider([0, 16.0, 0], [20.1, 16.0, 14.1])],
     halos: [halo([0, 6.0, 14.8], [3.2, 2.2], 0xffe099, 0.4)],
   };
 }
@@ -500,9 +507,21 @@ function createMunicipalBuildingBlueprint(): Blueprint {
     ),
   );
 
+  const colliders: ColliderSpec[] = [
+    collider([0, 12.0, -24.5], [16.2, 12.0, 15.1]),
+    collider([0, 12.0, 24.5], [16.2, 12.0, 15.1]),
+  ];
+  for (const cz of [
+    -37.5, -33.2, -28.9, -24.6, -20.3, -16.0, -11.7, -9.8, 9.8, 11.7, 16.0, 20.3, 24.6, 28.9, 33.2,
+    37.5,
+  ]) {
+    colliders.push(propCollider([-16.6, 10.0, cz], [0.65, 10.0, 0.65]));
+  }
+
   return {
     name: 'Manhattan_Municipal_Building',
     parts,
+    colliders,
     halos: [
       halo([0, 16.5, 0], [5.4, 5.4], 0xffe099, 0.55),
       halo([cx, 147.2, 0], [5.8, 5.8], 0xffe49e, 0.55),
@@ -705,9 +724,21 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     box([0.22, 0.16, 88.4], 'graniteCurb', { pos: [148.8, 0.08, -232.8] }),
     box([0.22, 0.16, 88.4], 'graniteCurb', { pos: [158.2, 0.08, -232.8] }),
 
-    // Broadway Park Perimeter iron fence extension north to Chambers St (x = 72, z = -56..-173.6)
-    box([0.14, 1.35, 117.6], 'castIron', { pos: [72.0, 0.85, -114.8] }),
-    box([130.0, 1.35, 0.14], 'castIron', { pos: [137.0, 0.85, -173.5] }),
+    // Broadway Park Perimeter iron fence extension north to Chambers St (x = 72, z = -56..-172)
+    box([0.14, 1.35, 116.0], 'castIron', { pos: [72.0, 0.85, -114.0] }),
+    // Offset Chambers St south park iron fence behind concrete walk (z = -171.8)
+    box([139.0, 1.35, 0.14], 'castIron', { pos: [141.0, 0.85, -171.8] }),
+  ];
+
+  const colliders: ColliderSpec[] = [
+    collider([70.0, 0.075, -114.8], [2.0, 0.075, 58.8]),
+    collider([70.0, 0.075, -203.7], [2.0, 0.075, 15.1]),
+    collider([141.0, 0.075, -172.7], [69.0, 0.075, 0.9]),
+    collider([141.0, 0.075, -189.6], [69.0, 0.075, 1.0]),
+    collider([72.0, 6.0, -114.0], [0.45, 6.0, 58.0]),
+    collider([141.0, 6.0, -171.8], [69.5, 6.0, 0.45]),
+    // Seal narrow alley between 280 Broadway (x = 109) and 51 Chambers (x = 112)
+    collider([110.5, 6.0, -190.2], [2.0, 6.0, 0.5]),
   ];
 
   // Reade, Duane & Elk lane dashes + Chambers St crosswalks
@@ -734,6 +765,12 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     box([0.22, 0.16, 195.0], 'graniteCurb', { pos: [6.8, 0.08, -97.5] }),
     box([2.4, 0.15, 195.0], 'sidewalkConcrete', { pos: [-8.0, 0.075, -97.5], receiveShadow: true }),
     box([4.2, 0.15, 100.0], 'sidewalkConcrete', { pos: [9.0, 0.075, -80.0], receiveShadow: true }),
+    box([0.14, 1.35, 72.0], 'castIron', { pos: [-9.2, 0.85, -35.4] }),
+  ];
+  const centreColliders: ColliderSpec[] = [
+    collider([-8.0, 0.075, -45.0], [1.2, 0.075, 48.0]),
+    collider([9.0, 0.075, -50.0], [2.1, 0.075, 50.0]),
+    collider([-9.2, 6.0, -35.4], [0.45, 6.0, 37.0]),
   ];
   for (const cz of [-71.0, -86.0, -122.4]) {
     for (let x = -5.8; x <= 5.8; x += 1.3) {
@@ -751,7 +788,7 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     child(createTedWeissFederalBlueprint(), [95.0, 0, -247.9]),
     child(createJavitsFederalBlueprint(), [126.0, 0, -314.0]),
     child(
-      { name: 'Centre_Street_Corridor', parts: centreParts },
+      { name: 'Centre_Street_Corridor', parts: centreParts, colliders: centreColliders },
       [206.0, 0, -104.0],
       [0, -0.183, 0],
     ),
@@ -766,6 +803,7 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
       cylinder(0.08, 0.12, 3.4, 6, 'cityHallBronze', { pos: [lx, 2.2, -172.6] }),
       cylinder(0.24, 0.24, 0.45, 6, 'lampBulb', { pos: [lx, 4.15, -172.6] }),
     );
+    colliders.push(propCollider([lx, 2.2, -172.6], [0.22, 2.2, 0.22]));
     halos.push(halo([lx, 4.2, -172.6], [1.4, 1.4], 0xffe099, 0.42));
   }
 
@@ -786,6 +824,7 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
   return {
     name: 'Civic_Center_Backdrop',
     parts,
+    colliders,
     halos,
     children,
   };

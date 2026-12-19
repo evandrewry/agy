@@ -1,4 +1,4 @@
-import { type Blueprint, box, type MeshPartSpec, plane } from '@/world/core/Blueprint';
+import { type Blueprint, box, collider, type MeshPartSpec, plane } from '@/world/core/Blueprint';
 
 /**
  * Adds a faceted WPA Art Deco / Federalist sculpted limestone corner eagle at the
@@ -252,5 +252,6 @@ export function createChurchStreetPostOfficeBlueprint(): Blueprint {
   return {
     name: 'Church_90_US_Post_Office',
     parts,
+    colliders: [collider([-88.3, 12.0, 28.0], [17.75, 12.0, 18.05])],
   };
 }

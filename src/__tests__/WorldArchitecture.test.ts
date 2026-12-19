@@ -385,7 +385,7 @@ describe('WorldArchitecture', () => {
       { label: 'annex-bollard', x: 8.95, y: 2.0, z: -9.8 },
       { label: 'annex-stanchion', x: 9.38, y: 2.0, z: -10.45 },
       { label: 'barclay-alcove-fountain', x: -12.48, y: 2.5, z: 12.1 },
-      { label: 'traffic-cone', x: -44.9, y: 2.0, z: -4.6 },
+      { label: 'traffic-cone', x: -69.6, y: 2.0, z: -4.6 },
     ];
     for (const p of propHitPoints) {
       const hit = physics.castRay({ x: p.x, y: p.y, z: p.z }, { x: 0, y: -1, z: 0 }, 5.0);
@@ -491,74 +491,349 @@ describe('WorldArchitecture', () => {
     expect(parkRowFacadeHit!.distance).toBeGreaterThan(9.2);
     expect(parkRowFacadeHit!.distance).toBeLessThan(10.6);
 
-    // Police barricade & 12m invisible walls seal off-block exits at pedestrian & jump height
-    const perimeterChecks = [
-      // Barclay St West (Church St barrier + invisible wall at x ≈ -45.85)
+    // Open-walkability checks across all 7 perimeter edges, Plaza north steps & St. Paul's churchyard gates
+    const seg2StartX = 63.9 + 142.0 * prCos + -9.0 * prSin;
+    const seg2StartZ = 58.8 - 142.0 * prSin + -9.0 * prCos;
+    const pr2Yaw = 0.72 + 0.267;
+    const pr2Cos = Math.cos(pr2Yaw);
+    const pr2Sin = Math.sin(pr2Yaw);
+    const openCorridorChecks = [
+      // Public Plaza Park north steps open onto Park Place
       {
+        label: 'plaza-north-steps',
+        origin: { x: -1.5, y: 1.6, z: -34.2 },
+        dir: { x: 0, y: 0, z: -1 },
+        dist: 8.0,
+      },
+      // St. Paul's churchyard open west & east gates
+      {
+        label: 'st-pauls-west-gate',
+        origin: { x: -49.0, y: 1.0, z: 74.5 },
+        dir: { x: 1, y: 0, z: 0 },
+        dist: 6.0,
+      },
+      {
+        label: 'st-pauls-east-gate',
+        origin: { x: 48.0, y: 1.0, z: 74.5 },
+        dir: { x: -1, y: 0, z: 0 },
+        dist: 6.0,
+      },
+      // Previously blocked internal corridors now open
+      {
+        label: 'barclay-west-to-church',
         origin: { x: -40.0, y: 1.0, z: 0.0 },
         dir: { x: -1, y: 0, z: 0 },
-        min: 5.0,
-        max: 6.4,
+        dist: 22.0,
       },
       {
-        origin: { x: -40.0, y: 4.5, z: 0.0 },
+        label: 'broadway-north-to-chambers',
+        origin: { x: 58.0, y: 1.0, z: -10.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        dist: 165.0,
+      },
+      {
+        label: 'broadway-south-to-fulton',
+        origin: { x: 58.0, y: 1.0, z: 0.0 },
+        dir: { x: 0, y: 0, z: 1 },
+        dist: 95.0,
+      },
+      {
+        label: 'park-pl-bway-to-church',
+        origin: { x: 55.0, y: 1.0, z: -43.7 },
         dir: { x: -1, y: 0, z: 0 },
-        min: 5.4,
-        max: 6.4,
+        dist: 115.0,
       },
-      // Broadway South (z = +10.6)
       {
-        origin: { x: 60.0, y: 1.0, z: 5.0 },
+        label: 'church-park-pl-to-fulton',
+        origin: { x: -58.0, y: 1.0, z: -43.0 },
         dir: { x: 0, y: 0, z: 1 },
-        min: 5.0,
-        max: 6.2,
+        dist: 140.0,
       },
       {
-        origin: { x: 60.0, y: 4.5, z: 5.0 },
+        label: 'fulton-church-to-bway',
+        origin: { x: -58.0, y: 1.0, z: 97.0 },
+        dir: { x: 1, y: 0, z: 0 },
+        dist: 116.0,
+      },
+      {
+        label: 'park-row-seg1',
+        origin: {
+          x: 63.9 + 10.0 * prCos + -9.0 * prSin,
+          y: 1.0,
+          z: 58.8 - 10.0 * prSin + -9.0 * prCos,
+        },
+        dir: { x: prCos, y: 0, z: -prSin },
+        dist: 128.0,
+      },
+      {
+        label: 'park-row-seg2',
+        origin: { x: seg2StartX + 2.0 * pr2Cos, y: 1.0, z: seg2StartZ - 2.0 * pr2Sin },
+        dir: { x: pr2Cos, y: 0, z: -pr2Sin },
+        dist: 68.0,
+      },
+      {
+        label: 'chambers-centre-to-bway',
+        origin: { x: 215.0, y: 1.0, z: -181.1 },
+        dir: { x: -1, y: 0, z: 0 },
+        dist: 157.0,
+      },
+    ];
+    for (const check of openCorridorChecks) {
+      expect(
+        physics.castRay(check.origin, check.dir, check.dist),
+        `expected unobstructed corridor: ${check.label}`,
+      ).toBeNull();
+    }
+
+    // Solid walkable floor exists at every expanded corner of the polygon
+    for (const [fx, fz] of [
+      [58.0, -181.1],
+      [215.0, -181.1],
+      [-58.0, -43.7],
+      [-58.0, 52.0],
+      [-58.0, 97.0],
+      [58.0, 97.0],
+      [185.0, -73.0],
+    ] as const) {
+      const floorHit = physics.castRay({ x: fx, y: 2.0, z: fz }, { x: 0, y: -1, z: 0 }, 4.0);
+      expect(floorHit, `expected floor under (${fx}, ${fz})`).not.toBeNull();
+      expect(2.0 - floorHit!.distance).toBeCloseTo(0.0, 1);
+    }
+
+    // Relocated NYPD barricades & 12m invisible walls seal every external exit at pedestrian & jump height
+    const cYaw = -0.183;
+    const cCos = Math.cos(cYaw);
+    const cSin = Math.sin(cYaw);
+    const centreWorld = (lx: number, y: number, lz: number) => ({
+      x: 206.0 + lx * cCos + lz * cSin,
+      y,
+      z: -104.0 - lx * cSin + lz * cCos,
+    });
+    const bbYaw = -0.24;
+    const bbCos = Math.cos(bbYaw);
+    const bbSin = Math.sin(bbYaw);
+    const bbWorld = (lx: number, y: number, lz: number) => ({
+      x: 206.0 + lx * bbCos + lz * bbSin,
+      y,
+      z: -104.0 - lx * bbSin + lz * bbCos,
+    });
+
+    const perimeterChecks = [
+      // Broadway North (z = -189.2)
+      ...[1.0, 4.5].map((y) => ({
+        label: `broadway-north-y${y}`,
+        origin: { x: 58.0, y, z: -182.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 6.0,
+        max: 7.6,
+      })),
+      // Chambers West (x = 47.6)
+      ...[1.0, 4.5].map((y) => ({
+        label: `chambers-west-y${y}`,
+        origin: { x: 55.0, y, z: -181.1 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 6.2,
+        max: 7.8,
+      })),
+      // Warren West (x = 47.6)
+      ...[1.0, 4.5].map((y) => ({
+        label: `warren-west-y${y}`,
+        origin: { x: 55.0, y, z: -133.9 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 6.2,
+        max: 7.8,
+      })),
+      // Murray West (x = 47.6)
+      ...[1.0, 4.5].map((y) => ({
+        label: `murray-west-y${y}`,
+        origin: { x: 55.0, y, z: -88.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 6.2,
+        max: 7.8,
+      })),
+      // Church North of Park Pl (z = -50.4)
+      ...[1.0, 4.5].map((y) => ({
+        label: `church-north-y${y}`,
+        origin: { x: -58.0, y, z: -43.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 6.2,
+        max: 7.8,
+      })),
+      // Park Pl West of Church (x = -70.4)
+      ...[1.0, 4.5].map((y) => ({
+        label: `park-pl-west-y${y}`,
+        origin: { x: -62.0, y, z: -43.7 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 7.2,
+        max: 8.8,
+      })),
+      // Barclay West of Church (x = -70.4)
+      ...[1.0, 4.5].map((y) => ({
+        label: `barclay-west-y${y}`,
+        origin: { x: -62.0, y, z: 0.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 7.2,
+        max: 8.8,
+      })),
+      // Vesey West of Church (x = -70.4)
+      ...[1.0, 4.5].map((y) => ({
+        label: `vesey-west-y${y}`,
+        origin: { x: -62.0, y, z: 52.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 7.2,
+        max: 8.8,
+      })),
+      // Fulton West of Church (x = -70.4)
+      ...[1.0, 4.5].map((y) => ({
+        label: `fulton-west-y${y}`,
+        origin: { x: -62.0, y, z: 97.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 7.2,
+        max: 8.8,
+      })),
+      // Church South of Fulton (z = +104.0)
+      ...[1.0, 4.5].map((y) => ({
+        label: `church-south-y${y}`,
+        origin: { x: -58.0, y, z: 97.0 },
         dir: { x: 0, y: 0, z: 1 },
-        min: 5.0,
-        max: 6.2,
-      },
-      // Broadway North (z = -38.4)
-      {
-        origin: { x: 60.0, y: 1.0, z: -30.0 },
-        dir: { x: 0, y: 0, z: -1 },
-        min: 7.5,
-        max: 9.0,
-      },
-      {
-        origin: { x: 60.0, y: 4.5, z: -30.0 },
-        dir: { x: 0, y: 0, z: -1 },
-        min: 7.5,
-        max: 9.0,
-      },
-      // City Hall Park SW Broadway gate (x = 72.0, z = 23.0)
-      {
-        origin: { x: 66.0, y: 1.0, z: 23.0 },
+        min: 5.8,
+        max: 7.4,
+      })),
+      // Broadway South of Fulton (z = +103.8)
+      ...[1.0, 4.5].map((y) => ({
+        label: `broadway-south-y${y}`,
+        origin: { x: 58.0, y, z: 97.0 },
+        dir: { x: 0, y: 0, z: 1 },
+        min: 5.6,
+        max: 7.2,
+      })),
+      // Fulton East of Broadway (x = +72.0)
+      ...[1.0, 4.5].map((y) => ({
+        label: `fulton-east-y${y}`,
+        origin: { x: 64.0, y, z: 97.0 },
         dir: { x: 1, y: 0, z: 0 },
-        min: 5.0,
-        max: 6.2,
-      },
-      {
-        origin: { x: 66.0, y: 4.5, z: 23.0 },
-        dir: { x: 1, y: 0, z: 0 },
-        min: 5.0,
-        max: 6.2,
-      },
-      // Public Plaza Park North invisible border wall (z = -37.4)
-      {
-        origin: { x: -1.5, y: 4.5, z: -30.0 },
+        min: 6.8,
+        max: 8.4,
+      })),
+      // Elk North of Chambers (z = -189.2)
+      ...[1.0, 4.5].map((y) => ({
+        label: `elk-north-y${y}`,
+        origin: { x: 153.5, y, z: -182.0 },
         dir: { x: 0, y: 0, z: -1 },
-        min: 6.5,
-        max: 8.0,
-      },
+        min: 6.0,
+        max: 7.6,
+      })),
+      // Centre St North (zC = -88.5)
+      ...[1.0, 4.5].map((y) => ({
+        label: `centre-north-y${y}`,
+        origin: centreWorld(0, y, -80.0),
+        dir: { x: -cSin, y: 0, z: -cCos },
+        min: 7.2,
+        max: 9.0,
+      })),
+      // Municipal Arch / Chambers East (xC = +9.0)
+      ...[1.0, 4.5].map((y) => ({
+        label: `municipal-arch-east-y${y}`,
+        origin: centreWorld(0, y, -80.0),
+        dir: { x: cCos, y: 0, z: -cSin },
+        min: 7.8,
+        max: 9.4,
+      })),
+      // Brooklyn Bridge Ramp Mouth (lx = 0.4)
+      ...[1.0, 4.5].map((y) => ({
+        label: `brooklyn-bridge-ramp-y${y}`,
+        origin: bbWorld(-6.0, y, 0),
+        dir: { x: bbCos, y: 0, z: -bbSin },
+        min: 5.0,
+        max: 7.0,
+      })),
     ];
 
     for (const check of perimeterChecks) {
       const hit = physics.castRay(check.origin, check.dir, 14.0);
-      expect(hit).not.toBeNull();
-      expect(hit!.distance).toBeGreaterThan(check.min);
-      expect(hit!.distance).toBeLessThan(check.max);
+      expect(hit, `expected barricade hit: ${check.label}`).not.toBeNull();
+      expect(hit!.distance, `distance min for ${check.label}`).toBeGreaterThan(check.min);
+      expect(hit!.distance, `distance max for ${check.label}`).toBeLessThan(check.max);
+    }
+
+    // Solid building colliders along expanded perimeter
+    const buildingColliderChecks = [
+      {
+        label: '250-broadway',
+        origin: { x: 55.0, y: 2.0, z: -65.85 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 6.5,
+        max: 8.0,
+      },
+      {
+        label: '270-broadway',
+        origin: { x: 55.0, y: 2.0, z: -163.8 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 6.5,
+        max: 8.0,
+      },
+      {
+        label: '100-church',
+        origin: { x: -62.0, y: 2.0, z: -23.6 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 7.5,
+        max: 9.5,
+      },
+      {
+        label: '90-church',
+        origin: { x: -62.0, y: 2.0, z: 28.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 7.5,
+        max: 9.5,
+      },
+      {
+        label: '195-broadway',
+        origin: { x: 55.0, y: 2.0, z: 121.0 },
+        dir: { x: -1, y: 0, z: 0 },
+        min: 6.0,
+        max: 8.0,
+      },
+      {
+        label: '222-broadway',
+        origin: { x: 64.0, y: 2.0, z: 74.5 },
+        dir: { x: 1, y: 0, z: 0 },
+        min: 7.0,
+        max: 9.0,
+      },
+      {
+        label: '280-broadway',
+        origin: { x: 91.0, y: 2.0, z: -182.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 6.5,
+        max: 8.5,
+      },
+      {
+        label: '51-chambers',
+        origin: { x: 129.0, y: 2.0, z: -182.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 6.5,
+        max: 8.5,
+      },
+      {
+        label: '31-chambers',
+        origin: { x: 186.0, y: 2.0, z: -182.0 },
+        dir: { x: 0, y: 0, z: -1 },
+        min: 6.5,
+        max: 8.5,
+      },
+      {
+        label: 'st-pauls-nave',
+        origin: { x: 15.5, y: 2.0, z: 62.0 },
+        dir: { x: 0, y: 0, z: 1 },
+        min: 3.5,
+        max: 5.5,
+      },
+    ];
+    for (const check of buildingColliderChecks) {
+      const hit = physics.castRay(check.origin, check.dir, 14.0);
+      expect(hit, `expected building collider hit: ${check.label}`).not.toBeNull();
+      expect(hit!.distance, `distance min for ${check.label}`).toBeGreaterThan(check.min);
+      expect(hit!.distance, `distance max for ${check.label}`).toBeLessThan(check.max);
     }
 
     // Barclay Street looking north through Public Plaza Park: unobstructed sky sightlines to 33 Thomas & 56 Leonard

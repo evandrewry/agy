@@ -3,6 +3,8 @@ import {
   type BlueprintChild,
   box,
   child,
+  collider,
+  type ColliderSpec,
   cylinder,
   dodecahedron,
   type MeshPartSpec,
@@ -243,7 +245,14 @@ function createParkPlaceNorthRowBlueprint(): Blueprint {
     box([26.4, 0.95, 30.4], 'parkRowLimestone', { pos: [-115.0, 20.05, cz] }),
   );
 
-  return { name: 'Park_Place_North_Facades', parts };
+  return {
+    name: 'Park_Place_North_Facades',
+    parts,
+    colliders: [
+      collider([-14.9, 10.0, -65.85], [31.15, 10.0, 15.45]),
+      collider([-77.75, 10.0, -65.85], [7.8, 10.0, 15.1]),
+    ],
+  };
 }
 
 /**
@@ -251,6 +260,7 @@ function createParkPlaceNorthRowBlueprint(): Blueprint {
  */
 function createChurchWarrenCorridorBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
+  const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
   const streetLamp = createStreetLampBlueprint();
   const oliveTree = createRetroTreeBlueprint('olive');
@@ -275,6 +285,12 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
       box([3.2, 0.15, d], 'sidewalkConcrete', { pos: [-69.6, 0.075, cz], receiveShadow: true }),
       box([0.22, 0.16, d], 'graniteCurb', { pos: [-68.0, 0.08, cz] }),
     );
+    if (z0 === -81.5) {
+      colliders.push(
+        collider([-46.8, 0.075, cz], [1.2, 0.075, d * 0.5]),
+        collider([-69.6, 0.075, cz], [1.6, 0.075, d * 0.5]),
+      );
+    }
     children.push(child(streetLamp, [-47.2, 0, z1 - 2.6], [0, Math.PI * 0.5, 0]));
   }
 
@@ -413,7 +429,7 @@ function createChurchWarrenCorridorBlueprint(): Blueprint {
     );
   }
 
-  return { name: 'Church_And_Warren_Corridor', parts, children };
+  return { name: 'Church_And_Warren_Corridor', parts, colliders, children };
 }
 
 /**

@@ -3,6 +3,8 @@ import {
   type BlueprintChild,
   box,
   child,
+  collider,
+  type ColliderSpec,
   cylinder,
   type MeshPartSpec,
   plane,
@@ -17,11 +19,12 @@ import { createCornerStreetSignBlueprint } from '@/world/prefabs/StreetSignPost'
  */
 export function createWtcChurchStreetBackdropBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
+  const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
   const streetLamp = createStreetLampBlueprint();
   const oliveTree = createRetroTreeBlueprint('olive');
 
-  // 1. Barclay-Vesey south infill (trimmed behind 10 Barclay & cleared for St. Peter's nave) & Vesey St (z = 46..58, 12m ROW)
+  // 1. Barclay-Vesey south infill (trimmed behind 10 Barclay & cleared for St. Peter's nave), Vesey St & Fulton St
   parts.push(
     box([38.0, 30.0, 6.9], 'parkRowBeauxArts', {
       pos: [-0.2, 15.0, 42.25],
@@ -33,7 +36,44 @@ export function createWtcChurchStreetBackdropBlueprint(): Blueprint {
     box([92.0, 0.16, 0.22], 'graniteCurb', { pos: [-0.25, 0.08, 48.0] }),
     box([92.0, 0.15, 2.0], 'sidewalkConcrete', { pos: [-0.25, 0.075, 57.0] }),
     box([92.0, 0.16, 0.22], 'graniteCurb', { pos: [-0.25, 0.08, 56.0] }),
+    // Fulton St (z = 97.0) north & south sidewalks + curbs + 55 Church St recessed plaza apron
+    box([92.0, 0.15, 2.0], 'sidewalkConcrete', {
+      pos: [-0.25, 0.075, 91.5],
+      receiveShadow: true,
+    }),
+    box([92.0, 0.16, 0.22], 'graniteCurb', { pos: [-0.25, 0.08, 92.5] }),
+    box([92.0, 0.15, 2.0], 'sidewalkConcrete', {
+      pos: [-0.25, 0.075, 103.0],
+      receiveShadow: true,
+    }),
+    box([92.0, 0.16, 0.22], 'graniteCurb', { pos: [-0.25, 0.08, 102.0] }),
+    box([33.5, 0.15, 5.0], 'sidewalkConcrete', {
+      pos: [-28.75, 0.075, 106.5],
+      receiveShadow: true,
+    }),
   );
+  colliders.push(
+    collider([-0.2, 15.0, 42.25], [19.6, 15.0, 3.55]),
+    collider([-0.25, 0.075, 47.0], [46.0, 0.075, 1.0]),
+    collider([-0.25, 0.075, 57.0], [46.0, 0.075, 1.0]),
+    collider([-0.25, 0.075, 91.5], [46.0, 0.075, 1.0]),
+    collider([-0.25, 0.075, 103.0], [46.0, 0.075, 1.0]),
+    collider([-28.75, 0.075, 106.5], [16.75, 0.075, 2.5]),
+  );
+  for (let x = -42.0; x <= 42.0; x += 6.5) {
+    parts.push(
+      box([2.6, 0.014, 0.16], 'roadPaintWhite', { pos: [x, 0.007, 52.0] }),
+      box([2.6, 0.014, 0.16], 'roadPaintWhite', { pos: [x, 0.007, 97.0] }),
+    );
+  }
+  for (const cx of [-49.2, 49.2]) {
+    for (let z = 48.6; z <= 55.4; z += 1.3) {
+      parts.push(box([2.8, 0.015, 0.55], 'roadPaintWhite', { pos: [cx, 0.008, z] }));
+    }
+    for (let z = 93.2; z <= 101.2; z += 1.3) {
+      parts.push(box([2.8, 0.015, 0.55], 'roadPaintWhite', { pos: [cx, 0.008, z] }));
+    }
+  }
 
   // 2. Church St South streetscape & cross streets (z = 46..290)
   parts.push(
@@ -47,6 +87,10 @@ export function createWtcChurchStreetBackdropBlueprint(): Blueprint {
       receiveShadow: true,
     }),
     box([0.22, 0.16, 244.0], 'graniteCurb', { pos: [-48.0, 0.08, 168.0] }),
+  );
+  colliders.push(
+    collider([-70.0, 0.075, 78.0], [2.0, 0.075, 32.0]),
+    collider([-46.0, 0.075, 78.0], [2.0, 0.075, 32.0]),
   );
   for (let z = 12.0; z <= 284.0; z += 7.5) {
     parts.push(box([0.16, 0.014, 2.8], 'roadPaintWhite', { pos: [-58.0, 0.007, z] }));
@@ -252,5 +296,10 @@ export function createWtcChurchStreetBackdropBlueprint(): Blueprint {
     box([36.0, 92.0, 24.0], 'canyonBlackSteel', { pos: [-96.0, 46.0, 288.0] }),
   );
 
-  return { name: 'WTC_Church_Street_South_Backdrop', parts, children };
+  colliders.push(
+    collider([-88.5, 4.5, 74.5], [17.6, 4.5, 14.85]),
+    collider([-30.0, 12.0, 124.0], [15.1, 12.0, 15.1]),
+  );
+
+  return { name: 'WTC_Church_Street_South_Backdrop', parts, colliders, children };
 }

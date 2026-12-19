@@ -46,7 +46,10 @@ export function createParkRowFacadesBlueprint(): Blueprint {
       receiveShadow: true,
     }),
   );
-  colliders.push(collider([82.0, 0.075, -1.6], [66.0, 0.075, 1.6]));
+  colliders.push(
+    collider([82.0, 0.075, -1.6], [66.0, 0.075, 1.6]),
+    collider([84.0, 0.075, -16.6], [60.0, 0.075, 1.4]),
+  );
 
   // Crosswalks at Broadway/Ann (xL=14), Beekman St (xL=95.5) & Spruce St (xL=142.0)
   for (const cx of [14.0, 95.5, 142.0]) {
@@ -94,7 +97,7 @@ export function createParkRowFacadesBlueprint(): Blueprint {
   for (const sx of [p1x - 4.0, p1x, p1x + 4.0]) {
     parts.push(box([2.8, 4.6, 0.28], 'transportationStorefront', { pos: [sx, 2.7, -0.05] }));
   }
-  colliders.push(collider([p1x, 13.0, 7.0], [7.0, 13.0, 7.0]));
+  colliders.push(collider([p1x, 13.0, 7.0], [7.55, 13.0, 7.0]));
 
   // =========================================================================
   // 3. 15 PARK ROW (xL = 39..59, center 49.0, width 20.0)
@@ -166,7 +169,7 @@ export function createParkRowFacadesBlueprint(): Blueprint {
       cylinder(0.14, 0.22, 1.2, 6, 'goldAccent', { pos: [tx, 129.8, 2.9] }),
     );
   }
-  colliders.push(collider([p15x, 24.0, 8.25], [10.0, 24.0, 8.25]));
+  colliders.push(collider([p15x, 24.0, 8.25], [10.55, 24.0, 8.25]));
 
   // =========================================================================
   // 4. 25 PARK ROW (xL = 60..76, center 68.0, width 16.0)
@@ -196,7 +199,7 @@ export function createParkRowFacadesBlueprint(): Blueprint {
       box([2.8, 6.4, 0.42], 'fourSeasonsLobbyGlow', { pos: [sx, 4.4, -0.14] }),
     );
   }
-  colliders.push(collider([p25x, 24.0, 7.75], [8.0, 24.0, 7.75]));
+  colliders.push(collider([p25x, 24.0, 7.75], [8.55, 24.0, 7.75]));
 
   // =========================================================================
   // 5. 33 PARK ROW / 1 BEEKMAN (xL = 77..89, center 83.0, width 12.0)
@@ -225,7 +228,7 @@ export function createParkRowFacadesBlueprint(): Blueprint {
   for (let ly = 16; ly <= 92; ly += 9.5) {
     parts.push(box([11.6, 0.48, 0.8], 'parkRowCopperScreen', { pos: [p33x, ly, 0.65] }));
   }
-  colliders.push(collider([p33x, 24.0, 7.0], [6.0, 24.0, 7.0]));
+  colliders.push(collider([p33x, 24.0, 7.0], [6.55, 24.0, 7.0]));
 
   // =========================================================================
   // 6. 38 PARK ROW (POTTER BUILDING: xL = 102..120, center 111.0, width 18.0)
@@ -273,7 +276,7 @@ export function createParkRowFacadesBlueprint(): Blueprint {
   for (const gx of [p38x - 4.0, p38x + 4.0]) {
     parts.push(trianglePrism(4.6, 3.6, 1.2, 'parkRowTerracotta', { pos: [gx, 48.8, -0.35] }));
   }
-  colliders.push(collider([p38x, 24.0, 8.0], [9.0, 24.0, 8.0]));
+  colliders.push(collider([p38x, 24.0, 8.0], [9.55, 24.0, 8.0]));
 
   // =========================================================================
   // 7. 41 PARK ROW (OLD NY TIMES BLDG: xL = 121..139, center 130.0, width 18.0)
@@ -321,7 +324,7 @@ export function createParkRowFacadesBlueprint(): Blueprint {
     const px = p41x - 8.4 + i * 4.2;
     parts.push(box([0.78, 53.5, 0.5], 'parkRowLimestone', { pos: [px, 35.3, -0.18] }));
   }
-  colliders.push(collider([p41x, 24.0, 8.0], [9.0, 24.0, 8.0]));
+  colliders.push(collider([p41x, 24.0, 8.0], [9.55, 24.0, 8.0]));
 
   // Benjamin Franklin Statue in Printing House Square triangle (xL = 145.5, zL = -2.2)
   parts.push(
@@ -370,7 +373,12 @@ export function createParkRowFacadesBlueprint(): Blueprint {
       {
         name: 'Park_Row_Segment_2_And_Pace',
         parts: seg2Parts,
-        colliders: [collider([27.0, 12.0, 17.0], [17.0, 12.0, 7.0])],
+        colliders: [
+          collider([37.5, 0.075, 7.6], [37.5, 0.075, 1.4]),
+          collider([37.5, 0.075, -7.6], [37.5, 0.075, 1.4]),
+          collider([36.0, 6.0, -9.0], [37.5, 6.0, 0.45]),
+          collider([27.0, 12.0, 17.0], [17.4, 12.0, 7.2]),
+        ],
         children: seg2Children,
       },
       [142.0, 0, -9.0],

@@ -3,6 +3,8 @@ import {
   type BlueprintChild,
   box,
   child,
+  collider,
+  type ColliderSpec,
   cone,
   type MeshPartSpec,
   plane,
@@ -18,6 +20,7 @@ import { createCornerStreetSignBlueprint } from '@/world/prefabs/StreetSignPost'
  */
 export function createNorthBroadwayBackdropBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
+  const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
   const streetLamp = createStreetLampBlueprint();
 
@@ -52,10 +55,13 @@ export function createNorthBroadwayBackdropBlueprint(): Blueprint {
     const cz = (bz0 + bz1) * 0.5;
     const d = bz1 - bz0;
     parts.push(
-      box([4.2, 0.15, d], 'sidewalkConcrete', { pos: [45.9, 0.075, cz], receiveShadow: true }),
-      box([0.22, 0.16, d], 'graniteCurb', { pos: [48.0, 0.08, cz] }),
+      box([6.0, 0.15, d], 'sidewalkConcrete', { pos: [46.8, 0.075, cz], receiveShadow: true }),
+      box([0.22, 0.16, d], 'graniteCurb', { pos: [49.8, 0.08, cz] }),
     );
-    children.push(child(streetLamp, [47.2, 0, bz1 - 2.4]));
+    if (bz0 >= -219) {
+      colliders.push(collider([46.8, 0.075, cz], [3.0, 0.075, d * 0.5]));
+    }
+    children.push(child(streetLamp, [49.0, 0, bz1 - 2.4]));
   }
 
   for (const street of crossStreets) {
@@ -76,6 +82,12 @@ export function createNorthBroadwayBackdropBlueprint(): Blueprint {
       box([116.0, 0.16, 0.22], 'graniteCurb', { pos: [-10.0, 0.08, roadSouth] }),
       box([116.0, 0.16, 0.22], 'graniteCurb', { pos: [-10.0, 0.08, roadNorth] }),
     );
+    if (street.label === 'PARK PL' || street.label === 'CHAMBERS ST') {
+      colliders.push(
+        collider([-10.0, 0.075, street.zMax - 0.8], [58.0, 0.075, 0.8]),
+        collider([-10.0, 0.075, street.zMin + 0.8], [58.0, 0.075, 0.8]),
+      );
+    }
 
     if (street.doubleYellow) {
       for (const dz of [-0.18, 0.18]) {
@@ -89,13 +101,13 @@ export function createNorthBroadwayBackdropBlueprint(): Blueprint {
     for (let z = roadNorth + 0.6; z <= roadSouth - 0.6; z += 1.3) {
       parts.push(box([2.6, 0.015, 0.52], 'roadPaintWhite', { pos: [45.6, 0.008, z] }));
     }
-    for (let x = 49.6; x <= 66.4; x += 1.4) {
+    for (let x = 50.6; x <= 66.4; x += 1.4) {
       parts.push(box([0.65, 0.015, 2.8], 'roadPaintWhite', { pos: [x, 0.008, cz + sw * 0.36] }));
     }
     if (street.zMin > -240) {
       children.push(
         child(createCornerStreetSignBlueprint(street.label, 'BROADWAY'), [
-          47.2,
+          49.0,
           0,
           roadNorth - 0.7,
         ]),
@@ -326,9 +338,17 @@ export function createNorthBroadwayBackdropBlueprint(): Blueprint {
     );
   }
 
+  colliders.push(
+    collider([32.0, 12.0, -65.85], [15.85, 12.0, 15.55]),
+    collider([34.0, 12.0, -110.95], [13.85, 12.0, 16.5]),
+    collider([33.0, 12.0, -157.0], [14.85, 12.0, 16.65]),
+    collider([33.0, 12.0, -197.6], [14.85, 12.0, 9.05]),
+  );
+
   return {
     name: 'North_Broadway_And_West_Side_Streets',
     parts,
+    colliders,
     children,
   };
 }

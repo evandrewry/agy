@@ -172,10 +172,10 @@ export const barclayExteriorLevel: LevelDefinition = {
     { id: 'town-car', blueprintId: 'vehicle-town-car', pos: [-26.0, 0, -3.1] },
   ],
   boundaryColliders: [
-    collider([55.0, 6.0, 56.0], [130.0, 6.0, 1.0]),
-    collider([55.0, 6.0, -64.0], [130.0, 6.0, 1.0]),
-    collider([185.0, 6.0, -4.0], [1.0, 6.0, 62.0]),
-    collider([-64.0, 6.0, -4.0], [1.0, 6.0, 62.0]),
+    collider([82.5, 6.0, 125.0], [175.0, 6.0, 1.0]),
+    collider([82.5, 6.0, -215.0], [175.0, 6.0, 1.0]),
+    collider([255.0, 6.0, -45.0], [1.0, 6.0, 172.0]),
+    collider([-90.0, 6.0, -45.0], [1.0, 6.0, 172.0]),
   ],
   landmarks: [
     {

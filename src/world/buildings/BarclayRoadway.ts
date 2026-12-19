@@ -28,10 +28,10 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
   ];
 
   const colliders: ColliderSpec[] = [
-    collider([-63.05, -0.5, -20.0], [71.95, 0.5, 110.0]),
-    collider([139.25, -0.5, -20.0], [125.75, 0.5, 110.0]),
-    collider([11.2, -0.5, 39.85], [2.3, 0.5, 50.15]),
-    collider([11.2, -0.5, -76.7], [2.3, 0.5, 53.3]),
+    collider([-63.05, -0.5, -45.0], [71.95, 0.5, 185.0]),
+    collider([149.25, -0.5, -45.0], [135.75, 0.5, 185.0]),
+    collider([11.2, -0.5, 64.85], [2.3, 0.5, 75.15]),
+    collider([11.2, -0.5, -126.7], [2.3, 0.5, 103.3]),
     collider([0, 0.075, 7.6], [48.0, 0.075, 2.35]),
     collider([0, 0.075, -7.6], [48.0, 0.075, 2.35]),
   ];
@@ -64,9 +64,9 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
   // Cross-avenue corner sidewalks (Church St & Broadway)
   const cornerSidewalks: readonly [number, number, number, number][] = [
     [-47.3, -23.6, 2.6, 27.2],
-    [-47.3, 21.0, 2.6, 22.0],
+    [-47.3, 28.0, 2.6, 36.0],
     [48.7, -24.5, 2.2, 29.0],
-    [47.3, 21.0, 2.6, 22.0],
+    [47.9, 28.0, 3.8, 36.0],
   ];
   for (const [sx, sz, width, depth] of cornerSidewalks) {
     parts.push(
@@ -76,7 +76,9 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
   }
   parts.push(
     box([0.22, 0.16, 27.2], 'graniteCurb', { pos: [-48.6, 0.08, -23.6] }),
+    box([0.22, 0.16, 36.0], 'graniteCurb', { pos: [-48.6, 0.08, 28.0] }),
     box([0.22, 0.16, 29.0], 'graniteCurb', { pos: [49.8, 0.08, -24.5] }),
+    box([0.22, 0.16, 36.0], 'graniteCurb', { pos: [49.8, 0.08, 28.0] }),
   );
 
   // West Church St sidewalk & walkable East Broadway sidewalk along City Hall Park
@@ -85,7 +87,10 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
     box([4.0, 0.15, 88.0], 'sidewalkConcrete', { pos: [70.0, 0.075, -12.0], receiveShadow: true }),
     box([0.22, 0.16, 88.0], 'graniteCurb', { pos: [68.0, 0.08, -12.0] }),
   );
-  colliders.push(collider([70.0, 0.075, -12.0], [2.0, 0.075, 44.0]));
+  colliders.push(
+    collider([-70.0, 0.075, 0], [2.0, 0.075, 46.0]),
+    collider([70.0, 0.075, -12.0], [2.0, 0.075, 44.0]),
+  );
 
   // Sidewalk tree pits & Honey Locust trees
   const oliveTree = createRetroTreeBlueprint('olive');

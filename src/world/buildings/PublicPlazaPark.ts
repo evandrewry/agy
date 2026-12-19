@@ -50,23 +50,70 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
       pos: [-1.5, midY - 0.2, -23.825],
       receiveShadow: true,
     }),
-    box([17.0, 0.76, 8.2], 'plazaPavers', {
-      pos: [-1.5, northY - 0.38, -33.1],
+    box([17.0, 0.76, 7.6], 'plazaPavers', {
+      pos: [-1.5, northY - 0.38, -32.8],
       receiveShadow: true,
     }),
-    // North Park Place granite border parapet curb
-    box([17.0, 0.85, 0.35], 'fourSeasonsGranite', {
-      pos: [-1.5, northY + 0.425, -37.25],
+    // Flanking north terrace wings around the 4.8m centered Park Place stair opening
+    box([6.1, 0.76, 0.6], 'plazaPavers', {
+      pos: [-6.95, northY - 0.38, -36.9],
       receiveShadow: true,
     }),
+    box([6.1, 0.76, 0.6], 'plazaPavers', {
+      pos: [3.95, northY - 0.38, -36.9],
+      receiveShadow: true,
+    }),
+    // Flanking Park Place granite border parapet curbs (leaving center open for stairs)
+    box([6.0, 0.85, 0.35], 'fourSeasonsGranite', {
+      pos: [-7.0, northY + 0.425, -37.25],
+      receiveShadow: true,
+    }),
+    box([6.0, 0.85, 0.35], 'fourSeasonsGranite', {
+      pos: [4.0, northY + 0.425, -37.25],
+      receiveShadow: true,
+    }),
+    // 3 centered granite steps descending from north terrace (0.91m) to Park Place sidewalk (0.15m)
+    box([4.8, 0.72, 0.4], 'fourSeasonsGranite', {
+      pos: [-1.5, 0.36, -36.8],
+      receiveShadow: true,
+    }),
+    box([4.6, 0.03, 0.04], 'plazaStepLight', {
+      pos: [-1.5, 0.7, -37.01],
+    }),
+    box([4.8, 0.53, 0.4], 'fourSeasonsGranite', {
+      pos: [-1.5, 0.265, -37.2],
+      receiveShadow: true,
+    }),
+    box([4.6, 0.03, 0.04], 'plazaStepLight', {
+      pos: [-1.5, 0.51, -37.41],
+    }),
+    box([4.8, 0.34, 0.4], 'fourSeasonsGranite', {
+      pos: [-1.5, 0.17, -37.6],
+      receiveShadow: true,
+    }),
+    box([4.6, 0.03, 0.04], 'plazaStepLight', {
+      pos: [-1.5, 0.32, -37.81],
+    }),
+    // Low stone cheek walls flanking the Park Place stair descent
+    box([0.28, 0.72, 1.2], 'plazaCastStone', { pos: [-4.02, 0.36, -37.2] }),
+    box([0.28, 0.72, 1.2], 'plazaCastStone', { pos: [1.02, 0.36, -37.2] }),
   ];
 
   const colliders: ColliderSpec[] = [
     // Walkable Middle & North Third terrace slabs
     collider([-1.5, midY * 0.5, -23.8], [8.5, midY * 0.5, 4.0]),
-    collider([-1.5, northY * 0.5, -33.1], [8.5, northY * 0.5, 4.1]),
-    // North border barrier
-    collider([-1.5, 6.0, -37.4], [8.8, 6.0, 0.35]),
+    collider([-1.5, northY * 0.5, -32.8], [8.5, northY * 0.5, 3.8]),
+    collider([-6.95, northY * 0.5, -36.9], [3.05, northY * 0.5, 0.3]),
+    collider([3.95, northY * 0.5, -36.9], [3.05, northY * 0.5, 0.3]),
+    // Low flanking Park Place parapet curbs (parapet height, not full-height invisible wall)
+    collider([-7.0, northY + 0.45, -37.25], [3.0, 0.45, 0.25]),
+    collider([4.0, northY + 0.45, -37.25], [3.0, 0.45, 0.25]),
+    // Centered north stair steps + cheek wall prop colliders
+    collider([-1.5, 0.36, -36.8], [2.4, 0.36, 0.2]),
+    collider([-1.5, 0.265, -37.2], [2.4, 0.265, 0.2]),
+    collider([-1.5, 0.17, -37.6], [2.4, 0.17, 0.2]),
+    propCollider([-4.02, 0.36, -37.2], [0.14, 0.36, 0.6]),
+    propCollider([1.02, 0.36, -37.2], [0.14, 0.36, 0.6]),
     // South Third Fountain & North Third Cascading Water Table colliders
     collider([-1.5, southY + 0.55, -14.4], [1.45, 0.55, 1.25]),
     collider([-1.5, northY + 0.55, -33.0], [1.35, 0.55, 0.95]),
@@ -204,7 +251,6 @@ export function createPublicPlazaParkBlueprint(): Blueprint {
     // North Third perimeter garden beds
     { x: -8.9, y: northY, z: -33.0, w: 1.6, d: 5.2 },
     { x: 6.0, y: northY, z: -33.2, w: 1.6, d: 4.8 },
-    { x: -1.5, y: northY, z: -36.5, w: 7.4, d: 1.1 },
   ];
 
   for (const bed of planterBeds) {
