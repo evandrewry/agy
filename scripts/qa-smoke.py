@@ -178,8 +178,8 @@ def main() -> int:
             if screenshots_dir is not None:
                 (screenshots_dir / '03-plaza.png').write_bytes(page.screenshot())
 
-            # Teleport to Woolworth Building 5 Barclay St portal (landmark 3 + woolworth interactable)
-            page.evaluate('() => window.__GAME__?.teleportForQa(37.4, 1.15, -8.8, 0, -0.10)')
+            # Teleport to Woolworth Building 233 Broadway Grand Arch portal (landmark 3 + woolworth interactable)
+            page.evaluate('() => window.__GAME__?.teleportForQa(49.5, 1.15, -23.6, 1.57, -0.14)')
             page.wait_for_function(
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('3 / 6 Landmarks')",
                 timeout=8000,
@@ -354,11 +354,22 @@ def main() -> int:
                 page.wait_for_timeout(300)
                 (screenshots_dir / '38-wtc-plaza-oculus-closeup.png').write_bytes(page.screenshot())
 
+                # Church St facing east at Four Seasons west facade & CUT by Wolfgang Puck (99 Church St)
+                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 2.2, -22.5, -1.57, -0.10, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '39-cut-church-st-exterior.png').write_bytes(page.screenshot())
+
+                # Broadway facing west at Woolworth Building 233 Broadway Grand Gothic Arch entrance
+                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 2.4, -23.6, 1.57, -0.16, 4.8)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '40-woolworth-broadway-entrance.png').write_bytes(page.screenshot())
+
             # Verify real Press-E entry + exit round-trips for all four interiors
             interior_routes = [
                 (
                     '10-barclay-lobby',
                     'Enter 10 Barclay Street Lobby',
+                    'Exit to Barclay Street',
                     (0, 1.15, 11.4, 3.14159, 0.12),
                     (0, 1.15, 9.4, 0, 0.1),
                     '31-10-barclay-lobby.png',
@@ -366,13 +377,15 @@ def main() -> int:
                 (
                     'woolworth-lobby',
                     'Enter Woolworth Building Lobby',
-                    (37.4, 1.15, -8.8, 0, -0.10),
+                    'Exit to 233 Broadway',
+                    (49.5, 1.15, -23.6, 1.57, -0.14),
                     (0, 1.15, 14.3, 0, 0.1),
                     '32-woolworth-lobby.png',
                 ),
                 (
                     'four-seasons-lobby',
                     'Enter Four Seasons Hotel Lobby',
+                    'Exit to Barclay Street',
                     (-26.0, 1.15, -8.0, 0, -0.08),
                     (0, 1.15, 12.0, 0, 0.1),
                     '33-four-seasons-lobby.png',
@@ -380,12 +393,13 @@ def main() -> int:
                 (
                     'st-peters-interior',
                     "Enter St. Peter's Church",
+                    'Exit to Barclay Street',
                     (-32.5, 2.05, 14.0, 3.14159, 0.08),
                     (0, 1.15, 15.6, 0, 0.1),
                     '34-st-peters-church-interior.png',
                 ),
             ]
-            for target_id, expected_prompt, ext_tp, exit_tp, shot_name in interior_routes:
+            for target_id, expected_prompt, expected_exit, ext_tp, exit_tp, shot_name in interior_routes:
                 ex, ey, ez, eyaw, epitch = ext_tp
                 page.evaluate(
                     f'() => window.__GAME__?.teleportForQa({ex}, {ey}, {ez}, {eyaw}, {epitch})'
@@ -421,13 +435,28 @@ def main() -> int:
                     )
                 if screenshots_dir is not None:
                     (screenshots_dir / shot_name).write_bytes(page.screenshot())
+                    if target_id == 'four-seasons-lobby':
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(-19.5, 1.15, -3.5, 0.12, -0.06, 4.6)'
+                        )
+                        page.wait_for_timeout(300)
+                        (screenshots_dir / '41-cut-steakhouse-bar-interior.png').write_bytes(
+                            page.screenshot()
+                        )
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(-21.5, 1.15, 4.2, 3.14159, -0.06, 3.8)'
+                        )
+                        page.wait_for_timeout(300)
+                        (screenshots_dir / '42-cut-bar-neon-closeup.png').write_bytes(
+                            page.screenshot()
+                        )
 
                 ix, iy, iz, iyaw, ipitch = exit_tp
                 page.evaluate(
                     f'() => window.__GAME__?.teleportForQa({ix}, {iy}, {iz}, {iyaw}, {ipitch})'
                 )
                 page.wait_for_function(
-                    "() => document.querySelector('.hud-interact-prompt')?.textContent?.includes('Exit to Barclay Street')",
+                    f"() => document.querySelector('.hud-interact-prompt')?.textContent?.includes({expected_exit!r})",
                     timeout=20000,
                 )
                 page.keyboard.press('KeyE')

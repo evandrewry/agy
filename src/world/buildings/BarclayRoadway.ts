@@ -55,18 +55,22 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
   }
 
   // Cross-avenue corner sidewalks (Church St & Broadway)
-  const cornerSidewalks: readonly [number, number, number][] = [
-    [-47.3, -21.0, 22.0],
-    [-47.3, 21.0, 22.0],
-    [47.3, -24.5, 29.0],
-    [47.3, 21.0, 22.0],
+  const cornerSidewalks: readonly [number, number, number, number][] = [
+    [-47.3, -23.6, 2.6, 27.2],
+    [-47.3, 21.0, 2.6, 22.0],
+    [48.7, -24.5, 2.2, 29.0],
+    [47.3, 21.0, 2.6, 22.0],
   ];
-  for (const [sx, sz, depth] of cornerSidewalks) {
+  for (const [sx, sz, width, depth] of cornerSidewalks) {
     parts.push(
-      box([2.6, 0.15, depth], 'sidewalkConcrete', { pos: [sx, 0.075, sz], receiveShadow: true }),
+      box([width, 0.15, depth], 'sidewalkConcrete', { pos: [sx, 0.075, sz], receiveShadow: true }),
     );
-    colliders.push(collider([sx, 0.075, sz], [1.3, 0.075, depth * 0.5]));
+    colliders.push(collider([sx, 0.075, sz], [width * 0.5, 0.075, depth * 0.5]));
   }
+  parts.push(
+    box([0.22, 0.16, 27.2], 'graniteCurb', { pos: [-48.6, 0.08, -23.6] }),
+    box([0.22, 0.16, 29.0], 'graniteCurb', { pos: [49.8, 0.08, -24.5] }),
+  );
 
   // West Church St sidewalk & walkable East Broadway sidewalk along City Hall Park
   parts.push(

@@ -87,20 +87,65 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
     );
   }
 
-  // CUT by Wolfgang Puck burgundy striped awnings, corner awning & sign
-  for (const ax of [-16.6, -12.6]) {
+  // Three RAMSA tall dark-bronze mullioned Four Seasons ground-floor windows along east Barclay St frontage
+  for (const wx of [-18.2, -14.6, -11.6]) {
     parts.push(
-      box([3.6, 0.9, 1.85], 'fourSeasonsAwning', {
-        pos: [ax, 3.85, -9.25],
-        rot: [0.36, 0, 0],
-      }),
-      box([3.3, 3.2, 0.16], 'fourSeasonsLobbyGlow', { pos: [ax, 1.85, -9.98] }),
+      box([2.6, 4.3, 0.16], 'fourSeasonsLobbyGlow', { pos: [wx, 2.85, -9.98] }),
+      box([2.45, 4.1, 0.1], 'fourSeasonsGlass', { pos: [wx, 2.85, -9.93] }),
+      box([2.6, 0.14, 0.22], 'barclayBronze', { pos: [wx, 3.85, -9.9] }),
+      box([0.12, 4.25, 0.22], 'barclayBronze', { pos: [wx - 0.65, 2.85, -9.9] }),
+      box([0.12, 4.25, 0.22], 'barclayBronze', { pos: [wx + 0.65, 2.85, -9.9] }),
     );
   }
+
+  // CUT by Wolfgang Puck — 99 Church Street entrance on west facade (x = -46.0, facing -X)
   parts.push(
+    // Recessed blackened-bronze glass double doors + brass pulls at z = -22.5
+    box([0.28, 4.15, 3.2], 'fourSeasonsLobbyGlow', { pos: [-46.06, 2.25, -22.5] }),
+    box([0.16, 3.9, 2.95], 'fourSeasonsGlass', { pos: [-46.12, 2.2, -22.5] }),
+    box([0.26, 4.2, 0.18], 'castIron', { pos: [-46.12, 2.25, -24.05] }),
+    box([0.26, 4.2, 0.18], 'castIron', { pos: [-46.12, 2.25, -20.95] }),
+    box([0.24, 4.1, 0.14], 'castIron', { pos: [-46.13, 2.25, -22.5] }),
+    box([0.26, 0.16, 3.2], 'castIron', { pos: [-46.13, 3.55, -22.5] }),
+    box([0.1, 0.95, 0.08], 'goldAccent', { pos: [-46.22, 1.5, -22.68] }),
+    box([0.1, 0.95, 0.08], 'goldAccent', { pos: [-46.22, 1.5, -22.32] }),
+    // Projecting flat matte-black rectangular canopy + brushed-brass "CUT" fascia sign
+    box([1.75, 0.34, 4.6], 'castIron', { pos: [-46.85, 4.1, -22.5], castShadow: true }),
+    box([1.55, 0.06, 4.2], 'fourSeasonsMarqueeGlow', { pos: [-46.85, 3.9, -22.5] }),
     plane(
-      2.6,
-      0.72,
+      2.8,
+      0.66,
+      {
+        sign: {
+          label: 'CUT',
+          bg: '#14100e',
+          fg: '#ffe4a8',
+          subtitle: 'BY WOLFGANG PUCK',
+          finish: SIGN_FINISH.marquee,
+        },
+      },
+      { pos: [-47.76, 4.12, -22.5], rot: [0, -Math.PI * 0.5, 0] },
+    ),
+    // Flanking tall dark-bronze wall plaques ("99" north pier, "CUT" south pier)
+    box([0.16, 2.1, 0.95], 'castIron', { pos: [-46.04, 2.5, -25.4] }),
+    plane(
+      0.86,
+      1.85,
+      {
+        sign: {
+          label: '99',
+          bg: '#1f1a16',
+          fg: '#ebd09a',
+          subtitle: 'CHURCH STREET',
+          finish: SIGN_FINISH.marquee,
+        },
+      },
+      { pos: [-46.13, 2.5, -25.4], rot: [0, -Math.PI * 0.5, 0] },
+    ),
+    box([0.16, 2.1, 0.95], 'castIron', { pos: [-46.04, 2.5, -19.6] }),
+    plane(
+      0.86,
+      1.85,
       {
         sign: {
           label: 'CUT',
@@ -109,13 +154,27 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
           subtitle: 'BY WOLFGANG PUCK',
         },
       },
-      { pos: [-14.6, 4.5, -9.92] },
+      { pos: [-46.13, 2.5, -19.6], rot: [0, -Math.PI * 0.5, 0] },
     ),
-    box([1.8, 0.9, 5.2], 'fourSeasonsAwning', {
-      pos: [-46.65, 3.85, -14.2],
-      rot: [0, 0, 0.36],
-    }),
   );
+  // Flanking dark bronze planters with trimmed boxwood topiaries
+  for (const pz of [-20.5, -24.5]) {
+    parts.push(
+      box([0.68, 0.72, 0.68], 'castIron', { pos: [-46.5, 0.51, pz] }),
+      cylinder(0.32, 0.28, 0.62, 7, 'annexIvy', { pos: [-46.5, 1.15, pz] }),
+    );
+  }
+  // 5 tall blackened-bronze multi-pane warm-glowing bar & dining windows along Church St
+  for (const wz of [-13.2, -16.6, -28.4, -31.8, -35.0]) {
+    parts.push(
+      box([0.18, 4.3, 2.5], 'fourSeasonsLobbyGlow', { pos: [-46.02, 2.75, wz] }),
+      box([0.12, 4.1, 2.32], 'fourSeasonsGlass', { pos: [-46.08, 2.75, wz] }),
+      box([0.2, 0.22, 2.66], 'castIron', { pos: [-46.1, 4.88, wz] }),
+      box([0.18, 0.12, 2.48], 'castIron', { pos: [-46.1, 3.65, wz] }),
+      box([0.18, 4.2, 0.1], 'castIron', { pos: [-46.1, 2.75, wz - 0.58] }),
+      box([0.18, 4.2, 0.1], 'castIron', { pos: [-46.1, 2.75, wz + 0.58] }),
+    );
+  }
 
   // 6 tall warm-lit multi-pane retail & gallery windows along east podium facing Public Plaza Park
   for (const wz of [-12.6, -16.8, -21.4, -25.6, -30.2, -34.4]) {
@@ -167,17 +226,24 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
     );
   }
 
+  // CUT sidewalk dining units aligned along the west Church St frontage (curb at x = -48.6)
   const cutCafe = createCutCafeUnitBlueprint();
-  const children: BlueprintChild[] = [-17.4, -14.6, -11.8].map((cx) =>
-    child(cutCafe, [cx, 0, -8.95]),
+  const children: BlueprintChild[] = [-13.8, -17.0, -28.4, -31.6].map((cz) =>
+    child(cutCafe, [-46.85, 0.15, cz], [0, -Math.PI * 0.5, 0]),
   );
 
   return {
     name: 'Four_Seasons_Hotel',
     parts,
     colliders: [collider([-28.0, 12.0, -23.6], [18.0, 12.0, 13.6])],
-    lights: [pointLight([-26.0, 3.9, -8.3], 0xffd28e, 14, 18, 1.4)],
-    halos: [halo([-26.0, 4.0, -8.4], [3.2, 2.2], 0xffd188, 0.58)],
+    lights: [
+      pointLight([-26.0, 3.9, -8.3], 0xffd28e, 14, 18, 1.4),
+      pointLight([-48.8, 4.2, -22.5], 0xffcc88, 10, 20, 1.4),
+    ],
+    halos: [
+      halo([-26.0, 4.0, -8.4], [3.2, 2.2], 0xffd188, 0.58),
+      halo([-46.85, 3.55, -22.5], [2.2, 1.4], 0xffc878, 0.25),
+    ],
     children,
   };
 }

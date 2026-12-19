@@ -13,6 +13,7 @@ import {
   plane,
   pointedArch,
   pointLight,
+  SIGN_FINISH,
   trianglePrism,
 } from '@/world/core/Blueprint';
 import { createGothicArchBayBlueprint } from '@/world/prefabs/GothicArchBay';
@@ -161,6 +162,20 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
       pos: [48.16, 12.65, towerCenterZ],
       scale: [0.7, 1.3, 1.0],
     }),
+    plane(
+      4.2,
+      0.8,
+      {
+        sign: {
+          label: '233 BROADWAY',
+          bg: '#1f1812',
+          fg: '#ebd094',
+          subtitle: 'THE WOOLWORTH BUILDING',
+          finish: SIGN_FINISH.marquee,
+        },
+      },
+      { pos: [48.16, 4.25, towerCenterZ], rot: [0, Math.PI * 0.5, 0] },
+    ),
   );
 
   // 4th-Floor Balcony Balustrade, Pier Finials & Street-Visible Sentinel Gargoyles
@@ -610,7 +625,10 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
       // Low 2-story Skylit Staircase Hall inside West Light Court (x in [14.0, 33.4], z in [-29.2, -18.0])
       collider([23.7, 4.0, towerCenterZ], [9.7, 4.0, 5.6]),
     ],
-    lights: [pointLight([37.4, 6.2, -8.2], 0xffcc7a, 16, 22, 1.35)],
+    lights: [
+      pointLight([37.4, 6.2, -8.2], 0xffcc7a, 14, 20, 1.35),
+      pointLight([49.8, 5.2, -23.6], 0xffcc7a, 16, 22, 1.35),
+    ],
     halos: [halo([towerCenterX, 232.5, towerCenterZ], [5.8, 5.8], 0xffe09c, 0.68)],
     children,
   };

@@ -100,9 +100,9 @@ export const barclayExteriorLevel: LevelDefinition = {
       cameraYaw: 0,
     },
     'from-woolworth-arcade': {
-      position: [37.4, 1.15, -7.2],
-      yaw: 0,
-      cameraYaw: Math.PI,
+      position: [49.6, 1.15, -23.6],
+      yaw: Math.PI * 0.5,
+      cameraYaw: -Math.PI * 0.5,
     },
     'from-four-seasons-lobby': {
       position: [-26.0, 1.15, -7.4],
@@ -193,8 +193,8 @@ export const barclayExteriorLevel: LevelDefinition = {
     },
     {
       id: 'woolworth-arcade',
-      label: 'Woolworth Gothic Arcade',
-      position: [37.4, 0.18, -8.6],
+      label: 'Woolworth 233 Broadway Portal',
+      position: [49.2, 0.18, -23.6],
       phase: 3.6,
     },
     {
@@ -226,10 +226,10 @@ export const barclayExteriorLevel: LevelDefinition = {
       buildingId: BUILDING_ID.woolworth,
       label: 'Woolworth Building Lobby',
       prompt: 'Press E · Enter Woolworth Building Lobby',
-      position: [37.4, 0.18, -9.2],
-      radius: 3.1,
+      position: [48.9, 0.18, -23.6],
+      radius: 3.4,
       targetLevel: LEVEL_ID.woolworthLobby,
-      targetSpawn: 'from-barclay-street',
+      targetSpawn: 'from-broadway',
     },
     {
       id: 'four-seasons-lobby-door',

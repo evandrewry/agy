@@ -37,6 +37,12 @@ export const woolworthLobbyLevel: LevelDefinition = {
     cameraDistance: 4.4,
   },
   spawnPoints: {
+    'from-broadway': {
+      position: [0, 1.15, 10.4],
+      yaw: Math.PI,
+      cameraYaw: 0,
+      cameraDistance: 4.4,
+    },
     'from-barclay-street': {
       position: [0, 1.15, 10.4],
       yaw: Math.PI,
@@ -71,8 +77,8 @@ export const woolworthLobbyLevel: LevelDefinition = {
     {
       id: 'woolworth-exit-door',
       buildingId: BUILDING_ID.woolworth,
-      label: 'Barclay Street',
-      prompt: 'Press E · Exit to Barclay Street',
+      label: '233 Broadway',
+      prompt: 'Press E · Exit to 233 Broadway',
       position: [0, 0.16, 15.2],
       radius: 2.0,
       targetLevel: LEVEL_ID.barclayExterior,

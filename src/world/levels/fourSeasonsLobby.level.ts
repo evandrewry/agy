@@ -3,7 +3,7 @@ import { BUILDING_ID, LEVEL_ID, type LevelDefinition } from '@/world/core/LevelD
 
 export const fourSeasonsLobbyLevel: LevelDefinition = {
   id: LEVEL_ID.fourSeasonsLobby,
-  name: 'Four Seasons Hotel — Lobby',
+  name: 'Four Seasons Hotel & CUT — Lobby',
   zoneKind: 'interior',
   sky: {
     backgroundColor: 0x1e1c1a,
@@ -57,7 +57,7 @@ export const fourSeasonsLobbyLevel: LevelDefinition = {
     {
       id: 'four-seasons-gilded-books',
       label: 'Gilded Books Gallery',
-      position: [8.8, 0.2, -2.0],
+      position: [9.2, 0.2, -7.2],
       phase: 0.0,
     },
     {
@@ -65,6 +65,12 @@ export const fourSeasonsLobbyLevel: LevelDefinition = {
       label: 'Suspended Stair Mezzanine',
       position: [0, 3.4, -11.4],
       phase: 1.8,
+    },
+    {
+      id: 'cut-steakhouse-bar',
+      label: 'CUT by Wolfgang Puck Bar & Dining',
+      position: [-18.5, 0.2, 1.5],
+      phase: 3.1,
     },
   ],
   interactables: [

@@ -56,14 +56,14 @@ export const barclayLobbyLevel: LevelDefinition = {
   landmarks: [
     {
       id: 'barclay-concierge',
-      label: 'Tamo & Teak Concierge Desk',
-      position: [-3.4, 0.2, 0.5],
+      label: 'Limestone Concierge Desk',
+      position: [3.6, 0.2, 5.2],
       phase: 0.0,
     },
     {
       id: 'barclay-elevators',
-      label: 'Residential Elevator Bank',
-      position: [0, 0.2, -9.2],
+      label: 'Rosso Alicante Elevator Hall',
+      position: [0, 0.2, -8.5],
       phase: 1.4,
     },
   ],

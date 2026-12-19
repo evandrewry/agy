@@ -254,6 +254,23 @@ describe('WorldArchitecture', () => {
     if (marqueePart && typeof marqueePart.material !== 'string') {
       expect(marqueePart.material.sign.finish).toBe(SIGN_FINISH.marquee);
     }
+
+    const cutSigns = fourSeasonsParts.filter(
+      (part) =>
+        typeof part.material !== 'string' &&
+        (part.material.sign.label === 'CUT' || part.material.sign.label === '99'),
+    );
+    expect(cutSigns.length).toBeGreaterThanOrEqual(2);
+    for (const part of cutSigns) {
+      expect(part.pos?.[0]).toBeLessThan(-45);
+    }
+    const eastCutSign = fourSeasonsParts.find(
+      (part) =>
+        typeof part.material !== 'string' &&
+        part.material.sign.label === 'CUT' &&
+        (part.pos?.[0] ?? 0) > -20,
+    );
+    expect(eastCutSign).toBeUndefined();
   });
 
   it('validates barclayExteriorLevel unique IDs, batched draw calls, tagged water meshes, and walkable entrances', async () => {
@@ -348,12 +365,16 @@ describe('WorldArchitecture', () => {
     );
     expect(woolworthSidewalkRay).toBeNull();
 
-    const woolworthPortalRay = physics.castRay(
-      { x: 37.4, y: 1.0, z: -7.5 },
-      { x: 0, y: 0, z: -1 },
-      2.0,
+    const woolworthBroadwayPortalRay = physics.castRay(
+      { x: 52.0, y: 1.0, z: -23.6 },
+      { x: -1, y: 0, z: 0 },
+      3.8,
     );
-    expect(woolworthPortalRay).toBeNull();
+    expect(woolworthBroadwayPortalRay).toBeNull();
+    const woolworthDoor = barclayExteriorLevel.interactables.find(
+      (i) => i.id === 'woolworth-arcade-door',
+    );
+    expect(woolworthDoor?.position[0]).toBeGreaterThan(47);
 
     // 30 Park Place Annex closes the east side of Public Plaza Park at x = 7.0 up to ~10.8m
     const plazaEastWallHit = physics.castRay(
@@ -1034,6 +1055,24 @@ describe('WorldArchitecture', () => {
           );
           expect(mezzHit).not.toBeNull();
           expect(5.5 - mezzHit!.distance).toBeCloseTo(3.2, 1);
+
+          // Walkable west archway connecting Four Seasons lobby into CUT by Wolfgang Puck (z = 0)
+          const cutArchRay = levelPhysics.castRay(
+            { x: 0, y: 1.0, z: 0 },
+            { x: -1, y: 0, z: 0 },
+            18.0,
+          );
+          expect(cutArchRay).toBeNull();
+
+          for (const fz of [2.0, -6.0]) {
+            const cutFloorHit = levelPhysics.castRay(
+              { x: -20.0, y: 2.0, z: fz },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(cutFloorHit).not.toBeNull();
+            expect(2.0 - cutFloorHit!.distance).toBeCloseTo(0, 1);
+          }
         }
 
         if (id === LEVEL_ID.stPetersInterior) {
@@ -1044,6 +1083,14 @@ describe('WorldArchitecture', () => {
             20.0,
           );
           expect(naveRay).toBeNull();
+
+          // Single-volume Greek Revival hall has no freestanding interior columns above pew height
+          const columnFreeRay = levelPhysics.castRay(
+            { x: -5.5, y: 2.0, z: 4.0 },
+            { x: 0, y: 0, z: -1 },
+            10.0,
+          );
+          expect(columnFreeRay).toBeNull();
 
           const sanctuaryHit = levelPhysics.castRay(
             { x: 0, y: 2.0, z: -13.0 },
