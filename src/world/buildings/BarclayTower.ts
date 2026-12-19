@@ -134,27 +134,44 @@ export function createBarclayTowerBlueprint(): Blueprint {
     propCollider([-12.48, 0.85, 12.1], [0.65, 0.85, 0.68]),
   );
 
-  // Podium side wings & rear enclosure wall (extends to z = 38.8 to enclose full lobby)
-  for (const sx of [-16.1, 16.1]) {
-    parts.push(
-      box([5.8, 8.8, 28.6], 'barclayLimestone', {
-        pos: [sx, 4.4, 24.5],
-        castShadow: true,
-        receiveShadow: true,
-      }),
-      box([5.9, 1.24, 28.7], 'barclayPlinth', { pos: [sx, 0.78, 24.5] }),
-      box([3.8, 6.2, 0.25], 'barclayGlass', { pos: [sx, 3.8, 10.16] }),
-    );
-    colliders.push(collider([sx, 4.4, 24.5], [2.95, 4.4, 14.35]));
-  }
+  // Podium side wings & rear enclosure wall (extends to z = 38.8 to enclose full lobby & left elevator hall)
   parts.push(
-    box([26.8, 8.8, 0.4], 'barclayLimestone', {
-      pos: [0, 4.4, 38.6],
+    // West podium wing (solid)
+    box([5.8, 8.8, 28.6], 'barclayLimestone', {
+      pos: [-16.1, 4.4, 24.5],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([5.9, 1.24, 28.7], 'barclayPlinth', { pos: [-16.1, 0.78, 24.5] }),
+    box([3.8, 6.2, 0.25], 'barclayGlass', { pos: [-16.1, 3.8, 10.16] }),
+    // Front east podium wing (keeps Barclay St facade identical; hollows pocket at z = 31.0..38.8 for elevator hall)
+    box([5.8, 8.8, 20.8], 'barclayLimestone', {
+      pos: [16.1, 4.4, 20.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([5.9, 1.24, 20.9], 'barclayPlinth', { pos: [16.1, 0.78, 20.6] }),
+    box([3.8, 6.2, 0.25], 'barclayGlass', { pos: [16.1, 3.8, 10.16] }),
+    // Outer east shell wall along 225 Broadway (x = 18.2..19.0) enclosing the elevator hallway pocket
+    box([0.8, 8.8, 7.8], 'barclayLimestone', {
+      pos: [18.6, 4.4, 34.9],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.9, 1.24, 7.9], 'barclayPlinth', { pos: [18.6, 0.78, 34.9] }),
+    // Rear enclosure wall spanning full podium width including the east elevator hall pocket
+    box([32.4, 8.8, 0.4], 'barclayLimestone', {
+      pos: [2.8, 4.4, 38.6],
       castShadow: true,
       receiveShadow: true,
     }),
   );
-  colliders.push(collider([0, 4.4, 38.6], [13.4, 4.4, 0.45]));
+  colliders.push(
+    collider([-16.1, 4.4, 24.5], [2.95, 4.4, 14.35]),
+    collider([16.1, 4.4, 20.6], [2.95, 4.4, 10.45]),
+    collider([18.6, 4.4, 34.9], [0.45, 4.4, 3.95]),
+    collider([2.8, 4.4, 38.6], [16.2, 4.4, 0.45]),
+  );
 
   // 56-story tower shaft, bay columns, pilasters, miter corners & crown setbacks
   parts.push(

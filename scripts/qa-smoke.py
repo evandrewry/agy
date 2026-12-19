@@ -538,7 +538,36 @@ def main() -> int:
                     )
                     page.wait_for_timeout(400)
                     (screenshots_dir / shot_name).write_bytes(page.screenshot())
-                    if target_id == 'four-seasons-lobby':
+                    if target_id == '10-barclay-lobby':
+                        # World coordinates inside seamlessly mounted 10 Barclay Lobby:
+                        # mount pos [0, 0.175, 26.25], rot [0, PI, 0], scale [1, 0.96, 1]
+                        # local (-X) maps to world (+X); hallway runs local x = -6.8..-18.0 -> world x = +6.8..+18.0
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(5.5, 1.0, 34.35, -1.5708, 0.04, 3.6)'
+                        )
+                        page.wait_for_timeout(400)
+                        hall_level_id = page.evaluate(
+                            '() => window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null'
+                        )
+                        if hall_level_id != '10-barclay-lobby':
+                            raise AssertionError(
+                                f'Expected 10-barclay-lobby at hallway entrance, got {hall_level_id}'
+                            )
+                        (screenshots_dir / '31b-10-barclay-elevator-hallway.png').write_bytes(
+                            page.screenshot()
+                        )
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(14.0, 1.0, 34.35, -1.5708, 0.04, 3.6)'
+                        )
+                        page.wait_for_timeout(300)
+                        deep_level_id = page.evaluate(
+                            '() => window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null'
+                        )
+                        if deep_level_id != '10-barclay-lobby':
+                            raise AssertionError(
+                                f'Expected 10-barclay-lobby deep in elevator hall, got {deep_level_id}'
+                            )
+                    elif target_id == 'four-seasons-lobby':
                         # World coordinates inside seamlessly mounted CUT West Wing:
                         # mount pos [-26.0, 0.16, -23.2], scale [0.88, 0.96, 0.96]
                         page.evaluate(

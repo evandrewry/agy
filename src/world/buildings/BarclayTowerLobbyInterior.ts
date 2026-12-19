@@ -28,29 +28,34 @@ import {
  * - Rectilinear limestone concierge desk immediately right of the bronze revolving door
  * - East lounge bay with scroll area rug, 4 ochre armchairs, sage damask octagonal table & gilt mirror
  * - West Japanese Tamo & Teak wood vestibule framed by copper silk draperies & amphora urns
- * - Rear north Rosso Alicante red marble elevator hall with bronze filigree doors & red "L" indicators
+ * - Rear north Rosso Alicante red marble foyer framing a serene bronze-inlaid feature wall
+ * - Hidden left Rosso Alicante elevator hallway off the west foyer arch (screened from the entrance) with opposing bronze filigree doors & red "L" indicators
  */
 export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
   const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
 
-  // Main Aquamarina marble floor (z = -4.2..+12.15) + Rosso Alicante rear elevator hall floor (z = -12.0..-4.2)
+  // Main Aquamarina marble floor (z = -4.2..+12.15) + Rosso Alicante foyer & hidden left elevator hallway (x = -18.2..+10.0, z = -12.0..-4.2)
   parts.push(
     box([20.0, 0.5, 16.35], 'barclayAquamarinaFloor', {
       pos: [0, -0.25, 3.975],
       receiveShadow: true,
     }),
-    box([20.0, 0.5, 7.8], 'barclayRossoFloor', {
-      pos: [0, -0.25, -8.1],
+    box([28.2, 0.5, 7.8], 'barclayRossoFloor', {
+      pos: [-4.1, -0.25, -8.1],
       receiveShadow: true,
     }),
   );
-  colliders.push(collider([0, -0.25, 0.075], [10.0, 0.25, 12.075]));
+  colliders.push(
+    collider([0, -0.25, 0.075], [10.0, 0.25, 12.075]),
+    collider([-14.1, -0.25, -8.1], [4.1, 0.25, 3.9]),
+  );
 
   // Perimeter French chiseled limestone walls (front wall set behind exterior glass storefront at zL=11.72, visual split x in [-3.35, +3.35])
   parts.push(
-    box([20.6, 8.8, 0.6], 'barclayRossoAlicante', { pos: [0, 4.4, -12.1], receiveShadow: true }),
+    // Rear north Rosso Alicante feature wall across main foyer (x = -6.9..+10.3)
+    box([17.2, 8.8, 0.6], 'barclayRossoAlicante', { pos: [1.7, 4.4, -12.1], receiveShadow: true }),
     box([6.95, 8.8, 0.36], 'barclayChiseledLimestone', {
       pos: [-6.825, 4.4, 11.72],
       receiveShadow: true,
@@ -71,20 +76,32 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
       pos: [10.1, 4.4, 3.8],
       receiveShadow: true,
     }),
-    box([0.6, 8.8, 8.0], 'barclayRossoAlicante', { pos: [-10.1, 4.4, -8.1], receiveShadow: true }),
     box([0.6, 8.8, 8.0], 'barclayRossoAlicante', { pos: [10.1, 4.4, -8.1], receiveShadow: true }),
+    // West foyer-to-elevator-hallway partition at x = -6.8 (open archway z in [-10.0, -6.2], y in [0, 4.2])
+    box([0.6, 8.8, 1.9], 'barclayRossoAlicante', { pos: [-6.8, 4.4, -5.25], receiveShadow: true }),
+    box([0.6, 8.8, 2.2], 'barclayRossoAlicante', { pos: [-6.8, 4.4, -11.1], receiveShadow: true }),
+    box([0.6, 4.6, 3.8], 'barclayRossoAlicante', { pos: [-6.8, 6.5, -8.1], receiveShadow: true }),
+    // Statuary bronze archway casing framing the hidden elevator corridor
+    box([0.7, 4.3, 0.18], 'barclayBrass', { pos: [-6.8, 2.15, -6.18] }),
+    box([0.7, 4.3, 0.18], 'barclayBrass', { pos: [-6.8, 2.15, -10.02] }),
+    box([0.72, 0.22, 4.02], 'barclayBrass', { pos: [-6.8, 4.26, -8.1] }),
     // Dark granite baseboard trim
-    box([19.8, 0.44, 0.2], 'barclayPlinth', { pos: [0, 0.22, -11.75] }),
-    box([0.2, 0.44, 23.8], 'barclayPlinth', { pos: [-9.75, 0.22, 0] }),
+    box([16.8, 0.44, 0.2], 'barclayPlinth', { pos: [1.5, 0.22, -11.75] }),
+    box([0.2, 0.44, 16.2], 'barclayPlinth', { pos: [-9.75, 0.22, 3.8] }),
     box([0.2, 0.44, 23.8], 'barclayPlinth', { pos: [9.75, 0.22, 0] }),
+    box([0.2, 0.44, 1.9], 'barclayPlinth', { pos: [-6.45, 0.22, -5.25] }),
+    box([0.2, 0.44, 2.2], 'barclayPlinth', { pos: [-6.45, 0.22, -11.1] }),
   );
   colliders.push(
-    collider([0, 4.4, -12.1], [10.3, 4.4, 0.35]),
+    collider([1.7, 4.4, -12.1], [8.6, 4.4, 0.35]),
     collider([-5.9, 4.4, 11.72], [4.4, 4.4, 0.25]),
     collider([5.9, 4.4, 11.72], [4.4, 4.4, 0.25]),
     collider([0, 6.05, 11.72], [1.5, 2.75, 0.25]),
-    collider([-10.1, 4.4, 0], [0.35, 4.4, 12.3]),
+    collider([-10.1, 4.4, 3.8], [0.35, 4.4, 8.2]),
     collider([10.1, 4.4, 0], [0.35, 4.4, 12.3]),
+    // West foyer return piers framing open archway z in [-10.0, -6.2]
+    collider([-6.8, 4.4, -5.25], [0.35, 4.4, 0.95]),
+    collider([-6.8, 4.4, -11.1], [0.35, 4.4, 1.1]),
   );
 
   // Broad square French limestone portal dividing main hall from Rosso Alicante elevator lobby (x in [-4.4, +4.4] open)
@@ -244,20 +261,9 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     propCollider([-8.8, 0.45, 2.75], [0.3, 0.45, 0.3]),
   );
 
-  // NORTH REAR ROSSO ALICANTE ELEVATOR HALL (z = -4.6..-11.8): filigree bronze doors + red "L" indicators
-  for (const ex of [-5.4, -1.8, 1.8, 5.4]) {
-    parts.push(
-      box([1.85, 2.75, 0.12], 'barclayFiligreeElevator', { pos: [ex, 1.38, -11.68] }),
-      box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex - 1.02, 1.48, -11.62] }),
-      box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex + 1.02, 1.48, -11.62] }),
-      box([2.26, 0.24, 0.26], 'barclayBrass', { pos: [ex, 2.95, -11.62] }),
-      // Red LED "L" floor indicator plaque above each elevator door
-      box([0.48, 0.34, 0.12], 'castIron', { pos: [ex, 3.35, -11.62] }),
-      box([0.22, 0.18, 0.14], 'cutCrimsonNeon', { pos: [ex, 3.35, -11.58] }),
-    );
-  }
+  // NORTH REAR ROSSO ALICANTE FOYER FEATURE WALL (z = -11.8): serene marble wall visible from entrance — zero elevators
   parts.push(
-    // Inverted-pyramid frosted-glass chandelier on 4 thin dark rods in Rosso Alicante hall
+    // Inverted-pyramid frosted-glass chandelier on 4 thin dark rods in Rosso Alicante foyer
     box([2.1, 0.14, 2.1], 'barclayAlabasterGlow', { pos: [0, 5.45, -8.0] }),
     box([1.4, 0.22, 1.4], 'barclayAlabasterGlow', { pos: [0, 5.28, -8.0] }),
     box([0.7, 0.2, 0.7], 'barclayBrass', { pos: [0, 5.08, -8.0] }),
@@ -265,25 +271,108 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     cylinder(0.02, 0.02, 2.6, 5, 'darkMetal', { pos: [0.95, 6.75, -8.95] }),
     cylinder(0.02, 0.02, 2.6, 5, 'darkMetal', { pos: [-0.95, 6.75, -7.05] }),
     cylinder(0.02, 0.02, 2.6, 5, 'darkMetal', { pos: [0.95, 6.75, -7.05] }),
-    // Mustard-tan curved-arm bench & framed Lower Manhattan photo on west Rosso wall
-    box([0.78, 0.44, 2.4], 'barclayOchreVelvet', { pos: [-9.0, 0.32, -8.0] }),
-    box([0.74, 0.16, 2.3], 'barclayTamoWood', { pos: [-9.0, 0.08, -8.0] }),
+    // Rosso Alicante marble pilasters & vertical bronze inlay reveals framing central bay
+    box([0.45, 6.0, 0.32], 'barclayRossoAlicante', { pos: [-4.9, 3.2, -11.72] }),
+    box([0.45, 6.0, 0.32], 'barclayRossoAlicante', { pos: [4.9, 3.2, -11.72] }),
+    box([0.08, 5.8, 0.12], 'barclayBrass', { pos: [-3.4, 3.2, -11.76] }),
+    box([0.08, 5.8, 0.12], 'barclayBrass', { pos: [3.4, 3.2, -11.76] }),
+    box([0.08, 5.8, 0.12], 'barclayBrass', { pos: [-6.1, 3.2, -11.76] }),
+    box([0.08, 5.8, 0.12], 'barclayBrass', { pos: [6.4, 3.2, -11.76] }),
+    // Subtle directional plaque above hidden left archway (visible only once inside foyer)
     plane(
-      2.6,
-      1.6,
+      2.4,
+      0.56,
+      {
+        sign: {
+          label: 'ELEVATORS',
+          subtitle: 'RESIDENTIAL TOWERS',
+          bg: '#2a1410',
+          fg: '#f2d9a0',
+        },
+      },
+      { pos: [-6.44, 3.85, -8.1], rot: [0, Math.PI * 0.5, 0] },
+    ),
+    // Centered architectural plaque on rear feature wall
+    box([4.25, 1.45, 0.1], 'barclayBrass', { pos: [0, 3.25, -11.75] }),
+    plane(
+      3.95,
+      1.18,
       {
         sign: {
           label: '10 BARCLAY STREET',
-          bg: '#1c1816',
-          fg: '#e8d09a',
+          bg: '#24110e',
+          fg: '#f0d7a0',
           subtitle: 'RESIDENCES · TRIBECA',
+          finish: SIGN_FINISH.marquee,
         },
       },
-      { pos: [-9.68, 3.0, -8.0], rot: [0, Math.PI * 0.5, 0] },
+      { pos: [0, 3.25, -11.68] },
     ),
+    // Paired alabaster & bronze wall sconces flanking the rear feature plaque
+    box([0.16, 0.55, 0.16], 'barclayBrass', { pos: [-3.6, 2.8, -11.7] }),
+    cylinder(0.18, 0.12, 0.36, 8, 'barclayAlabasterGlow', { pos: [-3.6, 3.05, -11.62] }),
+    box([0.16, 0.55, 0.16], 'barclayBrass', { pos: [3.6, 2.8, -11.7] }),
+    cylinder(0.18, 0.12, 0.36, 8, 'barclayAlabasterGlow', { pos: [3.6, 3.05, -11.62] }),
+    // Mustard-tan curved-arm velvet bench centered along rear feature wall
+    box([2.8, 0.44, 0.78], 'barclayOchreVelvet', { pos: [0, 0.32, -10.85] }),
+    box([2.72, 0.16, 0.72], 'barclayTamoWood', { pos: [0, 0.08, -10.85] }),
+    box([0.18, 0.62, 0.78], 'barclayOchreVelvet', { pos: [-1.42, 0.44, -10.85] }),
+    box([0.18, 0.62, 0.78], 'barclayOchreVelvet', { pos: [1.42, 0.44, -10.85] }),
+    // Flanking Rosso Alicante stone pedestals with bronze centerpiece bowls
+    box([0.62, 1.05, 0.62], 'barclayRossoAlicante', { pos: [-4.4, 0.525, -11.0] }),
+    cylinder(0.28, 0.16, 0.18, 8, 'barclayBrass', { pos: [-4.4, 1.14, -11.0] }),
+    box([0.62, 1.05, 0.62], 'barclayRossoAlicante', { pos: [4.4, 0.525, -11.0] }),
+    cylinder(0.28, 0.16, 0.18, 8, 'barclayBrass', { pos: [4.4, 1.14, -11.0] }),
+    // Right (+X) Rosso foyer wall bronze trim reveal & matching wall sconce
+    box([0.08, 5.2, 0.08], 'barclayBrass', { pos: [9.76, 3.0, -6.4] }),
+    box([0.08, 5.2, 0.08], 'barclayBrass', { pos: [9.76, 3.0, -9.8] }),
+    box([0.14, 0.55, 0.16], 'barclayBrass', { pos: [9.72, 2.8, -8.1] }),
+    cylinder(0.18, 0.12, 0.36, 8, 'barclayAlabasterGlow', { pos: [9.62, 3.05, -8.1] }),
+  );
+  colliders.push(
+    collider([0, 0.3, -10.85], [1.48, 0.3, 0.42]),
+    propCollider([-4.4, 0.6, -11.0], [0.35, 0.6, 0.35]),
+    propCollider([4.4, 0.6, -11.0], [0.35, 0.6, 0.35]),
+  );
+
+  // HIDDEN LEFT ROSSO ALICANTE ELEVATOR HALLWAY (x = -18.0..-6.8, z = -10.65..-5.55)
+  // Screened behind west foyer wall x = -6.8 so zero elevator doors are visible from entrance
+  parts.push(
+    // North & south hallway Rosso Alicante walls + far-left end wall
+    box([11.4, 4.8, 0.5], 'barclayRossoAlicante', {
+      pos: [-12.5, 2.4, -10.65],
+      receiveShadow: true,
+    }),
+    box([11.4, 4.8, 0.5], 'barclayRossoAlicante', {
+      pos: [-12.5, 2.4, -5.55],
+      receiveShadow: true,
+    }),
+    box([0.5, 4.8, 5.6], 'barclayRossoAlicante', { pos: [-18.05, 2.4, -8.1], receiveShadow: true }),
+    // Dark granite baseboards, bronze chair-rail & crown trim along corridor
+    box([11.2, 0.42, 0.16], 'barclayPlinth', { pos: [-12.4, 0.21, -10.38] }),
+    box([11.2, 0.42, 0.16], 'barclayPlinth', { pos: [-12.4, 0.21, -5.82] }),
+    box([0.16, 0.42, 5.0], 'barclayPlinth', { pos: [-17.78, 0.21, -8.1] }),
+    box([11.2, 0.12, 0.14], 'barclayBrass', { pos: [-12.4, 1.05, -10.38] }),
+    box([11.2, 0.12, 0.14], 'barclayBrass', { pos: [-12.4, 1.05, -5.82] }),
+    box([11.2, 0.18, 0.22], 'barclayBrass', { pos: [-12.4, 4.46, -10.36] }),
+    box([11.2, 0.18, 0.22], 'barclayBrass', { pos: [-12.4, 4.46, -5.84] }),
+    // Coffered lower plaster ceiling (y = 4.65) + recessed cove light strips
+    box([11.6, 0.35, 5.6], 'barclayVaultPlaster', { pos: [-12.4, 4.65, -8.1], castShadow: false }),
+    box([10.8, 0.12, 0.18], 'barclayLanternGlow', {
+      pos: [-12.4, 4.46, -10.12],
+      castShadow: false,
+    }),
+    box([10.8, 0.12, 0.18], 'barclayLanternGlow', { pos: [-12.4, 4.46, -6.08], castShadow: false }),
+    // 2 frosted alabaster ceiling fixtures centered between opposing elevator pairs
+    box([1.1, 0.18, 1.1], 'barclayAlabasterGlow', { pos: [-11.2, 4.4, -8.1] }),
+    box([1.28, 0.08, 1.28], 'barclayBrass', { pos: [-11.2, 4.48, -8.1] }),
+    box([1.1, 0.18, 1.1], 'barclayAlabasterGlow', { pos: [-15.0, 4.4, -8.1] }),
+    box([1.28, 0.08, 1.28], 'barclayBrass', { pos: [-15.0, 4.48, -8.1] }),
+    // Far-left end-wall framed plaque & Tamo wood console table with alabaster lamp
+    box([0.1, 0.9, 2.55], 'barclayBrass', { pos: [-17.76, 2.95, -8.1] }),
     plane(
-      4.8,
-      0.85,
+      2.35,
+      0.72,
       {
         sign: {
           label: '10 BARCLAY STREET',
@@ -292,10 +381,49 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
           subtitle: 'ELEVATOR LOBBY',
         },
       },
-      { pos: [0, 4.45, -11.65] },
+      { pos: [-17.7, 2.95, -8.1], rot: [0, Math.PI * 0.5, 0] },
     ),
+    box([0.62, 0.08, 2.1], 'barclayTamoWood', { pos: [-17.35, 0.86, -8.1] }),
+    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-17.35, 0.42, -8.98] }),
+    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-17.35, 0.42, -7.22] }),
+    cylinder(0.08, 0.11, 0.34, 6, 'barclayBrass', { pos: [-17.35, 1.07, -8.1] }),
+    cylinder(0.16, 0.2, 0.22, 6, 'barclayAlabasterGlow', { pos: [-17.35, 1.32, -8.1] }),
   );
-  colliders.push(collider([-9.0, 0.3, -8.0], [0.42, 0.3, 1.25]));
+  colliders.push(
+    collider([-12.5, 2.4, -10.65], [5.7, 2.4, 0.28]),
+    collider([-12.5, 2.4, -5.55], [5.7, 2.4, 0.28]),
+    collider([-18.05, 2.4, -8.1], [0.28, 2.4, 2.8]),
+    collider([-17.35, 0.46, -8.1], [0.35, 0.46, 1.08]),
+  );
+
+  // 4 high-speed passenger elevators: 2 opposing pairs on north (z=-10.38) & south (z=-5.82) corridor walls
+  for (const ex of [-11.2, -15.0]) {
+    for (const [doorZ, dir] of [
+      [-10.38, 1],
+      [-5.82, -1],
+    ] as const) {
+      parts.push(
+        box([1.85, 2.75, 0.12], 'barclayFiligreeElevator', { pos: [ex, 1.38, doorZ] }),
+        box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex - 1.02, 1.48, doorZ + dir * 0.06] }),
+        box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex + 1.02, 1.48, doorZ + dir * 0.06] }),
+        box([2.26, 0.24, 0.26], 'barclayBrass', { pos: [ex, 2.95, doorZ + dir * 0.06] }),
+        // Red LED "L" floor indicator plaque above each elevator door
+        box([0.48, 0.34, 0.12], 'castIron', { pos: [ex, 3.35, doorZ + dir * 0.06] }),
+        box([0.22, 0.18, 0.14], 'cutCrimsonNeon', { pos: [ex, 3.35, doorZ + dir * 0.1] }),
+      );
+    }
+  }
+  // Brass call-button stanchion plates centered between each opposing elevator pair
+  for (const [cz, dir] of [
+    [-10.36, 1],
+    [-5.84, -1],
+  ] as const) {
+    parts.push(
+      box([0.22, 0.42, 0.08], 'barclayBrass', { pos: [-13.1, 1.25, cz] }),
+      box([0.08, 0.08, 0.09], 'cutCrimsonNeon', { pos: [-13.1, 1.33, cz + dir * 0.02] }),
+      box([0.08, 0.08, 0.09], 'barclayAlabasterGlow', { pos: [-13.1, 1.17, cz + dir * 0.02] }),
+    );
+  }
 
   // South exit vestibule framing (open center x in [-3.35, +3.35] shows through exterior glass storefront doors)
   parts.push(
@@ -326,11 +454,17 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
       pointLight([6.8, 3.6, -0.5], 0xffd89c, 9, 16, 1.8),
       pointLight([-7.2, 3.8, 0.2], 0xffcf85, 9, 16, 1.8),
       pointLight([0, 4.8, -8.0], 0xffcf94, 12, 18, 1.75),
+      pointLight([-11.2, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
+      pointLight([-15.2, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
     ],
     halos: [
       halo([-3.8, 2.55, 8.4], [1.4, 1.1], 0xffd58a, 0.34),
       halo([3.8, 2.55, 8.4], [1.4, 1.1], 0xffd58a, 0.34),
       halo([0, 5.3, -8.0], [2.4, 1.6], 0xffe0b0, 0.26),
+      halo([-3.6, 3.05, -11.58], [1.0, 0.9], 0xffd89c, 0.28),
+      halo([3.6, 3.05, -11.58], [1.0, 0.9], 0xffd89c, 0.28),
+      halo([-11.2, 4.35, -8.1], [1.8, 1.2], 0xffe0b0, 0.24),
+      halo([-15.2, 4.35, -8.1], [1.8, 1.2], 0xffe0b0, 0.24),
     ],
     children,
   };

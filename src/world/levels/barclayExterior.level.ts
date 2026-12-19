@@ -226,10 +226,10 @@ export const barclayExteriorLevel: LevelDefinition = {
       scale: [1, 0.96, 1],
       portalPosition: [0, 0.17, 13.75],
       loadRadius: 10.5,
-      unloadRadius: 24.0,
+      unloadRadius: 30.0,
       interiorBounds: {
         min: [-10.2, 0.0, 14.3],
-        max: [10.2, 8.8, 38.4],
+        max: [18.4, 8.8, 38.4],
       },
       exteriorOcclusionTag: PART_TAG.barclayOcclusion,
       doorwayCollider: collider([0, 1.8, 14.2], [1.6, 1.8, 0.35]),

@@ -1540,6 +1540,55 @@ describe('WorldArchitecture', () => {
           );
           expect(urnHit).not.toBeNull();
           expect(2.0 - urnHit!.distance).toBeGreaterThan(0.8);
+
+          // All bronze filigree elevator doors must sit inside the hidden left Rosso Alicante hallway
+          const lobbyBp = registry.get('barclay-lobby-interior');
+          const elevatorDoors = (lobbyBp.parts ?? []).filter(
+            (p) => p.material === 'barclayFiligreeElevator',
+          );
+          expect(elevatorDoors.length).toBe(4);
+          for (const door of elevatorDoors) {
+            const [dx, , dz] = door.pos ?? [0, 0, 0];
+            expect(dx).toBeLessThan(-9.5);
+            expect(dz).toBeGreaterThan(-10.6);
+            expect(dz).toBeLessThan(-5.6);
+          }
+
+          // Clear corridor sightline west into the hidden elevator hall, hitting the far-left end wall
+          const hallClearRay = levelPhysics.castRay(
+            { x: 0, y: 1.0, z: -8.1 },
+            { x: -1, y: 0, z: 0 },
+            16.0,
+          );
+          expect(hallClearRay).toBeNull();
+
+          const hallEndWallHit = levelPhysics.castRay(
+            { x: 0, y: 1.0, z: -8.1 },
+            { x: -1, y: 0, z: 0 },
+            20.0,
+          );
+          expect(hallEndWallHit).not.toBeNull();
+          expect(hallEndWallHit!.distance).toBeGreaterThan(17.2);
+          expect(hallEndWallHit!.distance).toBeLessThan(18.4);
+
+          // Solid floor throughout the hidden left hallway
+          for (const fx of [-9.5, -13.1, -16.0]) {
+            const hallFloorHit = levelPhysics.castRay(
+              { x: fx, y: 2.0, z: -8.1 },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(hallFloorHit).not.toBeNull();
+            expect(2.0 - hallFloorHit!.distance).toBeCloseTo(0, 1);
+          }
+
+          // Enclosing north & south corridor walls
+          expect(
+            levelPhysics.castRay({ x: -13.1, y: 1.0, z: -8.1 }, { x: 0, y: 0, z: -1 }, 3.0),
+          ).not.toBeNull();
+          expect(
+            levelPhysics.castRay({ x: -13.1, y: 1.0, z: -8.1 }, { x: 0, y: 0, z: 1 }, 3.0),
+          ).not.toBeNull();
         }
 
         if (id === LEVEL_ID.stPetersInterior) {
@@ -1836,6 +1885,13 @@ describe('WorldArchitecture', () => {
       expect(barclayRotors[0].rotation.y).not.toBeCloseTo(barclayRotorStart, 4);
 
       expect(physics.castRay({ x: 0, y: 1.0, z: 11.8 }, { x: 0, y: 0, z: 1 }, 10.0)).toBeNull();
+      // Left elevator hallway extends east (+X) inside the hollowed 10 Barclay podium pocket
+      expect(physics.castRay({ x: 0, y: 1.2, z: 34.35 }, { x: 1, y: 0, z: 0 }, 16.0)).toBeNull();
+      playerPos.x = 14.0;
+      playerPos.y = 1.15;
+      playerPos.z = 34.35;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
 
       // 3. Revolving door: Woolworth 233 Broadway
       playerPos.x = 49.2;

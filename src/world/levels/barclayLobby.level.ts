@@ -63,7 +63,7 @@ export const barclayLobbyLevel: LevelDefinition = {
     {
       id: 'barclay-elevators',
       label: 'Rosso Alicante Elevator Hall',
-      position: [0, 0.2, -8.5],
+      position: [-12.8, 0.2, -8.1],
       phase: 1.4,
     },
   ],
