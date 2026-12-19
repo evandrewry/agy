@@ -400,7 +400,7 @@ describe('WorldArchitecture', () => {
 
     // Jacob Wrey Mould Fountain granite basin stops players from walking through the basin water
     const mouldFountainHit = physics.castRay(
-      { x: 81.5, y: 0.7, z: -4.0 },
+      { x: 95.0, y: 0.7, z: -34.0 },
       { x: 1, y: 0, z: 0 },
       6.0,
     );
@@ -408,25 +408,31 @@ describe('WorldArchitecture', () => {
     expect(mouldFountainHit!.distance).toBeGreaterThan(2.0);
     expect(mouldFountainHit!.distance).toBeLessThan(3.0);
 
-    // City Hall security perimeter fence closes north of forecourt at z = -40.5
+    // City Hall security perimeter fence closes north of forecourt at z = -56.0
     const cityHallFenceHit = physics.castRay(
-      { x: 96.0, y: 1.0, z: -36.0 },
+      { x: 115.0, y: 1.0, z: -50.0 },
       { x: 0, y: 0, z: -1 },
       8.0,
     );
     expect(cityHallFenceHit).not.toBeNull();
-    expect(cityHallFenceHit!.distance).toBeGreaterThan(3.5);
-    expect(cityHallFenceHit!.distance).toBeLessThan(4.5);
+    expect(cityHallFenceHit!.distance).toBeGreaterThan(5.0);
+    expect(cityHallFenceHit!.distance).toBeLessThan(6.2);
 
-    // Park Row roadway to 25 Park Row building facade blocks walking past Park Row east building line
+    // Park Row Seg 1 ([63.9, 0, 58.8], rotY = 0.72) roadway to 25 Park Row facade (xL = 68, zL = 0)
+    const prCos = Math.cos(0.72);
+    const prSin = Math.sin(0.72);
     const parkRowFacadeHit = physics.castRay(
-      { x: 102.6, y: 2.0, z: 8.24 },
-      { x: 0.808, y: 0, z: 0.589 },
+      {
+        x: 63.9 + 68.0 * prCos + -10.0 * prSin,
+        y: 2.0,
+        z: 58.8 - 68.0 * prSin + -10.0 * prCos,
+      },
+      { x: prSin, y: 0, z: prCos },
       16.0,
     );
     expect(parkRowFacadeHit).not.toBeNull();
-    expect(parkRowFacadeHit!.distance).toBeGreaterThan(8.5);
-    expect(parkRowFacadeHit!.distance).toBeLessThan(10.5);
+    expect(parkRowFacadeHit!.distance).toBeGreaterThan(9.2);
+    expect(parkRowFacadeHit!.distance).toBeLessThan(10.6);
 
     // Police barricade & 12m invisible walls seal off-block exits at pedestrian & jump height
     const perimeterChecks = [
@@ -469,15 +475,15 @@ describe('WorldArchitecture', () => {
         min: 7.5,
         max: 9.0,
       },
-      // City Hall Park SW Broadway gate (x = 72.0, z = 27.0)
+      // City Hall Park SW Broadway gate (x = 72.0, z = 23.0)
       {
-        origin: { x: 66.0, y: 1.0, z: 27.0 },
+        origin: { x: 66.0, y: 1.0, z: 23.0 },
         dir: { x: 1, y: 0, z: 0 },
         min: 5.0,
         max: 6.2,
       },
       {
-        origin: { x: 66.0, y: 4.5, z: 27.0 },
+        origin: { x: 66.0, y: 4.5, z: 23.0 },
         dir: { x: 1, y: 0, z: 0 },
         min: 5.0,
         max: 6.2,
@@ -504,25 +510,25 @@ describe('WorldArchitecture', () => {
     sightRaycaster.camera = new THREE.PerspectiveCamera();
     const barclayOrigin = new THREE.Vector3(0.0, 2.5, 4.0);
 
-    sightRaycaster.far = 350.0;
+    sightRaycaster.far = 420.0;
     sightRaycaster.set(
       barclayOrigin,
-      new THREE.Vector3(-17.0, 155.0, -239.0).sub(barclayOrigin).normalize(),
+      new THREE.Vector3(-22.0, 155.0, -335.8).sub(barclayOrigin).normalize(),
     );
     const longLinesHit = sightRaycaster.intersectObject(built.root, true)[0];
     expect(longLinesHit).toBeDefined();
-    expect(longLinesHit.distance).toBeGreaterThan(255.0);
-    expect(longLinesHit.distance).toBeLessThan(295.0);
+    expect(longLinesHit.distance).toBeGreaterThan(345.0);
+    expect(longLinesHit.distance).toBeLessThan(380.0);
 
-    sightRaycaster.far = 450.0;
+    sightRaycaster.far = 520.0;
     sightRaycaster.set(
       barclayOrigin,
-      new THREE.Vector3(-79.5, 225.0, -345.0).sub(barclayOrigin).normalize(),
+      new THREE.Vector3(-81.0, 225.0, -420.0).sub(barclayOrigin).normalize(),
     );
     const jengaHit = sightRaycaster.intersectObject(built.root, true)[0];
     expect(jengaHit).toBeDefined();
-    expect(jengaHit.distance).toBeGreaterThan(390.0);
-    expect(jengaHit.distance).toBeLessThan(435.0);
+    expect(jengaHit.distance).toBeGreaterThan(455.0);
+    expect(jengaHit.distance).toBeLessThan(505.0);
   });
 
   it('builds and caches pointedArch geometry with valid vertex and UV buffers', () => {
@@ -594,19 +600,20 @@ describe('WorldArchitecture', () => {
     expect(upperTowerHit.distance).toBeLessThan(30.0);
   });
 
-  it('models Brooklyn Bridge with twin Gothic granite towers at x=0 and x=97 featuring open pointed arches', async () => {
+  it('models Brooklyn Bridge with twin Gothic granite towers at lx=415 and lx=755 featuring open pointed arches, Park Row entrance ramp, and cloverleaf loop', async () => {
     const { createBrooklynBridgeBlueprint } = await import('@/world/buildings/BrooklynBridge');
     tracker = new ResourceTracker();
     const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
-    const built = builder.build(createBrooklynBridgeBlueprint());
+    const bp = createBrooklynBridgeBlueprint();
+    const built = builder.build(bp);
     built.root.updateMatrixWorld(true);
 
     const raycaster = new THREE.Raycaster();
     raycaster.camera = new THREE.PerspectiveCamera();
 
-    // Rays along +Z at y = 85m hit upper masonry of both Manhattan (x=0) and Brooklyn (x=97) towers
+    // Rays along +Z at y = 85m hit upper masonry of both Manhattan (lx=415) and Brooklyn (lx=755) towers
     const dirSouth = new THREE.Vector3(0, 0, 1);
-    for (const tx of [0, 97]) {
+    for (const tx of [415, 755]) {
       raycaster.set(new THREE.Vector3(tx, 85, -30), dirSouth);
       const hit = raycaster.intersectObject(built.root, true)[0];
       expect(hit).toBeDefined();
@@ -616,10 +623,34 @@ describe('WorldArchitecture', () => {
 
     // Rays along +X at arch center altitude (y = 52m, z = ±6.4m) pass clear through both towers' pointed arches
     const dirEast = new THREE.Vector3(1, 0, 0);
+    raycaster.far = 400.0;
     for (const az of [-6.4, 6.4]) {
-      raycaster.set(new THREE.Vector3(-10, 52, az), dirEast);
+      raycaster.set(new THREE.Vector3(395, 52, az), dirEast);
       expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
     }
+
+    // Entrance ramp gantry at lx = 4.5, cloverleaf loop lawn at [66, 0.125, -34], and Park Row junction alignment
+    const parts: MeshPartSpec[] = [];
+    collectPartMaterials(bp, parts);
+    const signLabels = parts
+      .map((p) => (typeof p.material === 'string' ? null : p.material.sign.label))
+      .filter((label): label is string => label !== null);
+    expect(signLabels).toContain('BROOKLYN BRIDGE');
+
+    raycaster.far = 10.0;
+    raycaster.set(new THREE.Vector3(66.0, 2.0, -34.0), new THREE.Vector3(0, -1, 0));
+    const loopLawnHit = raycaster.intersectObject(built.root, true)[0];
+    expect(loopLawnHit).toBeDefined();
+    expect(2.0 - loopLawnHit.distance).toBeCloseTo(0.25, 1);
+
+    // Park Row Seg 2 ends at Centre St & Brooklyn Bridge anchor [206.0, 0, -104.0] south of Municipal Bldg
+    const seg1Cos = Math.cos(0.72);
+    const seg1Sin = Math.sin(0.72);
+    const seg2StartX = 63.9 + 142.0 * seg1Cos + -9.0 * seg1Sin;
+    const seg2StartZ = 58.8 - 142.0 * seg1Sin + -9.0 * seg1Cos;
+    const seg2EndX = seg2StartX + 74.8 * Math.cos(0.72 + 0.267);
+    const seg2EndZ = seg2StartZ - 74.8 * Math.sin(0.72 + 0.267);
+    expect(Math.hypot(seg2EndX - 206.0, seg2EndZ - -104.0)).toBeLessThan(1.5);
   });
 
   it('models CivicCenterBackdrop with realigned Tweed Courthouse, DOB, H-shaped 51 Chambers, 31 Chambers Surrogate Court, east Municipal arch & cupola, and Federal Buildings', async () => {
@@ -635,59 +666,59 @@ describe('WorldArchitecture', () => {
     const dirNorth = new THREE.Vector3(0, 0, -1);
     const dirEast = new THREE.Vector3(1, 0, 0);
 
-    // 1. Tweed Courthouse at [104, 0, -104]
+    // 1. Tweed Courthouse at [134, 0, -158] (42m x 20m)
     raycaster.far = 40.0;
-    raycaster.set(new THREE.Vector3(104.0, 8.0, -75.0), dirNorth);
+    raycaster.set(new THREE.Vector3(134.0, 8.0, -125.0), dirNorth);
     const tweedHit = raycaster.intersectObject(built.root, true)[0];
     expect(tweedHit).toBeDefined();
-    expect(tweedHit.distance).toBeGreaterThan(17.5);
-    expect(tweedHit.distance).toBeLessThan(22.0);
+    expect(tweedHit.distance).toBeGreaterThan(20.0);
+    expect(tweedHit.distance).toBeLessThan(25.0);
 
-    // 2. 280 Broadway (Dept. of Buildings) at [86, 0, -149]
+    // 2. 280 Broadway (Dept. of Buildings) at [91, 0, -203.7] (36m x 28m)
     raycaster.far = 40.0;
-    raycaster.set(new THREE.Vector3(86.0, 20.0, -120.0), dirNorth);
+    raycaster.set(new THREE.Vector3(91.0, 20.0, -170.0), dirNorth);
     const dobSouthHit = raycaster.intersectObject(built.root, true)[0];
     expect(dobSouthHit).toBeDefined();
-    expect(dobSouthHit.distance).toBeGreaterThan(16.5);
-    expect(dobSouthHit.distance).toBeLessThan(19.0);
+    expect(dobSouthHit.distance).toBeGreaterThan(18.5);
+    expect(dobSouthHit.distance).toBeLessThan(21.0);
 
-    raycaster.set(new THREE.Vector3(50.0, 20.0, -149.0), dirEast);
+    raycaster.set(new THREE.Vector3(50.0, 20.0, -203.7), dirEast);
     const dobWestHit = raycaster.intersectObject(built.root, true)[0];
     expect(dobWestHit).toBeDefined();
     expect(dobWestHit.distance).toBeGreaterThan(21.5);
-    expect(dobWestHit.distance).toBeLessThan(23.2);
+    expect(dobWestHit.distance).toBeLessThan(24.0);
 
-    // 3. 51 Chambers St (Emigrant Savings Bank) H-shaped tower at [114, 0, -149]
-    raycaster.set(new THREE.Vector3(105.5, 45.0, -125.0), dirNorth);
+    // 3. 51 Chambers St (Emigrant Savings Bank) H-shaped tower at [129, 0, -203.7] (wings at xL = ±12)
+    raycaster.set(new THREE.Vector3(117.0, 45.0, -175.0), dirNorth);
     const bankWestWingHit = raycaster.intersectObject(built.root, true)[0];
     expect(bankWestWingHit).toBeDefined();
-    expect(bankWestWingHit.distance).toBeGreaterThan(12.0);
-    expect(bankWestWingHit.distance).toBeLessThan(14.5);
+    expect(bankWestWingHit.distance).toBeGreaterThan(14.0);
+    expect(bankWestWingHit.distance).toBeLessThan(16.5);
 
-    raycaster.set(new THREE.Vector3(122.5, 45.0, -125.0), dirNorth);
+    raycaster.set(new THREE.Vector3(141.0, 45.0, -175.0), dirNorth);
     const bankEastWingHit = raycaster.intersectObject(built.root, true)[0];
     expect(bankEastWingHit).toBeDefined();
-    expect(bankEastWingHit.distance).toBeGreaterThan(12.0);
-    expect(bankEastWingHit.distance).toBeLessThan(14.5);
+    expect(bankEastWingHit.distance).toBeGreaterThan(14.0);
+    expect(bankEastWingHit.distance).toBeLessThan(16.5);
 
-    raycaster.set(new THREE.Vector3(114.0, 45.0, -125.0), dirNorth);
+    raycaster.set(new THREE.Vector3(129.0, 45.0, -175.0), dirNorth);
     const bankRecessedCourtHit = raycaster.intersectObject(built.root, true)[0];
     expect(bankRecessedCourtHit).toBeDefined();
-    expect(bankRecessedCourtHit.distance).toBeGreaterThan(18.5);
-    expect(bankRecessedCourtHit.distance).toBeLessThan(21.2);
+    expect(bankRecessedCourtHit.distance).toBeGreaterThan(22.0);
+    expect(bankRecessedCourtHit.distance).toBeLessThan(25.0);
 
-    // 4. 31 Chambers St (Surrogate's Courthouse) at [143, 0, -149]
-    raycaster.set(new THREE.Vector3(143.0, 20.0, -120.0), dirNorth);
+    // 4. 31 Chambers St (Surrogate's Courthouse) at [186, 0, -203.7]
+    raycaster.set(new THREE.Vector3(186.0, 20.0, -170.0), dirNorth);
     const surrogatesHit = raycaster.intersectObject(built.root, true)[0];
     expect(surrogatesHit).toBeDefined();
-    expect(surrogatesHit.distance).toBeGreaterThan(16.5);
-    expect(surrogatesHit.distance).toBeLessThan(19.0);
+    expect(surrogatesHit.distance).toBeGreaterThan(18.0);
+    expect(surrogatesHit.distance).toBeLessThan(21.5);
 
-    // 5. Manhattan Municipal Building east of Centre St at [189, 0, -132.2], rot Y = -0.08:
-    // open Chambers St triumphal arch & towering >145m lantern cupola
+    // 5. Manhattan Municipal Building east of Centre St at [246, 0, -181.1], rot Y = -0.183:
+    // open Chambers St triumphal arch & towering >145m lantern cupola, south wing ends ≈ -140.8
     const up = new THREE.Vector3(0, 1, 0);
-    const munCenter = new THREE.Vector3(189.0, 0, -132.2);
-    const munYaw = -0.08;
+    const munCenter = new THREE.Vector3(246.0, 0, -181.1);
+    const munYaw = -0.183;
     const munLocalToWorld = (lx: number, ly: number, lz: number) =>
       new THREE.Vector3(lx, ly, lz).applyAxisAngle(up, munYaw).add(munCenter);
     const munDirX = new THREE.Vector3(1, 0, 0).applyAxisAngle(up, munYaw);
@@ -696,15 +727,15 @@ describe('WorldArchitecture', () => {
     raycaster.set(munLocalToWorld(-22.0, 10.0, 0), munDirX);
     expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
 
-    for (const pierZ of [-16.8, 16.8]) {
+    for (const pierZ of [-24.5, 24.5]) {
       raycaster.set(munLocalToWorld(-22.0, 10.0, pierZ), munDirX);
       const pierHit = raycaster.intersectObject(built.root, true)[0];
       expect(pierHit).toBeDefined();
-      expect(pierHit.distance).toBeGreaterThan(5.5);
+      expect(pierHit.distance).toBeGreaterThan(4.5);
       expect(pierHit.distance).toBeLessThan(8.5);
     }
 
-    const cupolaTarget = munLocalToWorld(3.2, 147.0, 0);
+    const cupolaTarget = munLocalToWorld(3.6, 147.0, 0);
     raycaster.far = 35.0;
     raycaster.set(new THREE.Vector3(cupolaTarget.x, 147.0, cupolaTarget.z + 20.0), dirNorth);
     const cupolaHit = raycaster.intersectObject(built.root, true)[0];
@@ -712,27 +743,27 @@ describe('WorldArchitecture', () => {
     expect(cupolaHit.distance).toBeGreaterThan(15.0);
     expect(cupolaHit.distance).toBeLessThan(18.5);
 
-    // 6. 290 Broadway (Ted Weiss Federal Building) at [86, 0, -181]
+    // 6. 290 Broadway (Ted Weiss Federal Building) at [95, 0, -247.9] (42m x 33m)
     raycaster.far = 40.0;
-    raycaster.set(new THREE.Vector3(86.0, 100.0, -155.0), dirNorth);
+    raycaster.set(new THREE.Vector3(95.0, 100.0, -215.0), dirNorth);
     const weissShaftHit = raycaster.intersectObject(built.root, true)[0];
     expect(weissShaftHit).toBeDefined();
-    expect(weissShaftHit.distance).toBeGreaterThan(13.5);
-    expect(weissShaftHit.distance).toBeLessThan(16.0);
+    expect(weissShaftHit.distance).toBeGreaterThan(15.5);
+    expect(weissShaftHit.distance).toBeLessThan(18.0);
 
-    raycaster.set(new THREE.Vector3(86.0, 122.0, -160.0), dirNorth);
+    raycaster.set(new THREE.Vector3(95.0, 122.0, -215.0), dirNorth);
     const weissCrownHit = raycaster.intersectObject(built.root, true)[0];
     expect(weissCrownHit).toBeDefined();
-    expect(weissCrownHit.distance).toBeGreaterThan(12.0);
-    expect(weissCrownHit.distance).toBeLessThan(17.0);
+    expect(weissCrownHit.distance).toBeGreaterThan(20.0);
+    expect(weissCrownHit.distance).toBeLessThan(25.0);
 
-    // 7. 26 Federal Plaza (Jacob K. Javits Federal Building) at [128, 0, -217]
+    // 7. 26 Federal Plaza (Jacob K. Javits Federal Building) at [126, 0, -314]
     raycaster.far = 45.0;
-    raycaster.set(new THREE.Vector3(135.8, 140.0, -185.0), dirNorth);
+    raycaster.set(new THREE.Vector3(136.0, 140.0, -275.0), dirNorth);
     const javitsHit = raycaster.intersectObject(built.root, true)[0];
     expect(javitsHit).toBeDefined();
-    expect(javitsHit.distance).toBeGreaterThan(17.5);
-    expect(javitsHit.distance).toBeLessThan(20.5);
+    expect(javitsHit.distance).toBeGreaterThan(22.0);
+    expect(javitsHit.distance).toBeLessThan(26.5);
   });
 
   it('models NorthBroadwayBackdrop with open Park Place, Murray, Warren & Chambers cross streets and Broadway streetwall towers', async () => {
@@ -749,14 +780,14 @@ describe('WorldArchitecture', () => {
 
     // Open cross-street canyons extending west from Broadway at pedestrian & canopy altitude (y = 10m)
     raycaster.far = 66.0;
-    for (const cz of [-41.2, -71.2, -101.2, -132.2]) {
+    for (const cz of [-43.7, -88.0, -133.9, -181.1]) {
       raycaster.set(new THREE.Vector3(46.0, 10.0, cz), dirWest);
       expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
     }
 
     // Broadway West streetwall towers (250 Bway, 256 Home Life, 270 Bway, 277 Bway)
     raycaster.far = 30.0;
-    for (const bz of [-56.2, -86.7, -120.7, -144.6]) {
+    for (const bz of [-65.85, -111.0, -163.8, -197.6]) {
       raycaster.set(new THREE.Vector3(55.0, 50.0, bz), dirWest);
       const towerHit = raycaster.intersectObject(built.root, true)[0];
       expect(towerHit).toBeDefined();
@@ -778,25 +809,25 @@ describe('WorldArchitecture', () => {
     const dirWest = new THREE.Vector3(-1, 0, 0);
     const dirNorth = new THREE.Vector3(0, 0, -1);
 
-    // 1. Open cross streets (Park Place, Murray, Warren, Chambers) & open Church St corridor (x = -58 up to z = -355)
+    // 1. Open cross streets (Park Place, Murray, Warren, Chambers) & open Church St corridor (x = -58 up to z = -430)
     raycaster.far = 140.0;
-    for (const cz of [-41.2, -71.2, -101.2, -132.2]) {
+    for (const cz of [-43.7, -88.0, -133.9, -181.1]) {
       raycaster.set(new THREE.Vector3(-20.0, 10.0, cz), dirWest);
       expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
     }
-    raycaster.far = 335.0;
+    raycaster.far = 410.0;
     raycaster.set(new THREE.Vector3(-58.0, 10.0, -20.0), dirNorth);
     expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
 
-    // 2. Park Place North Row is strictly low-rise (<= 22m) west of 250 Broadway
+    // 2. Park Place North Row is strictly low-rise (<= 22m) west of 250 Broadway (south face -50.45)
     raycaster.far = 25.0;
     const parkPlaceSamples = [5.2, -9.2, -18.4, -27.5, -39.3, -77.75, -93.75, -115.0];
     for (const px of parkPlaceSamples) {
       raycaster.set(new THREE.Vector3(px, 13.0, -30.0), dirNorth);
       const hit = raycaster.intersectObject(built.root, true)[0];
       expect(hit).toBeDefined();
-      expect(hit.distance).toBeGreaterThan(14.5);
-      expect(hit.distance).toBeLessThan(17.5);
+      expect(hit.distance).toBeGreaterThan(19.5);
+      expect(hit.distance).toBeLessThan(22.5);
     }
     raycaster.far = 38.0;
     for (const px of parkPlaceSamples) {
@@ -804,37 +835,37 @@ describe('WorldArchitecture', () => {
       expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
     }
 
-    // 3. 101 Warren Street (50m wide Jura limestone grid tower at [-126, 0, -86.2])
+    // 3. 101 Warren Street (50m wide Jura limestone grid tower at [-126, 0, -111])
     raycaster.far = 30.0;
     for (const wx of [-140.0, -126.0, -112.0]) {
-      raycaster.set(new THREE.Vector3(wx, 100.0, -60.0), dirNorth);
+      raycaster.set(new THREE.Vector3(wx, 100.0, -85.0), dirNorth);
       const warrenHit = raycaster.intersectObject(built.root, true)[0];
       expect(warrenHit).toBeDefined();
-      expect(warrenHit.distance).toBeGreaterThan(17.0);
-      expect(warrenHit.distance).toBeLessThan(20.0);
+      expect(warrenHit.distance).toBeGreaterThan(15.0);
+      expect(warrenHit.distance).toBeLessThan(18.5);
     }
 
-    // 4. 33 Thomas Street (AT&T Long Lines windowless monolith & shafts at [-17, 0, -239])
+    // 4. 33 Thomas Street (AT&T Long Lines windowless monolith & shafts at [-22, 0, -335.8])
     raycaster.far = 35.0;
-    for (const ax of [-34.4, -17.0, 0.4]) {
-      raycaster.set(new THREE.Vector3(ax, 150.0, -210.0), dirNorth);
+    for (const ax of [-39.4, -22.0, -4.6]) {
+      raycaster.set(new THREE.Vector3(ax, 150.0, -305.0), dirNorth);
       const attHit = raycaster.intersectObject(built.root, true)[0];
       expect(attHit).toBeDefined();
-      expect(attHit.distance).toBeGreaterThan(14.0);
-      expect(attHit.distance).toBeLessThan(18.5);
+      expect(attHit.distance).toBeGreaterThan(15.5);
+      expect(attHit.distance).toBeLessThan(20.5);
     }
 
-    // 5. 56 Leonard Street (Jenga Building cantilevered upper tiers & >260m penthouse at [-79.5, 0, -345])
+    // 5. 56 Leonard Street (Jenga Building cantilevered upper tiers & >260m penthouse at [-81, 0, -420])
     raycaster.far = 55.0;
-    raycaster.set(new THREE.Vector3(-79.5, 185.0, -310.0), dirNorth);
+    raycaster.set(new THREE.Vector3(-81.0, 185.0, -385.0), dirNorth);
     const tierAHit = raycaster.intersectObject(built.root, true)[0];
-    raycaster.set(new THREE.Vector3(-79.5, 193.0, -310.0), dirNorth);
+    raycaster.set(new THREE.Vector3(-81.0, 193.0, -385.0), dirNorth);
     const tierBHit = raycaster.intersectObject(built.root, true)[0];
     expect(tierAHit).toBeDefined();
     expect(tierBHit).toBeDefined();
     expect(Math.abs(tierBHit.distance - tierAHit.distance)).toBeGreaterThan(2.0);
 
-    raycaster.set(new THREE.Vector3(-80.9, 262.0, -310.0), dirNorth);
+    raycaster.set(new THREE.Vector3(-82.4, 262.0, -385.0), dirNorth);
     const jengaTopHit = raycaster.intersectObject(built.root, true)[0];
     expect(jengaTopHit).toBeDefined();
     expect(jengaTopHit.distance).toBeGreaterThan(20.0);
@@ -1118,29 +1149,29 @@ describe('WorldArchitecture', () => {
     const raycaster = new THREE.Raycaster();
     raycaster.camera = new THREE.PerspectiveCamera();
 
-    // North facade of the 1766 nave at z = 64.5
+    // North facade of the 1766 nave at z = 66.5 (zCenter = 74.5, half depth = 8.0)
     raycaster.far = 30.0;
     raycaster.set(new THREE.Vector3(15.5, 6.0, 50.0), new THREE.Vector3(0, 0, 1));
     const naveHit = raycaster.intersectObject(built.root, true)[0];
     expect(naveHit).toBeDefined();
-    expect(naveHit.distance).toBeGreaterThan(13.8);
-    expect(naveHit.distance).toBeLessThan(15.2);
+    expect(naveHit.distance).toBeGreaterThan(15.8);
+    expect(naveHit.distance).toBeLessThan(17.2);
 
-    // East portico column facing Broadway at x = 39.0
+    // East portico column facing Broadway at x = 39.0 (z = 72.6)
     raycaster.far = 15.0;
-    raycaster.set(new THREE.Vector3(46.0, 6.0, 71.1), new THREE.Vector3(-1, 0, 0));
+    raycaster.set(new THREE.Vector3(46.0, 6.0, 72.6), new THREE.Vector3(-1, 0, 0));
     const porticoHit = raycaster.intersectObject(built.root, true)[0];
     expect(porticoHit).toBeDefined();
     expect(porticoHit.distance).toBeGreaterThan(6.0);
     expect(porticoHit.distance).toBeLessThan(7.4);
 
-    // Tiered Georgian west steeple spire at y = 38m (x = -5.5, z = 73.0)
+    // Tiered Georgian west steeple spire at y = 38m (x = -5.5, z = 74.5)
     raycaster.far = 30.0;
     raycaster.set(new THREE.Vector3(-5.5, 38.0, 50.0), new THREE.Vector3(0, 0, 1));
     const steepleHit = raycaster.intersectObject(built.root, true)[0];
     expect(steepleHit).toBeDefined();
-    expect(steepleHit.distance).toBeGreaterThan(20.5);
-    expect(steepleHit.distance).toBeLessThan(24.0);
+    expect(steepleHit.distance).toBeGreaterThan(22.0);
+    expect(steepleHit.distance).toBeLessThan(25.5);
 
     const parts: MeshPartSpec[] = [];
     collectPartMaterials(bp, parts);
@@ -1161,36 +1192,36 @@ describe('WorldArchitecture', () => {
     const raycaster = new THREE.Raycaster();
     raycaster.camera = new THREE.PerspectiveCamera();
 
-    // Open Church St roadway from z = 10 to z = 220 at y = 10m
-    raycaster.far = 210.0;
+    // Open Church St roadway from z = 10 to z = 285 at y = 10m
+    raycaster.far = 275.0;
     raycaster.set(new THREE.Vector3(-58.0, 10.0, 10.0), new THREE.Vector3(0, 0, 1));
     expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
 
-    // Clear sightline over low 2 WTC podium (8.5m) straight to soaring Oculus wings (y = 24m)
-    raycaster.far = 90.0;
+    // Clear sightline over low 2 WTC podium (8.5m) straight to soaring Oculus wings (y = 24m, z = 124)
+    raycaster.far = 100.0;
     raycaster.set(new THREE.Vector3(-96.5, 24.0, 40.0), new THREE.Vector3(0, 0, 1));
     const oculusHit = raycaster.intersectObject(built.root, true)[0];
     expect(oculusHit).toBeDefined();
-    expect(oculusHit.distance).toBeGreaterThan(50.0);
-    expect(oculusHit.distance).toBeLessThan(72.0);
+    expect(oculusHit.distance).toBeGreaterThan(60.0);
+    expect(oculusHit.distance).toBeLessThan(84.0);
 
-    // PAC NYC glowing translucent marble cube
+    // PAC NYC glowing translucent marble cube (z = 74.5, half depth = 14.0 -> north face 60.5)
     raycaster.far = 40.0;
     raycaster.set(new THREE.Vector3(-124.0, 20.0, 40.0), new THREE.Vector3(0, 0, 1));
     const pacHit = raycaster.intersectObject(built.root, true)[0];
     expect(pacHit).toBeDefined();
-    expect(pacHit.distance).toBeGreaterThan(17.0);
-    expect(pacHit.distance).toBeLessThan(19.5);
+    expect(pacHit.distance).toBeGreaterThan(19.0);
+    expect(pacHit.distance).toBeLessThan(22.0);
 
-    // 3 WTC (150), 4 WTC (191), and 55 Church St Millennium Downtown (117)
+    // 3 WTC (172), 4 WTC (216), and 55 Church St Millennium Downtown (124)
     raycaster.far = 35.0;
-    raycaster.set(new THREE.Vector3(-58.0, 180.0, 150.0), new THREE.Vector3(-1, 0, 0));
+    raycaster.set(new THREE.Vector3(-58.0, 180.0, 172.0), new THREE.Vector3(-1, 0, 0));
     expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeGreaterThan(12.0);
 
-    raycaster.set(new THREE.Vector3(-58.0, 170.0, 191.0), new THREE.Vector3(-1, 0, 0));
+    raycaster.set(new THREE.Vector3(-58.0, 170.0, 216.0), new THREE.Vector3(-1, 0, 0));
     expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeGreaterThan(16.0);
 
-    raycaster.set(new THREE.Vector3(-58.0, 120.0, 117.0), new THREE.Vector3(1, 0, 0));
+    raycaster.set(new THREE.Vector3(-58.0, 120.0, 124.0), new THREE.Vector3(1, 0, 0));
     const millenniumHit = raycaster.intersectObject(built.root, true)[0];
     expect(millenniumHit).toBeDefined();
     expect(millenniumHit.distance).toBeGreaterThan(12.0);
@@ -1208,48 +1239,48 @@ describe('WorldArchitecture', () => {
     const raycaster = new THREE.Raycaster();
     raycaster.camera = new THREE.PerspectiveCamera();
 
-    // Open Broadway roadway from z = 10 to z = 275 at y = 10m
-    raycaster.far = 265.0;
+    // Open Broadway roadway from z = 10 to z = 345 at y = 10m
+    raycaster.far = 335.0;
     raycaster.set(new THREE.Vector3(58.0, 10.0, 10.0), new THREE.Vector3(0, 0, 1));
     expect(raycaster.intersectObject(built.root, true)).toHaveLength(0);
 
-    // West wall: 195 Broadway, One Liberty Plaza, and Trinity Church spire
+    // West wall: 195 Broadway (121), One Liberty Plaza (213), and Trinity Church spire (358)
     raycaster.far = 30.0;
-    raycaster.set(new THREE.Vector3(58.0, 50.0, 116.0), new THREE.Vector3(-1, 0, 0));
+    raycaster.set(new THREE.Vector3(58.0, 50.0, 121.0), new THREE.Vector3(-1, 0, 0));
     expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeLessThan(12.0);
 
-    raycaster.set(new THREE.Vector3(58.0, 120.0, 192.0), new THREE.Vector3(-1, 0, 0));
+    raycaster.set(new THREE.Vector3(58.0, 120.0, 213.0), new THREE.Vector3(-1, 0, 0));
     expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeLessThan(12.0);
 
-    raycaster.set(new THREE.Vector3(58.0, 72.0, 299.0), new THREE.Vector3(-1, 0, 0));
+    raycaster.set(new THREE.Vector3(58.0, 72.0, 358.0), new THREE.Vector3(-1, 0, 0));
     const trinitySpireHit = raycaster.intersectObject(built.root, true)[0];
     expect(trinitySpireHit).toBeDefined();
     expect(trinitySpireHit.distance).toBeGreaterThan(10.0);
     expect(trinitySpireHit.distance).toBeLessThan(24.0);
 
-    // East wall: 222 Broadway, Fulton Center dome, 140 Broadway + Noguchi Red Cube, 120 Broadway Equitable
-    raycaster.set(new THREE.Vector3(58.0, 60.0, 73.0), new THREE.Vector3(1, 0, 0));
+    // East wall: 222 Broadway (74.5), Fulton Center dome (114), 140 Broadway (213) + Red Cube (218), 120 Broadway (262)
+    raycaster.set(new THREE.Vector3(58.0, 60.0, 74.5), new THREE.Vector3(1, 0, 0));
     expect(raycaster.intersectObject(built.root, true)[0]?.distance).toBeLessThan(16.0);
 
-    raycaster.set(new THREE.Vector3(58.0, 26.0, 110.5), new THREE.Vector3(1, 0, 0));
+    raycaster.set(new THREE.Vector3(58.0, 26.0, 114.0), new THREE.Vector3(1, 0, 0));
     const fultonDomeHit = raycaster.intersectObject(built.root, true)[0];
     expect(fultonDomeHit).toBeDefined();
     expect(fultonDomeHit.distance).toBeGreaterThan(16.0);
     expect(fultonDomeHit.distance).toBeLessThan(24.0);
 
-    raycaster.set(new THREE.Vector3(58.0, 3.6, 196.0), new THREE.Vector3(1, 0, 0));
+    raycaster.set(new THREE.Vector3(58.0, 3.6, 218.0), new THREE.Vector3(1, 0, 0));
     const redCubeHit = raycaster.intersectObject(built.root, true)[0];
     expect(redCubeHit).toBeDefined();
     expect(redCubeHit.distance).toBeGreaterThan(12.5);
     expect(redCubeHit.distance).toBeLessThan(18.0);
 
-    raycaster.set(new THREE.Vector3(58.0, 100.0, 192.0), new THREE.Vector3(1, 0, 0));
+    raycaster.set(new THREE.Vector3(58.0, 100.0, 213.0), new THREE.Vector3(1, 0, 0));
     const bway140Hit = raycaster.intersectObject(built.root, true)[0];
     expect(bway140Hit).toBeDefined();
     expect(bway140Hit.distance).toBeGreaterThan(17.0);
     expect(bway140Hit.distance).toBeLessThan(19.0);
 
-    raycaster.set(new THREE.Vector3(58.0, 80.0, 232.0), new THREE.Vector3(1, 0, 0));
+    raycaster.set(new THREE.Vector3(58.0, 80.0, 262.0), new THREE.Vector3(1, 0, 0));
     const equitableHit = raycaster.intersectObject(built.root, true)[0];
     expect(equitableHit).toBeDefined();
     expect(equitableHit.distance).toBeGreaterThan(13.0);

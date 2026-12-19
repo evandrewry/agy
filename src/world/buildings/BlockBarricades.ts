@@ -49,36 +49,36 @@ export function createBlockBarricadesBlueprint(): Blueprint {
     collider([48.0, 6.0, -37.8], [0.5, 6.0, 0.8]),
   );
 
-  // 4. City Hall Park SW Broadway Gate (x = 72.0, z in [+24.0, +30.0])
+  // 4. City Hall Park SW Broadway Gate (x = 72.0, z in [+20.0, +26.0])
   children.push(
-    child(barrier, [72.0, 0.15, 25.6], [0, Math.PI * 0.5, 0]),
-    child(barrier, [72.0, 0.15, 28.4], [0, Math.PI * 0.5, 0]),
-    child(cone, [71.2, 0.15, 27.0]),
+    child(barrier, [72.0, 0.15, 21.6], [0, Math.PI * 0.5, 0]),
+    child(barrier, [72.0, 0.15, 24.4], [0, Math.PI * 0.5, 0]),
+    child(cone, [71.2, 0.15, 23.0]),
   );
-  colliders.push(collider([72.0, 6.0, 27.0], [0.45, 6.0, 3.3]));
+  colliders.push(collider([72.0, 6.0, 23.0], [0.45, 6.0, 3.3]));
 
-  // 5. Park Row South, Beekman St & North exits (aligned in ParkRowFacades local frame)
+  // 5. Park Row South, Beekman St & North exits (aligned in ParkRowFacades Seg 1 local frame)
   const parkRowChildren: BlueprintChild[] = [];
   const parkRowColliders: ColliderSpec[] = [];
 
-  for (const bz of [-14.5, -11.9, -9.3, -6.7, -4.1, -1.5]) {
-    const by = bz > -3.2 ? 0.15 : 0.0;
+  for (const bz of [-16.6, -13.9, -11.2, -8.5, -5.8, -3.1, -0.8]) {
+    const by = bz > -3.2 || bz < -15.2 ? 0.15 : 0.0;
     parkRowChildren.push(
-      child(barrier, [-4.0, by, bz], [0, Math.PI * 0.5, 0]),
-      child(barrier, [78.0, by, bz], [0, Math.PI * 0.5, 0]),
+      child(barrier, [24.0, by, bz], [0, Math.PI * 0.5, 0]),
+      child(barrier, [140.0, by, bz], [0, Math.PI * 0.5, 0]),
     );
   }
-  parkRowChildren.push(child(cone, [-3.1, 0, -9.3]), child(cone, [77.1, 0, -9.3]));
+  parkRowChildren.push(child(cone, [24.9, 0, -9.0]), child(cone, [139.1, 0, -9.0]));
   parkRowColliders.push(
-    collider([-4.0, 6.0, -8.0], [0.45, 6.0, 8.3]),
-    collider([78.0, 6.0, -8.0], [0.45, 6.0, 8.3]),
+    collider([24.0, 6.0, -9.0], [0.45, 6.0, 9.2]),
+    collider([140.0, 6.0, -9.0], [0.45, 6.0, 9.2]),
   );
 
-  // Beekman St side gap between 33 Park Row (xL=45) and 38 Park Row (xL=52)
-  for (const bx of [46.2, 48.6, 51.0]) {
+  // Beekman St side gap between 33 Park Row (xL=89) and 38 Park Row (xL=102)
+  for (const bx of [90.2, 92.8, 95.4, 98.0, 100.6]) {
     parkRowChildren.push(child(barrier, [bx, 0.15, -0.4]));
   }
-  parkRowColliders.push(collider([48.5, 6.0, -0.4], [3.8, 6.0, 0.45]));
+  parkRowColliders.push(collider([95.5, 6.0, -0.4], [6.5, 6.0, 0.45]));
 
   children.push(
     child(
@@ -87,8 +87,8 @@ export function createBlockBarricadesBlueprint(): Blueprint {
         colliders: parkRowColliders,
         children: parkRowChildren,
       },
-      [94.0, 0, 36.0],
-      [0, 0.941, 0],
+      [63.9, 0, 58.8],
+      [0, 0.72, 0],
     ),
   );
 

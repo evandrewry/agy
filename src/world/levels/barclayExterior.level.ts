@@ -39,8 +39,8 @@ export const barclayExteriorLevel: LevelDefinition = {
   sky: {
     backgroundColor: 0x524b59,
     fogColor: 0x6d616b,
-    fogDensity: 0.0023,
-    domeRadius: 640,
+    domeRadius: 1180,
+    fogDensity: 0.00145,
     usePixelSkyDome: true,
   },
   lighting: {
@@ -72,8 +72,8 @@ export const barclayExteriorLevel: LevelDefinition = {
       {
         id: 'city-hall-park',
         cue: MUSIC_CUE_ID.parkSanctuary,
-        min: [67, -44],
-        max: [148, 42],
+        min: [67, -60],
+        max: [180, 50],
         priority: 1,
       },
       {
@@ -139,14 +139,14 @@ export const barclayExteriorLevel: LevelDefinition = {
     {
       id: 'park-row-facades',
       blueprintId: 'park-row-facades',
-      pos: [94.0, 0, 36.0],
-      rot: [0, 0.941, 0],
+      pos: [63.9, 0, 58.8],
+      rot: [0, 0.72, 0],
     },
     {
       id: 'brooklyn-bridge',
       blueprintId: 'brooklyn-bridge',
-      pos: [262.0, 0, -142.0],
-      rot: [0, -0.45, 0],
+      pos: [206.0, 0, -104.0],
+      rot: [0, -0.24, 0],
     },
     { id: 'west-skyline-backdrop', blueprintId: 'west-skyline-backdrop' },
     { id: 'st-pauls-chapel', blueprintId: 'st-pauls-chapel' },
@@ -167,10 +167,10 @@ export const barclayExteriorLevel: LevelDefinition = {
     { id: 'town-car', blueprintId: 'vehicle-town-car', pos: [-26.0, 0, -3.1] },
   ],
   boundaryColliders: [
-    collider([40.0, 6.0, 42.0], [108.0, 6.0, 1.0]),
-    collider([40.0, 6.0, -44.0], [108.0, 6.0, 1.0]),
-    collider([148.0, 6.0, 0], [1.0, 6.0, 46.0]),
-    collider([-64.0, 6.0, 0], [1.0, 6.0, 46.0]),
+    collider([55.0, 6.0, 56.0], [130.0, 6.0, 1.0]),
+    collider([55.0, 6.0, -64.0], [130.0, 6.0, 1.0]),
+    collider([185.0, 6.0, -4.0], [1.0, 6.0, 62.0]),
+    collider([-64.0, 6.0, -4.0], [1.0, 6.0, 62.0]),
   ],
   landmarks: [
     {
@@ -206,7 +206,7 @@ export const barclayExteriorLevel: LevelDefinition = {
     {
       id: 'city-hall-fountain',
       label: 'City Hall Park Fountain',
-      position: [81.5, 0.2, -4.0],
+      position: [95.0, 0.2, -34.0],
       phase: 5.4,
     },
   ],

@@ -44,17 +44,17 @@ export function createWestSkylineBackdropBlueprint(): Blueprint {
         receiveShadow: true,
       }),
       box([seg.w, 0.16, 0.22], 'graniteCurb', { pos: [seg.cx, 0.08, 5.25] }),
-      // Vesey St sidewalks & curbs along south face of 90 Church St
+      // Vesey St sidewalks & curbs along south face of 90 Church St (z = 46..58, 12m ROW)
       box([seg.w, 0.15, 2.0], 'sidewalkConcrete', {
         pos: [seg.cx, 0.075, 47.0],
         receiveShadow: true,
       }),
       box([seg.w, 0.16, 0.22], 'graniteCurb', { pos: [seg.cx, 0.08, 48.0] }),
       box([seg.w, 0.15, 2.0], 'sidewalkConcrete', {
-        pos: [seg.cx, 0.075, 53.0],
+        pos: [seg.cx, 0.075, 57.0],
         receiveShadow: true,
       }),
-      box([seg.w, 0.16, 0.22], 'graniteCurb', { pos: [seg.cx, 0.08, 52.0] }),
+      box([seg.w, 0.16, 0.22], 'graniteCurb', { pos: [seg.cx, 0.08, 56.0] }),
     );
   }
 
@@ -71,7 +71,7 @@ export function createWestSkylineBackdropBlueprint(): Blueprint {
     if (x > -118.0 && x < -106.0) continue;
     parts.push(
       box([2.6, 0.014, 0.16], 'roadPaintWhite', { pos: [x, 0.007, 0] }),
-      box([2.6, 0.014, 0.16], 'roadPaintWhite', { pos: [x, 0.007, 50.0] }),
+      box([2.6, 0.014, 0.16], 'roadPaintWhite', { pos: [x, 0.007, 52.0] }),
     );
   }
 
@@ -105,10 +105,10 @@ export function createWestSkylineBackdropBlueprint(): Blueprint {
 
     // One World Trade Center & Spire rising SW behind 90 Church St & 7 WTC
     cylinder(13.5, 22.0, 290.0, 8, 'oneWtcGlass', {
-      pos: [-168.0, 145.0, 68.0],
+      pos: [-172.0, 145.0, 82.0],
       rot: [0, Math.PI * 0.125, 0],
     }),
-    cylinder(0.45, 1.8, 72.0, 6, 'oneWtcSpire', { pos: [-168.0, 326.0, 68.0] }),
+    cylinder(0.45, 1.8, 72.0, 6, 'oneWtcSpire', { pos: [-172.0, 326.0, 82.0] }),
 
     // Distant western Greenwich / waterfront framing block
     box([24.0, 84.0, 34.0], 'federalLimestone', { pos: [-182.0, 42.0, -14.0] }),
@@ -120,7 +120,7 @@ export function createWestSkylineBackdropBlueprint(): Blueprint {
     child(createOneHundredChurchStreetBlueprint(), [0, 0, 0]),
     child(createChurchStreetPostOfficeBlueprint(), [0, 0, 0]),
     child(createCornerStreetSignBlueprint('BARCLAY ST', 'CHURCH ST'), [-69.0, 0, -9.2]),
-    child(createCornerStreetSignBlueprint('VESEY ST', 'CHURCH ST'), [-69.0, 0, 45.2]),
+    child(createCornerStreetSignBlueprint('VESEY ST', 'CHURCH ST'), [-69.0, 0, 47.0]),
     child(createCornerStreetSignBlueprint('BARCLAY ST', 'W BROADWAY'), [-107.0, 0, 9.2]),
     child(streetLamp, [-69.0, 0, -14.0], [0, -Math.PI * 0.5, 0]),
     child(streetLamp, [-69.0, 0, -32.0], [0, -Math.PI * 0.5, 0]),

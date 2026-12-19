@@ -194,7 +194,7 @@ def main() -> int:
                 raise AssertionError(f'Unexpected Woolworth prompt text: {wool_prompt!r}')
 
             # Teleport across Broadway into City Hall Park Fountain Plaza (landmark 4)
-            page.evaluate('() => window.__GAME__?.teleportForQa(81.5, 1.15, -4.0, -1.57, -0.10)')
+            page.evaluate('() => window.__GAME__?.teleportForQa(95.0, 1.15, -34.0, -1.57, -0.10)')
             page.wait_for_function(
                 "() => document.querySelector('.hud-badge')?.textContent?.includes('4 / 6 Landmarks')",
                 timeout=8000,
@@ -265,17 +265,17 @@ def main() -> int:
                 (screenshots_dir / '13-broadway-city-hall-park.png').write_bytes(page.screenshot())
 
                 # City Hall Park looking NNE past Jacob Wrey Mould Fountain directly at New York City Hall portico & cupola
-                page.evaluate('() => window.__GAME__?.teleportForQa(84.0, 1.4, 4.2, -0.28, -0.10, 5.2)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(91.0, 1.5, -24.0, -0.58, -0.12, 5.2)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '14-city-hall-and-fountain.png').write_bytes(page.screenshot())
 
                 # City Hall Park looking SE/E across Park Row framing 15/25/33/38 (Potter Bldg) & 41 Park Row
-                page.evaluate('() => window.__GAME__?.teleportForQa(86.0, 1.5, -10.0, -2.08, -0.28)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(96.0, 1.6, -24.0, -2.16, -0.26)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '15-park-row-facades.png').write_bytes(page.screenshot())
 
-                # City Hall Park looking ENE past City Hall & Printing House Sq toward Brooklyn Bridge Gothic towers & cables
-                page.evaluate('() => window.__GAME__?.teleportForQa(90.0, 1.4, -14.0, -0.78, -0.15, 5.2)')
+                # City Hall Park looking east toward Park Row/Brooklyn Bridge ramp, anchorage, cables & Gothic tower
+                page.evaluate('() => window.__GAME__?.teleportForQa(132.0, 1.6, -38.0, -1.18, -0.16, 4.8)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '16-brooklyn-bridge-vista.png').write_bytes(page.screenshot())
 
@@ -290,37 +290,37 @@ def main() -> int:
                 (screenshots_dir / '18-broadway-barriers-north.png').write_bytes(page.screenshot())
 
                 # Broadway & City Hall Park looking NNE toward Tweed Courthouse, 280 Broadway, 51 Chambers & Municipal Building
-                page.evaluate('() => window.__GAME__?.teleportForQa(82.0, 1.5, 2.0, -0.34, -0.24)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(92.0, 1.6, -18.0, -0.39, -0.22)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '19-civic-center-skyline.png').write_bytes(page.screenshot())
 
                 # Broadway North framing Park Place, Murray, Warren, Chambers west streetwall & 280/290 Broadway
-                page.evaluate('() => window.__GAME__?.teleportForQa(64.0, 2.0, -28.0, 0.25, -0.20)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(62.0, 2.2, -32.0, 0.24, -0.20)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '20-broadway-murray-warren-chambers.png').write_bytes(page.screenshot())
 
                 # City Hall / Civic Center vista framing Tweed, 31 Chambers, 26 Federal Plaza, Municipal Building & Brooklyn Bridge
-                page.evaluate('() => window.__GAME__?.teleportForQa(96.0, 2.0, -28.0, -0.42, -0.22)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(114.0, 2.2, -52.0, -0.46, -0.22)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '21-municipal-federal-east-vista.png').write_bytes(page.screenshot())
 
                 # Public Plaza Park South/Mid looking north across low-rise Park Place toward 33 Thomas & 56 Leonard
-                page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.5, -14.5, 0.08, -0.22, 5.0)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(-1.5, 1.5, -14.5, 0.08, -0.20, 5.0)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '22-park-place-north-facades.png').write_bytes(page.screenshot())
 
                 # Church St & Park Place looking NNW framing 27 Park Pl, 101 Warren, 30 Warren, 33 Thomas & 56 Leonard
-                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 2.0, -34.0, 0.24, -0.24, 5.2)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 2.2, -38.0, 0.22, -0.22, 5.2)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '23-church-st-warren-longlines-jenga.png').write_bytes(page.screenshot())
 
                 # Elevated Church & Park Place vista framing 101 Warren St, 30 Warren, 33 Thomas & 56 Leonard
-                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 14.0, -41.0, 0.56, -0.14, 5.0)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(-56.0, 16.0, -44.0, 0.42, -0.14, 5.0)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '24-tribeca-north-skyline-panorama.png').write_bytes(page.screenshot())
 
                 # Barclay Street looking NNW straight through Public Plaza Park toward low-rise Park Pl, 56 Leonard & 33 Thomas
-                page.evaluate('() => window.__GAME__?.teleportForQa(0.0, 1.5, 1.5, 0.09, -0.22, 5.5)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(0.0, 1.5, 1.5, 0.12, -0.22, 5.5)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '25-barclay-through-plaza-longlines-jenga.png').write_bytes(page.screenshot())
 
@@ -335,12 +335,12 @@ def main() -> int:
                 (screenshots_dir / '27-100-church-and-barclay-west.png').write_bytes(page.screenshot())
 
                 # Broadway at Barclay looking south down the Canyon of Heroes
-                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 2.2, 6.0, 3.14159, -0.14, 4.8)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 2.4, 6.0, 3.14159, -0.14, 4.8)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '35-broadway-canyon-of-heroes.png').write_bytes(page.screenshot())
 
                 # Broadway & Vesey looking SW at St. Paul's Chapel portico, churchyard, white steeple & 195 Broadway
-                page.evaluate('() => window.__GAME__?.teleportForQa(56.0, 2.4, 44.0, 2.55, -0.14, 4.8)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(56.0, 2.4, 48.0, 2.52, -0.14, 4.8)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '36-st-pauls-chapel-broadway.png').write_bytes(page.screenshot())
 
@@ -350,7 +350,7 @@ def main() -> int:
                 (screenshots_dir / '37-church-st-wtc-oculus-south.png').write_bytes(page.screenshot())
 
                 # Church St & Fulton close-up framing soaring white Oculus wings, portal & 3/4 WTC
-                page.evaluate('() => window.__GAME__?.teleportForQa(-58.0, 2.8, 88.0, 2.08, -0.16, 4.8)')
+                page.evaluate('() => window.__GAME__?.teleportForQa(-58.0, 2.8, 94.0, 2.23, -0.16, 4.8)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '38-wtc-plaza-oculus-closeup.png').write_bytes(page.screenshot())
 
@@ -363,6 +363,16 @@ def main() -> int:
                 page.evaluate('() => window.__GAME__?.teleportForQa(58.0, 2.4, -23.6, 1.57, -0.16, 4.8)')
                 page.wait_for_timeout(300)
                 (screenshots_dir / '40-woolworth-broadway-entrance.png').write_bytes(page.screenshot())
+
+                # High-altitude aerial map check over City Hall Park, Park Row, Municipal Bldg & Brooklyn Bridge
+                page.evaluate('() => window.__GAME__?.teleportForQa(125.0, 290.0, -70.0, 0.0, 1.38, 5.0)')
+                page.wait_for_timeout(350)
+                (screenshots_dir / '43-civic-center-aerial-map.png').write_bytes(page.screenshot())
+
+                # Elevated junction view framing Park Row & Centre St meeting Brooklyn Bridge ramp + cloverleaf loop south of Municipal Bldg
+                page.evaluate('() => window.__GAME__?.teleportForQa(168.0, 32.0, -86.0, -1.35, 0.22, 5.0)')
+                page.wait_for_timeout(150)
+                (screenshots_dir / '44-brooklyn-bridge-park-row-ramp.png').write_bytes(page.screenshot())
 
             # Verify real Press-E entry + exit round-trips for all four interiors
             interior_routes = [
