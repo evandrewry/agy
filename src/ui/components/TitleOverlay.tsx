@@ -14,6 +14,7 @@ const KEYBOARD_LEGEND: readonly { label: string; kbd: string }[] = [
   { label: 'Move', kbd: 'W A S D' },
   { label: 'Sprint', kbd: 'Shift' },
   { label: 'Jump', kbd: 'Space' },
+  { label: 'Pick Up / Throw', kbd: 'E / Q' },
   { label: 'Look', kbd: 'Mouse / Drag' },
   { label: 'Inspector', kbd: 'F3' },
   { label: 'Pause', kbd: 'Esc' },
@@ -23,6 +24,7 @@ const GAMEPAD_LEGEND: readonly { label: string; kbd: string }[] = [
   { label: 'Move', kbd: 'Left Stick' },
   { label: 'Sprint', kbd: 'L3 Toggle / RT' },
   { label: 'Jump', kbd: 'A / Cross' },
+  { label: 'Pick Up / Throw', kbd: 'X / B' },
   { label: 'Look', kbd: 'Right Stick' },
   { label: 'Zoom', kbd: 'LB / RB' },
   { label: 'Start / Pause', kbd: 'Start' },
@@ -34,7 +36,7 @@ const TOUCH_LEGEND: readonly { label: string; kbd: string }[] = [
   { label: 'Zoom', kbd: 'Pinch' },
   { label: 'Jump', kbd: 'Jump Button' },
   { label: 'Sprint', kbd: 'Run Toggle' },
-  { label: 'Interact', kbd: 'Tap Prompt' },
+  { label: 'Interact / Throw', kbd: 'Tap Prompt' },
 ];
 
 export function TitleOverlay({

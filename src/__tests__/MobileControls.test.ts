@@ -246,10 +246,19 @@ describe('MobileControls', () => {
     expect(root.getElementsByClassName('touch-btn--sprint')).toHaveLength(1);
     expect(root.textContent).not.toContain('Debug (F3)');
 
-    // Interact prompt renders tappable button + Enter button
+    // Interact prompt renders tappable button + contextual action button labels
     ui.setInteractPrompt('Press E · Enter 10 Barclay Lobby');
     expect(root.getElementsByClassName('touch-btn--interact')).toHaveLength(1);
     expect(root.textContent).toContain('Tap · Enter 10 Barclay Lobby');
+
+    ui.setInteractPrompt('Press E · Pick Up Crate');
+    expect(root.getElementsByClassName('touch-btn--interact')[0]?.textContent).toBe('Pick Up');
+    expect(root.textContent).toContain('Tap · Pick Up Crate');
+
+    ui.setInteractPrompt('Press E · Throw Crate · Q Drop');
+    expect(root.getElementsByClassName('touch-btn--interact')[0]?.textContent).toBe('Throw');
+    expect(root.textContent).toContain('Tap · Throw Crate');
+    expect(root.textContent).not.toContain('Q Drop');
 
     // Switching to gamepad hides onscreen touch controls even on phone viewport
     ui.setInputMode('gamepad');

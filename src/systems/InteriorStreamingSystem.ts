@@ -28,6 +28,7 @@ const INTERIOR_BOUNDS_UNLOAD_PAD_M = 2.0;
 export interface InteriorStreamingSystemOptions {
   readonly loader?: (id: LevelId) => Promise<LevelModule>;
   readonly getExteriorBeaconStats?: () => { collected: number; total: number };
+  readonly emitPrompts?: boolean;
 }
 
 interface TaggedGroupEntry {
@@ -107,6 +108,7 @@ export class InteriorStreamingSystem implements WorldSystem {
 
   private readonly loader: (id: LevelId) => Promise<LevelModule>;
   private readonly getExteriorBeaconStats: () => { collected: number; total: number };
+  private readonly emitPrompts: boolean;
   private readonly zones: ZoneRuntimeState[] = [];
   private readonly lightPool: THREE.PointLight[] = [];
   private readonly probePosition = new THREE.Vector3();
@@ -122,6 +124,37 @@ export class InteriorStreamingSystem implements WorldSystem {
     this.loader = options.loader ?? loadLevelModule;
     this.getExteriorBeaconStats =
       options.getExteriorBeaconStats ?? (() => ({ collected: 0, total: 0 }));
+    this.emitPrompts = options.emitPrompts ?? true;
+  }
+
+  get activePrompt(): string | null {
+    return this.activePromptText;
+  }
+
+  getDoorPromptCandidate(pos: Vector3Like): { prompt: string; distance: number } | null {
+    let closest: ZoneRuntimeState | null = null;
+    let closestDist = Infinity;
+
+    for (const zone of this.zones) {
+      if (zone.spec.door.kind !== 'hinged') continue;
+      const dist = horizontalDist(pos, zone.spec.portalPosition);
+      const dy = Math.abs(pos.y - zone.spec.portalPosition[1]);
+      if (
+        dy <= VERTICAL_INTERACT_TOLERANCE_M &&
+        dist <= zone.spec.door.interactRadius &&
+        dist < closestDist
+      ) {
+        closest = zone;
+        closestDist = dist;
+      }
+    }
+
+    if (!closest || closest.spec.door.kind !== 'hinged') return null;
+    const door = closest.spec.door;
+    return {
+      prompt: closest.isOpen ? door.closePrompt : door.openPrompt,
+      distance: closestDist,
+    };
   }
 
   get activeLevelId(): LevelId | null {
@@ -424,9 +457,11 @@ export class InteriorStreamingSystem implements WorldSystem {
   }
 
   clearPrompt(): void {
-    if (this.activePromptText !== null && this.ctx) {
+    if (this.activePromptText !== null) {
       this.activePromptText = null;
-      this.ctx.eventBus.emit('interact:prompt', { text: null });
+      if (this.emitPrompts && this.ctx) {
+        this.ctx.eventBus.emit('interact:prompt', { text: null });
+      }
     }
   }
 
@@ -465,7 +500,9 @@ export class InteriorStreamingSystem implements WorldSystem {
   private setPrompt(text: string, ctx: WorldSystemContext): void {
     if (this.activePromptText !== text) {
       this.activePromptText = text;
-      ctx.eventBus.emit('interact:prompt', { text });
+      if (this.emitPrompts) {
+        ctx.eventBus.emit('interact:prompt', { text });
+      }
     }
   }
 

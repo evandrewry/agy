@@ -24,6 +24,7 @@ const KEYBOARD_HUD_HINTS: readonly { kbd: string; label: string }[] = [
   { kbd: 'WASD', label: 'Move' },
   { kbd: 'Shift', label: 'Sprint' },
   { kbd: 'Space', label: 'Jump' },
+  { kbd: 'E', label: 'Pick Up / Throw' },
   { kbd: 'Scroll', label: 'Zoom' },
   { kbd: 'P', label: 'Wireframe' },
   { kbd: 'H', label: 'Hide Hints' },
@@ -34,9 +35,19 @@ const GAMEPAD_HUD_HINTS: readonly { kbd: string; label: string }[] = [
   { kbd: 'R Stick', label: 'Look' },
   { kbd: 'L3 / RT', label: 'Sprint (Toggle)' },
   { kbd: 'A', label: 'Jump' },
+  { kbd: 'X', label: 'Pick Up / Throw' },
   { kbd: 'LB / RB', label: 'Zoom' },
   { kbd: 'Y', label: 'Hide Hints' },
 ];
+
+function deriveInteractButtonLabel(promptText: string | undefined): string {
+  if (!promptText) return 'Enter';
+  if (/Throw/i.test(promptText)) return 'Throw';
+  if (/Pick Up/i.test(promptText)) return 'Pick Up';
+  if (/Open/i.test(promptText)) return 'Open';
+  if (/Close/i.test(promptText)) return 'Close';
+  return 'Enter';
+}
 
 export function GameHud({
   beaconsCollected,
@@ -78,10 +89,13 @@ export function GameHud({
   const promptText = interactPrompt?.trim();
   let displayPrompt = promptText;
   if (promptText && inputMode === 'gamepad') {
-    displayPrompt = promptText.replace(/^Press E\s*·\s*/i, 'Press X · ');
+    displayPrompt = promptText
+      .replace(/^Press E\s*·\s*/i, 'Press X · ')
+      .replace(/\s*·\s*Q Drop$/i, ' · B Drop');
   } else if (promptText && showMobileControls) {
-    displayPrompt = promptText.replace(/^Press E\s*·\s*/i, 'Tap · ');
+    displayPrompt = promptText.replace(/^Press E\s*·\s*/i, 'Tap · ').replace(/\s*·\s*Q Drop$/i, '');
   }
+  const interactLabel = deriveInteractButtonLabel(promptText);
 
   const hints = inputMode === 'gamepad' ? GAMEPAD_HUD_HINTS : KEYBOARD_HUD_HINTS;
 
@@ -139,6 +153,7 @@ export function GameHud({
       {showMobileControls && touchActions ? (
         <MobileTouchControls
           hasInteractPrompt={Boolean(displayPrompt)}
+          interactLabel={interactLabel}
           sprintActive={sprintToggled}
           onMove={touchActions.onMove}
           onJumpChange={touchActions.onJumpChange}

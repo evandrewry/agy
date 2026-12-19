@@ -386,6 +386,20 @@ export class GameApp {
       this.input.rumble({ durationMs: 55, strongMagnitude: 0.18, weakMagnitude: 0.35 });
     });
 
+    this.eventBus.on('prop:pickedUp', () => {
+      this.audio.playPickup();
+      this.input.rumble({ durationMs: 55, strongMagnitude: 0.22, weakMagnitude: 0.35 });
+    });
+
+    this.eventBus.on('prop:thrown', ({ dropped }) => {
+      this.audio.playThrow(dropped);
+      this.input.rumble({
+        durationMs: dropped ? 45 : 85,
+        strongMagnitude: dropped ? 0.15 : 0.45,
+        weakMagnitude: dropped ? 0.25 : 0.5,
+      });
+    });
+
     this.eventBus.on('zone:changed', ({ levelName, entered, beaconsCollected, beaconsTotal }) => {
       this.ui.updateBeaconCount(beaconsCollected, beaconsTotal);
       const now = performance.now();
@@ -579,5 +593,9 @@ export class GameApp {
 
   getQaStats(): SceneStats | null {
     return this.sandboxScene ? this.sandboxScene.getStats() : null;
+  }
+
+  getQaPropState(): ReturnType<WorldScene['getPropState']> | null {
+    return this.sandboxScene ? this.sandboxScene.getPropState() : null;
   }
 }

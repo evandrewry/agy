@@ -11,7 +11,7 @@ import type { GameScene, SceneContext } from '@/scenes/GameScene';
 import { InteriorStreamingSystem } from '@/systems/InteriorStreamingSystem';
 import { LandmarkSystem } from '@/systems/LandmarkSystem';
 import { MusicZoneSystem } from '@/systems/MusicZoneSystem';
-import { PhysicsPropSystem } from '@/systems/PhysicsPropSystem';
+import { PhysicsPropSystem, type PropSnapshot } from '@/systems/PhysicsPropSystem';
 import { WaterShimmerSystem } from '@/systems/WaterShimmerSystem';
 import type { SceneStats } from '@/types/game';
 import { type Blueprint, child } from '@/world/core/Blueprint';
@@ -59,7 +59,7 @@ export class WorldScene implements GameScene {
 
   private readonly landmarkSystem = new LandmarkSystem();
   private readonly interiorStreaming: InteriorStreamingSystem;
-  private readonly propSystem = new PhysicsPropSystem();
+  private readonly propSystem: PhysicsPropSystem;
   private readonly systems: readonly WorldSystem[];
 
   private physics!: PhysicsWorld;
@@ -70,6 +70,7 @@ export class WorldScene implements GameScene {
   private skyFillLight!: THREE.DirectionalLight;
   private fog!: THREE.FogExp2;
   private systemContext!: WorldSystemContext;
+  private lastEmittedPrompt: string | null = null;
 
   private readonly targetColorA = new THREE.Color();
   private readonly targetColorB = new THREE.Color();
@@ -91,12 +92,26 @@ export class WorldScene implements GameScene {
     this.materials = new MaterialLibrary(this.tracker, levelModule.materialPacks);
     this.registry = new PrefabRegistry(levelModule.blueprintFactories);
     this.builder = new BlueprintBuilder(this.tracker, this.materials);
-    this.interactables = new InteractableSystem(this.level.interactables, context.eventBus);
+    this.interactables = new InteractableSystem(this.level.interactables, context.eventBus, false);
     this.interiorStreaming = new InteriorStreamingSystem({
+      emitPrompts: false,
       getExteriorBeaconStats: () => ({
         collected: this.landmarkSystem.collectedCount,
         total: this.landmarkSystem.totalCount,
       }),
+    });
+    this.propSystem = new PhysicsPropSystem({
+      emitPrompts: false,
+      host: {
+        getPosition: () => this.player.position,
+        getRenderPosition: () => this.player.renderPosition,
+        getVelocity: () => this.player.linearVelocity,
+        getFacingYaw: () => this.player.yaw,
+        getCarryBounceY: () => this.player.carryBounceY,
+        getCollider: () => this.player?.collider,
+        setCarrying: (carrying) => this.player?.setCarrying(carrying),
+        onThrow: () => this.player?.onThrow(),
+      },
     });
 
     this.systems = [
@@ -239,6 +254,8 @@ export class WorldScene implements GameScene {
       if (current !== 'playing') {
         this.interactables.clearPrompt();
         this.interiorStreaming.clearPrompt();
+        this.propSystem.clearPrompt();
+        this.setInteractPrompt(null);
       }
     });
   }
@@ -248,6 +265,8 @@ export class WorldScene implements GameScene {
     if (!playing) {
       this.interactables.clearPrompt();
       this.interiorStreaming.clearPrompt();
+      this.propSystem.clearPrompt();
+      this.setInteractPrompt(null);
       return;
     }
 
@@ -259,10 +278,69 @@ export class WorldScene implements GameScene {
     this.player.afterPhysicsStep(dt);
 
     const interactPressed = this.context.input.wasJustPressed('interact');
-    for (const system of this.systems) {
-      system.fixedUpdate?.(dt, this.systemContext, interactPressed);
+    const dropPressed = this.context.input.wasJustPressed('drop');
+    const playerPos = this.player.position;
+
+    // Arbitrate a single interaction owner so door & crate prompts never fight each other.
+    let winner: 'prop' | 'door' | 'interactable' | null = null;
+    if (this.propSystem.isHolding) {
+      winner = 'prop';
+    } else {
+      const propCand = this.propSystem.getInteractCandidate(playerPos, this.player.yaw);
+      const doorCand = this.interiorStreaming.getDoorPromptCandidate(playerPos);
+      const intCand = this.interactables.findClosest(playerPos);
+      let bestDist = Infinity;
+
+      if (doorCand && doorCand.distance < bestDist) {
+        bestDist = doorCand.distance;
+        winner = 'door';
+      }
+      if (intCand && intCand.distance < bestDist) {
+        bestDist = intCand.distance;
+        winner = 'interactable';
+      }
+      if (propCand && propCand.distance < bestDist) {
+        winner = 'prop';
+      }
     }
-    this.interactables.update(dt, this.player.position, interactPressed);
+
+    const propInteract = winner === 'prop' && interactPressed;
+    const doorInteract = winner === 'door' && interactPressed;
+    const interactableInteract = winner === 'interactable' && interactPressed;
+
+    for (const system of this.systems) {
+      if (system === this.propSystem) {
+        this.propSystem.fixedUpdate(dt, this.systemContext, propInteract, dropPressed);
+      } else if (system === this.interiorStreaming) {
+        this.interiorStreaming.fixedUpdate(dt, this.systemContext, doorInteract);
+      } else {
+        system.fixedUpdate?.(dt, this.systemContext, interactPressed);
+      }
+    }
+    this.interactables.update(dt, playerPos, interactableInteract);
+
+    let nextPrompt: string | null = null;
+    if (this.propSystem.isHolding) {
+      nextPrompt = this.propSystem.activePrompt;
+    } else {
+      const propCandPost = this.propSystem.getInteractCandidate(playerPos, this.player.yaw);
+      const doorCandPost = this.interiorStreaming.getDoorPromptCandidate(playerPos);
+      const intCandPost = this.interactables.findClosest(playerPos);
+      let bestDist = Infinity;
+
+      if (doorCandPost && doorCandPost.distance < bestDist) {
+        bestDist = doorCandPost.distance;
+        nextPrompt = doorCandPost.prompt;
+      }
+      if (intCandPost && intCandPost.distance < bestDist) {
+        bestDist = intCandPost.distance;
+        nextPrompt = intCandPost.item.prompt;
+      }
+      if (propCandPost && propCandPost.distance < bestDist) {
+        nextPrompt = propCandPost.prompt;
+      }
+    }
+    this.setInteractPrompt(nextPrompt);
   }
 
   update(dt: number, alpha: number): void {
@@ -344,7 +422,15 @@ export class WorldScene implements GameScene {
     this.propSystem.spawnNearPlayer(kind, this.player.position);
   }
 
+  getPropState(): { heldPropId: string | null; props: PropSnapshot[] } {
+    return {
+      heldPropId: this.propSystem.heldPropId,
+      props: this.propSystem.getPropSnapshots(),
+    };
+  }
+
   resetPlayer(): void {
+    this.propSystem.releaseHeldInPlace();
     this.player.respawn();
     this.interiorStreaming.syncForPosition(this.player.position);
     this.cameraController.resetBehindTarget(this.player.position);
@@ -358,6 +444,7 @@ export class WorldScene implements GameScene {
     pitch?: number,
     distance?: number,
   ): void {
+    this.propSystem.releaseHeldInPlace();
     this.player.respawn({ x, y, z }, true);
     this.interiorStreaming.syncForPosition(this.player.position);
     this.cameraController.resetBehindTarget(this.player.position, yaw, pitch, distance);
@@ -376,6 +463,8 @@ export class WorldScene implements GameScene {
 
     this.interactables.clearPrompt();
     this.interiorStreaming.clearPrompt();
+    this.propSystem.clearPrompt();
+    this.setInteractPrompt(null);
 
     for (const system of this.systems) {
       system.dispose?.();
@@ -390,6 +479,12 @@ export class WorldScene implements GameScene {
     this.debugRenderer?.dispose();
     this.tracker.disposeAll();
     this.physics?.dispose();
+  }
+
+  private setInteractPrompt(text: string | null): void {
+    if (this.lastEmittedPrompt === text) return;
+    this.lastEmittedPrompt = text;
+    this.context.eventBus.emit('interact:prompt', { text });
   }
 
   private updateLightingAndFogBlend(dt: number): void {

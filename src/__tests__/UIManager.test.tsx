@@ -240,8 +240,11 @@ describe('UIManager (Preact)', () => {
     expect(root.textContent).toContain('Controller active — press Start to pause');
     expect(findButton(root, 'Pause (Start)')).toBeDefined();
 
+    ui.setInteractPrompt('Press E · Throw Crate · Q Drop');
+    expect(findByRole(root, 'status')?.textContent).toBe('Press X · Throw Crate · B Drop');
+
     ui.setInputMode('keyboard');
-    expect(findByRole(root, 'status')?.textContent).toBe('Press E · Enter 10 Barclay Lobby');
+    expect(findByRole(root, 'status')?.textContent).toBe('Press E · Throw Crate · Q Drop');
     expect(root.textContent).toContain('or use Controller');
 
     ui.setGameState('paused');

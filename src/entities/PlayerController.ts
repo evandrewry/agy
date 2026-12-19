@@ -42,6 +42,7 @@ export class PlayerController implements Entity {
   private turnRateRadPerSec = 0;
   private grounded = false;
   private sprinting = false;
+  private carrying = false;
   private coyoteTimer = 0;
   private jumpBufferTimer = 0;
   private footstepTimer = 0;
@@ -92,6 +93,18 @@ export class PlayerController implements Entity {
     return this.currPosition;
   }
 
+  get renderPosition(): Readonly<THREE.Vector3> {
+    return this.object3D.position;
+  }
+
+  get linearVelocity(): Readonly<THREE.Vector3> {
+    return this.velocity;
+  }
+
+  get yaw(): number {
+    return this.facingYaw;
+  }
+
   get horizontalSpeed(): number {
     return Math.hypot(this.velocity.x, this.velocity.z);
   }
@@ -104,6 +117,22 @@ export class PlayerController implements Entity {
     return this.sprinting;
   }
 
+  get isCarrying(): boolean {
+    return this.carrying;
+  }
+
+  get carryBounceY(): number {
+    return this.rig.hipsOffsetY * PLAYER_CONFIG.visualScale;
+  }
+
+  setCarrying(carrying: boolean): void {
+    this.carrying = carrying;
+  }
+
+  onThrow(): void {
+    this.rig.onThrow();
+  }
+
   /**
    * Computes character movement before PhysicsWorld.step(dt).
    */
@@ -113,7 +142,8 @@ export class PlayerController implements Entity {
     const move = input.getMoveVector();
     const hasMoveInput = Math.hypot(move.x, move.y) > 0.05;
     this.sprinting = input.isPressed('sprint') && hasMoveInput;
-    const maxSpeed = this.sprinting ? PLAYER_CONFIG.sprintSpeed : PLAYER_CONFIG.walkSpeed;
+    const baseSpeed = this.sprinting ? PLAYER_CONFIG.sprintSpeed : PLAYER_CONFIG.walkSpeed;
+    const maxSpeed = baseSpeed * (this.carrying ? PLAYER_CONFIG.carrySpeedMultiplier : 1);
 
     // Camera-relative planar basis derived from camera yaw.
     const forwardX = -Math.sin(cameraYaw);
@@ -273,6 +303,7 @@ export class PlayerController implements Entity {
     this.peakFallSpeed = 0;
     this.turnRateRadPerSec = 0;
     this.facingYaw = this.initialFacingYaw;
+    this.carrying = false;
     this.rig.reset();
     if (!silent) {
       this.eventBus.emit('player:respawned', {
@@ -291,6 +322,7 @@ export class PlayerController implements Entity {
       grounded: this.grounded,
       sprinting: this.sprinting,
       turnRateRadPerSec: this.turnRateRadPerSec,
+      carrying: this.carrying,
     });
   }
 

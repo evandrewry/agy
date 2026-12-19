@@ -8,6 +8,7 @@ export type InputAction =
   | 'jump'
   | 'sprint'
   | 'interact'
+  | 'drop'
   | 'pause'
   | 'toggleDebug'
   | 'toggleWireframe'
@@ -36,6 +37,7 @@ export const PLAYER_CONFIG = {
   characterOffset: 0.02,
   walkSpeed: 5.2,
   sprintSpeed: 8.4,
+  carrySpeedMultiplier: 0.88,
   groundAcceleration: 54,
   groundDeceleration: 44,
   airAcceleration: 20,
@@ -102,6 +104,7 @@ export const DEFAULT_BINDINGS: Record<InputAction, readonly string[]> = {
   jump: ['Space'],
   sprint: ['ShiftLeft', 'ShiftRight'],
   interact: ['KeyE'],
+  drop: ['KeyQ'],
   pause: ['Escape'],
   toggleDebug: ['F3', 'Backquote'],
   toggleWireframe: ['KeyP'],

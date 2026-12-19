@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 
 export interface MobileTouchControlsProps {
   hasInteractPrompt: boolean;
+  interactLabel?: string;
   sprintActive: boolean;
   onMove: (x: number, y: number) => void;
   onJumpChange: (pressed: boolean) => void;
@@ -14,6 +15,7 @@ const MAX_KNOB_RADIUS_PX = 42;
 
 export function MobileTouchControls({
   hasInteractPrompt,
+  interactLabel = 'Enter',
   sprintActive,
   onMove,
   onJumpChange,
@@ -158,10 +160,10 @@ export function MobileTouchControls({
           <button
             class="touch-btn touch-btn--interact"
             type="button"
-            aria-label="Interact"
+            aria-label={interactLabel}
             onPointerDown={handleInteractPointerDown}
           >
-            Enter
+            {interactLabel}
           </button>
         ) : null}
 

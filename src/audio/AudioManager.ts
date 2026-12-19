@@ -178,6 +178,36 @@ export class AudioManager {
     });
   }
 
+  playPickup(): void {
+    this.playTone({
+      startFreq: 140,
+      endFreq: 310,
+      duration: 0.11,
+      type: 'triangle',
+      gain: 0.16,
+    });
+  }
+
+  playThrow(dropped = false): void {
+    if (dropped) {
+      this.playTone({
+        startFreq: 180,
+        endFreq: 95,
+        duration: 0.09,
+        type: 'sine',
+        gain: 0.13,
+      });
+      return;
+    }
+    this.playTone({
+      startFreq: 380,
+      endFreq: 130,
+      duration: 0.15,
+      type: 'triangle',
+      gain: 0.18,
+    });
+  }
+
   setMusicCue(cue: MusicCueId, fadeSeconds?: number): void {
     this.musicEngine.setCue(cue, fadeSeconds);
   }

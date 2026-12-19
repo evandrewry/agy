@@ -9,6 +9,7 @@ export interface PlayerAnimationState {
   readonly grounded: boolean;
   readonly sprinting: boolean;
   readonly turnRateRadPerSec: number;
+  readonly carrying?: boolean;
 }
 
 function damp(current: number, target: number, rate: number, dt: number): number {
@@ -60,6 +61,8 @@ export class PlayerRig {
   private squashScaleY = 1;
   private landingCrouch = 0;
   private smoothedTurnRate = 0;
+  private carryBlend = 0;
+  private throwAnimTimer = 0;
 
   constructor() {
     // Capsule center sits at y=0; boots rest at exact footLevelY = -(0.36 + 0.28) = -0.64.
@@ -69,6 +72,10 @@ export class PlayerRig {
 
     this.buildMeshHierarchy();
     this.reset();
+  }
+
+  get hipsOffsetY(): number {
+    return this.hipsRoot.position.y;
   }
 
   onJump(): void {
@@ -86,11 +93,19 @@ export class PlayerRig {
     this.landingCrouch = THREE.MathUtils.clamp((impactSpeed - 2.0) / 14, 0.28, 0.72);
   }
 
+  onThrow(): void {
+    this.carryBlend = 0;
+    this.throwAnimTimer = 0.26;
+    this.squashScaleY = 1.08;
+  }
+
   reset(): void {
     this.walkPhase = 0;
     this.squashScaleY = 1;
     this.landingCrouch = 0;
     this.smoothedTurnRate = 0;
+    this.carryBlend = 0;
+    this.throwAnimTimer = 0;
 
     const s = PLAYER_CONFIG.visualScale;
     this.root.scale.set(s, s, s);
@@ -130,6 +145,11 @@ export class PlayerRig {
       this.landingCrouch = 0;
     }
     this.smoothedTurnRate = damp(this.smoothedTurnRate, state.turnRateRadPerSec, 12, dt);
+    this.carryBlend = damp(this.carryBlend, state.carrying ? 1 : 0, 18, dt);
+    if (this.carryBlend < 0.001 && !state.carrying) {
+      this.carryBlend = 0;
+    }
+    this.throwAnimTimer = Math.max(0, this.throwAnimTimer - dt);
 
     let targetHipsX = 0;
     let targetHipsY = 0;
@@ -329,6 +349,33 @@ export class PlayerRig {
       targetElbowL -= crouchAlpha * 0.45;
       targetElbowR -= crouchAlpha * 0.45;
       jointRate = Math.max(jointRate, 26);
+    }
+
+    // Overhead crate-carrying pose and throw follow-through whip (elbows stay <= 0)
+    if (this.carryBlend > 0.001) {
+      const c = this.carryBlend;
+      const carrySway =
+        state.grounded && speed > 0.35 ? Math.sin(this.walkPhase) * 0.04 * speedRatio : 0;
+      targetShoulderLX = THREE.MathUtils.lerp(targetShoulderLX, -2.85 + carrySway, c);
+      targetShoulderRX = THREE.MathUtils.lerp(targetShoulderRX, -2.85 - carrySway, c);
+      targetShoulderLZ = THREE.MathUtils.lerp(targetShoulderLZ, -0.4, c);
+      targetShoulderRZ = THREE.MathUtils.lerp(targetShoulderRZ, 0.4, c);
+      targetElbowL = THREE.MathUtils.lerp(targetElbowL, -0.25, c);
+      targetElbowR = THREE.MathUtils.lerp(targetElbowR, -0.25, c);
+      targetTorsoX = THREE.MathUtils.lerp(targetTorsoX, 0.03 + speedRatio * 0.07, c * 0.75);
+      targetTorsoY *= 1 - c * 0.65;
+      targetHeadX = THREE.MathUtils.lerp(targetHeadX, -0.04, c * 0.6);
+      jointRate = Math.max(jointRate, 20);
+    } else if (this.throwAnimTimer > 0) {
+      const w = Math.min(1, this.throwAnimTimer / 0.16);
+      targetShoulderLX = THREE.MathUtils.lerp(targetShoulderLX, -1.15, w);
+      targetShoulderRX = THREE.MathUtils.lerp(targetShoulderRX, -1.15, w);
+      targetShoulderLZ = THREE.MathUtils.lerp(targetShoulderLZ, -0.14, w);
+      targetShoulderRZ = THREE.MathUtils.lerp(targetShoulderRZ, 0.14, w);
+      targetElbowL = THREE.MathUtils.lerp(targetElbowL, -0.18, w);
+      targetElbowR = THREE.MathUtils.lerp(targetElbowR, -0.18, w);
+      targetTorsoX = THREE.MathUtils.lerp(targetTorsoX, 0.2, w);
+      jointRate = Math.max(jointRate, 24);
     }
 
     this.hipsRoot.position.x = damp(this.hipsRoot.position.x, targetHipsX, jointRate, dt);

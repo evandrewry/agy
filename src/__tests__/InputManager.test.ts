@@ -175,7 +175,12 @@ describe('InputManager', () => {
     input.pollGamepad(0.016);
     expect(input.wasJustPressed('jump')).toBe(true);
     expect(input.wasJustPressed('uiBack')).toBe(true);
+    expect(input.wasJustPressed('drop')).toBe(true);
     expect(input.wasJustPressed('toggleHints')).toBe(true);
+
+    input.endFixedStep();
+    dispatchKey('keydown', 'KeyQ');
+    expect(input.wasJustPressed('drop')).toBe(true);
   });
 
   it('repeats D-pad and left-stick UI navigation after initial delay', () => {

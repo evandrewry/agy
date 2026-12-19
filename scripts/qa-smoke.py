@@ -565,6 +565,78 @@ def main() -> int:
             )
             page.wait_for_timeout(200)
 
+            # Crate pick-up, overhead carry, and throw verification at standalone delivery_crate_4
+            page.evaluate('() => window.__GAME__?.teleportForQa(-19.5, 1.0, 5.9, -0.55, 0.08, 3.8)')
+            page.wait_for_timeout(350)
+            crate_prompt = page.locator('.hud-interact-prompt')
+            crate_prompt.wait_for(state='visible', timeout=8000)
+            crate_prompt_text = crate_prompt.inner_text()
+            if 'Pick Up Crate' not in crate_prompt_text:
+                raise AssertionError(f'Expected Pick Up Crate prompt, got {crate_prompt_text!r}')
+
+            page.keyboard.press('e')
+            page.wait_for_function(
+                "() => window.__GAME__?.getQaPropState?.()?.heldPropId !== null",
+                timeout=8000,
+            )
+            page.wait_for_timeout(400)
+            held_state = page.evaluate('() => window.__GAME__?.getQaPropState?.() ?? null')
+            held_player = page.evaluate('() => window.__GAME__?.getQaStats?.()?.playerPosition ?? null')
+            if not held_state or not held_player or not held_state['heldPropId']:
+                raise AssertionError(f'Expected held crate state, got {held_state} {held_player}')
+            held_id = held_state['heldPropId']
+            held_prop = next((p for p in held_state['props'] if p['id'] == held_id), None)
+            if not held_prop or held_prop['position']['y'] <= held_player['y'] + 0.9:
+                raise AssertionError(f'Held crate not positioned overhead: prop={held_prop} player={held_player}')
+            throw_prompt_text = crate_prompt.inner_text()
+            if 'Throw Crate' not in throw_prompt_text:
+                raise AssertionError(f'Expected Throw Crate prompt, got {throw_prompt_text!r}')
+
+            if screenshots_dir is not None:
+                (screenshots_dir / '54-heroine-holding-crate.png').write_bytes(page.screenshot())
+
+            # Walk briefly into open Barclay Street (NE along camera yaw -0.55) so she faces the road, then throw
+            page.keyboard.down('w')
+            page.wait_for_timeout(320)
+            page.keyboard.up('w')
+            page.wait_for_timeout(60)
+            pre_throw_state = page.evaluate('() => window.__GAME__?.getQaPropState?.() ?? null')
+            pre_throw_prop = (
+                next((p for p in pre_throw_state['props'] if p['id'] == held_id), None)
+                if pre_throw_state
+                else None
+            )
+            if not pre_throw_prop:
+                raise AssertionError(f'Missing crate {held_id} before throw: {pre_throw_state}')
+
+            page.keyboard.press('e')
+            page.wait_for_function(
+                "() => window.__GAME__?.getQaPropState?.()?.heldPropId === null",
+                timeout=8000,
+            )
+            page.wait_for_timeout(160)
+            if screenshots_dir is not None:
+                (screenshots_dir / '55-crate-thrown-arc.png').write_bytes(page.screenshot())
+
+            page.wait_for_timeout(850)
+            post_throw_state = page.evaluate('() => window.__GAME__?.getQaPropState?.() ?? null')
+            post_throw_prop = (
+                next((p for p in post_throw_state['props'] if p['id'] == held_id), None)
+                if post_throw_state
+                else None
+            )
+            if not post_throw_prop or post_throw_state['heldPropId'] is not None:
+                raise AssertionError(f'Crate still held or missing after throw: {post_throw_state}')
+            throw_dist = (
+                (post_throw_prop['position']['x'] - pre_throw_prop['position']['x']) ** 2
+                + (post_throw_prop['position']['z'] - pre_throw_prop['position']['z']) ** 2
+            ) ** 0.5
+            if throw_dist <= 3.0:
+                raise AssertionError(
+                    f'Thrown crate did not travel >3.0m (dist={throw_dist:.2f}m): '
+                    f'{pre_throw_prop["position"]} -> {post_throw_prop["position"]}'
+                )
+
             final_stats = page.evaluate('() => window.__GAME__?.getQaStats?.() ?? null')
             desktop_touch_count = page.locator('.mobile-touch-controls').count()
             if desktop_touch_count != 0:

@@ -305,6 +305,7 @@ export class InputManager {
     }
     if (justPressed(1)) {
       this.justPressedUiActions.add('uiBack');
+      this.justPressedSimActions.add('drop');
     }
     if (justPressed(2)) {
       this.justPressedSimActions.add('interact');

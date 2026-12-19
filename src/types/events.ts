@@ -39,6 +39,8 @@ export interface GameEvents {
     beaconsTotal: number;
   };
   'interact:prompt': { text: string | null };
+  'prop:pickedUp': { id: string; kind: 'crate' | 'sphere'; position: Vector3Like };
+  'prop:thrown': { id: string; kind: 'crate' | 'sphere'; position: Vector3Like; dropped: boolean };
   'music:zoneChanged': { cue: MusicCueId; zoneId: string | null };
   'debug:toggled': { visible: boolean };
   'scene:loaded': { name: string };

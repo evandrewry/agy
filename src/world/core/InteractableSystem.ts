@@ -19,13 +19,20 @@ export interface InteractableDefinition {
 export class InteractableSystem {
   private readonly items: readonly InteractableDefinition[];
   private readonly eventBus: EventBus<GameEvents>;
+  private readonly emitPrompts: boolean;
 
   private activeId: string | null = null;
+  private activePromptText: string | null = null;
   private cooldown = 0;
 
-  constructor(items: readonly InteractableDefinition[], eventBus: EventBus<GameEvents>) {
+  constructor(
+    items: readonly InteractableDefinition[],
+    eventBus: EventBus<GameEvents>,
+    emitPrompts = true,
+  ) {
     this.items = items;
     this.eventBus = eventBus;
+    this.emitPrompts = emitPrompts;
   }
 
   get currentTarget(): InteractableDefinition | null {
@@ -33,18 +40,11 @@ export class InteractableSystem {
     return this.items.find((item) => item.id === this.activeId) ?? null;
   }
 
-  clearPrompt(): void {
-    if (this.activeId !== null) {
-      this.activeId = null;
-      this.eventBus.emit('interact:prompt', { text: null });
-    }
+  get activePrompt(): string | null {
+    return this.activePromptText;
   }
 
-  update(dt: number, playerPos: Vector3Like, interactPressed: boolean): void {
-    if (this.cooldown > 0) {
-      this.cooldown = Math.max(0, this.cooldown - dt);
-    }
-
+  findClosest(playerPos: Vector3Like): { item: InteractableDefinition; distance: number } | null {
     let closest: InteractableDefinition | null = null;
     let closestDistSq = Infinity;
 
@@ -61,12 +61,36 @@ export class InteractableSystem {
       }
     }
 
+    return closest ? { item: closest, distance: Math.sqrt(closestDistSq) } : null;
+  }
+
+  clearPrompt(): void {
+    if (this.activeId !== null || this.activePromptText !== null) {
+      this.activeId = null;
+      this.activePromptText = null;
+      if (this.emitPrompts) {
+        this.eventBus.emit('interact:prompt', { text: null });
+      }
+    }
+  }
+
+  update(dt: number, playerPos: Vector3Like, interactPressed: boolean): void {
+    if (this.cooldown > 0) {
+      this.cooldown = Math.max(0, this.cooldown - dt);
+    }
+
+    const closestMatch = this.findClosest(playerPos);
+    const closest = closestMatch?.item ?? null;
+
     const nextId = closest?.id ?? null;
     if (nextId !== this.activeId) {
       this.activeId = nextId;
-      this.eventBus.emit('interact:prompt', {
-        text: closest ? closest.prompt : null,
-      });
+      this.activePromptText = closest ? closest.prompt : null;
+      if (this.emitPrompts) {
+        this.eventBus.emit('interact:prompt', {
+          text: this.activePromptText,
+        });
+      }
     }
 
     if (closest && interactPressed && this.cooldown <= 0) {

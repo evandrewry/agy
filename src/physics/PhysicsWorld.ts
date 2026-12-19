@@ -140,7 +140,8 @@ export class PhysicsWorld {
     )
       .setDensity(options.density ?? 1.2)
       .setFriction(options.friction ?? 0.65)
-      .setRestitution(options.restitution ?? 0.12);
+      .setRestitution(options.restitution ?? 0.12)
+      .setCollisionGroups(COLLISION_GROUPS.prop);
 
     const collider = this.world.createCollider(colliderDesc, body);
     return { body, collider };
@@ -160,7 +161,8 @@ export class PhysicsWorld {
     const colliderDesc = this.rapier.ColliderDesc.ball(radius)
       .setDensity(options.density ?? 1.0)
       .setFriction(options.friction ?? 0.55)
-      .setRestitution(options.restitution ?? 0.45);
+      .setRestitution(options.restitution ?? 0.45)
+      .setCollisionGroups(COLLISION_GROUPS.prop);
 
     const collider = this.world.createCollider(colliderDesc, body);
     return { body, collider };
