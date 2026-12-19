@@ -35,6 +35,11 @@ interface TaggedGroupEntry {
   readonly baseRotY: number;
 }
 
+interface GateArmGroupEntry {
+  readonly group: THREE.Group;
+  readonly baseRotZ: number;
+}
+
 interface MountedInterior {
   readonly levelModule: LevelModule;
   readonly root: THREE.Group;
@@ -57,6 +62,7 @@ interface ZoneRuntimeState {
   rotorAngularVel: number;
   leftLeafGroups: TaggedGroupEntry[];
   rightLeafGroups: TaggedGroupEntry[];
+  gateArmGroups: GateArmGroupEntry[];
   isOpen: boolean;
   pendingOpen: boolean;
   openProgress: number;
@@ -225,6 +231,13 @@ export class InteriorStreamingSystem implements WorldSystem {
               baseRotY: group.rotation.y,
             }))
           : [];
+      const gateArmGroups =
+        spec.door.kind === 'barrier'
+          ? (ctx.taggedGroups.get(spec.door.gateArmTag) ?? []).map((group) => ({
+              group,
+              baseRotZ: group.rotation.z,
+            }))
+          : [];
 
       const state: ZoneRuntimeState = {
         spec,
@@ -238,6 +251,7 @@ export class InteriorStreamingSystem implements WorldSystem {
         rotorAngularVel: 0,
         leftLeafGroups,
         rightLeafGroups,
+        gateArmGroups,
         isOpen: false,
         pendingOpen: false,
         openProgress: 0,
@@ -373,6 +387,20 @@ export class InteriorStreamingSystem implements WorldSystem {
         for (const entry of zone.rotorGroups) {
           entry.group.rotation.y = entry.baseRotY + zone.rotorAngle;
         }
+      } else if (zone.spec.door.kind === 'barrier') {
+        const door = zone.spec.door;
+        const dist = horizontalDist(pos, zone.spec.portalPosition);
+        const dy = Math.abs(pos.y - zone.spec.portalPosition[1]);
+        const target = zone.status === 'mounted' && dist <= door.triggerRadius && dy <= 4.0 ? 1 : 0;
+        if (zone.openProgress !== target) {
+          const step = door.swingSpeed * clampedDt;
+          if (zone.openProgress < target) {
+            zone.openProgress = Math.min(1, zone.openProgress + step);
+          } else {
+            zone.openProgress = Math.max(0, zone.openProgress - step);
+          }
+          this.applyBarrierGateAngle(zone);
+        }
       } else {
         const door = zone.spec.door;
         const target = zone.isOpen ? 1 : 0;
@@ -444,16 +472,18 @@ export class InteriorStreamingSystem implements WorldSystem {
   private evaluateStreaming(pos: Vector3Like): void {
     for (const zone of this.zones) {
       const dist = horizontalDist(pos, zone.spec.portalPosition);
+      const dy = Math.abs(pos.y - zone.spec.portalPosition[1]);
+      const nearPortal = dist <= zone.spec.loadRadius && dy <= 6.5;
       const insideOrNear =
-        dist <= zone.spec.loadRadius ||
-        isInsideBounds(pos, zone.spec.interiorBounds.min, zone.spec.interiorBounds.max, 1.0);
+        nearPortal ||
+        isInsideBounds(pos, zone.spec.interiorBounds.min, zone.spec.interiorBounds.max, 1.5);
 
       if (insideOrNear) {
         if (zone.status === 'unloaded') {
           this.beginLoad(zone);
         }
       } else if (
-        dist > zone.spec.unloadRadius &&
+        (dist > zone.spec.unloadRadius || dy > 8.5) &&
         !isInsideBounds(
           pos,
           zone.spec.interiorBounds.min,
@@ -578,7 +608,7 @@ export class InteriorStreamingSystem implements WorldSystem {
     };
     zone.status = 'mounted';
 
-    if (zone.spec.door.kind === 'revolving') {
+    if (zone.spec.door.kind === 'revolving' || zone.spec.door.kind === 'barrier') {
       this.removeDoorCollider(zone, ctx);
     } else if (zone.pendingOpen) {
       zone.pendingOpen = false;
@@ -623,6 +653,9 @@ export class InteriorStreamingSystem implements WorldSystem {
       zone.openProgress = 0;
       zone.autoCloseTimer = 0;
       this.applyHingedDoorAngles(zone);
+    } else if (zone.spec.door.kind === 'barrier') {
+      zone.openProgress = 0;
+      this.applyBarrierGateAngle(zone);
     } else {
       zone.rotorAngularVel = 0;
     }
@@ -718,6 +751,14 @@ export class InteriorStreamingSystem implements WorldSystem {
     }
   }
 
+  private applyBarrierGateAngle(zone: ZoneRuntimeState): void {
+    if (zone.spec.door.kind !== 'barrier') return;
+    const eased = smoothstep01(zone.openProgress);
+    for (const entry of zone.gateArmGroups) {
+      entry.group.rotation.z = entry.baseRotZ + zone.spec.door.openAngleRad * eased;
+    }
+  }
+
   private createDoorCollider(spec: InteriorZoneMount, ctx: WorldSystemContext): RAPIER.RigidBody {
     const col = spec.doorwayCollider;
     return ctx.physics.createStaticBox(
@@ -753,10 +794,20 @@ export class InteriorStreamingSystem implements WorldSystem {
       );
     });
 
+    const weightedDistSq = (spec: WorldPointLightSpec): number => {
+      const dx = spec.pos[0] - pos.x;
+      const dy = spec.pos[1] - pos.y;
+      const dz = spec.pos[2] - pos.z;
+      return dx * dx + dy * dy * 16 + dz * dz;
+    };
+
     let slot = 0;
     for (const zone of candidates) {
       if (!zone.mounted) continue;
-      for (const spec of zone.mounted.lights) {
+      const sortedLights = [...zone.mounted.lights].sort(
+        (a, b) => weightedDistSq(a) - weightedDistSq(b),
+      );
+      for (const spec of sortedLights) {
         if (slot >= this.lightPool.length) break;
         const light = this.lightPool[slot];
         light.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);

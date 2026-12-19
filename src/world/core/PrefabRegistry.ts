@@ -4,12 +4,14 @@ import type { BARCLAY_LOBBY_BLUEPRINTS } from '@/world/packs/barclayLobby.pack';
 import type { FOUR_SEASONS_LOBBY_BLUEPRINTS } from '@/world/packs/fourSeasonsLobby.pack';
 import type { SHARED_PROP_BLUEPRINTS } from '@/world/packs/sharedProps.pack';
 import type { ST_PETERS_INTERIOR_BLUEPRINTS } from '@/world/packs/stPetersInterior.pack';
+import type { WOOLWORTH_GARAGE_BLUEPRINTS } from '@/world/packs/woolworthGarage.pack';
 import type { WOOLWORTH_LOBBY_BLUEPRINTS } from '@/world/packs/woolworthLobby.pack';
 
 export type BlueprintId =
   | keyof typeof SHARED_PROP_BLUEPRINTS
   | keyof typeof BARCLAY_EXTERIOR_BLUEPRINTS
   | keyof typeof WOOLWORTH_LOBBY_BLUEPRINTS
+  | keyof typeof WOOLWORTH_GARAGE_BLUEPRINTS
   | keyof typeof BARCLAY_LOBBY_BLUEPRINTS
   | keyof typeof FOUR_SEASONS_LOBBY_BLUEPRINTS
   | keyof typeof ST_PETERS_INTERIOR_BLUEPRINTS;

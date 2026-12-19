@@ -11,6 +11,7 @@ export const LEVEL_ID = {
   woolworthLobby: 'woolworth-lobby',
   fourSeasonsLobby: 'four-seasons-lobby',
   stPetersInterior: 'st-peters-interior',
+  woolworthGarage: 'woolworth-parking-garage',
 } as const;
 
 export type LevelId = (typeof LEVEL_ID)[keyof typeof LEVEL_ID];
@@ -20,6 +21,7 @@ export const BUILDING_ID = {
   woolworth: 'woolworth',
   fourSeasons: 'four-seasons',
   stPetersChurch: 'st-peters-church',
+  woolworthGarage: 'woolworth-garage',
 } as const;
 
 export type BuildingId = (typeof BUILDING_ID)[keyof typeof BUILDING_ID];
@@ -31,7 +33,7 @@ export interface Bounds3D {
   readonly max: Vec3;
 }
 
-export type InteriorDoorKind = 'revolving' | 'hinged';
+export type InteriorDoorKind = 'revolving' | 'hinged' | 'barrier';
 
 export interface RevolvingDoorSpec {
   readonly kind: 'revolving';
@@ -53,7 +55,15 @@ export interface HingedDoorSpec {
   readonly autoCloseDelaySec?: number;
 }
 
-export type InteriorDoorSpec = RevolvingDoorSpec | HingedDoorSpec;
+export interface BarrierDoorSpec {
+  readonly kind: 'barrier';
+  readonly gateArmTag: PartTag;
+  readonly openAngleRad: number;
+  readonly swingSpeed: number;
+  readonly triggerRadius: number;
+}
+
+export type InteriorDoorSpec = RevolvingDoorSpec | HingedDoorSpec | BarrierDoorSpec;
 
 export interface InteriorZoneMount {
   readonly id: string;

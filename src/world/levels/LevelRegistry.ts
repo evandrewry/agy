@@ -11,6 +11,8 @@ export const LEVEL_LOADERS: Record<LevelId, () => Promise<LevelModule>> = {
     (await import('@/world/packs/fourSeasonsLobby.pack')).fourSeasonsLobbyModule,
   [LEVEL_ID.stPetersInterior]: async () =>
     (await import('@/world/packs/stPetersInterior.pack')).stPetersInteriorModule,
+  [LEVEL_ID.woolworthGarage]: async () =>
+    (await import('@/world/packs/woolworthGarage.pack')).woolworthGarageModule,
 };
 
 export function loadLevelModule(id: LevelId): Promise<LevelModule> {

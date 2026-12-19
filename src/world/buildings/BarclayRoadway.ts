@@ -16,7 +16,11 @@ import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
  */
 export function createBarclayRoadwayBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [
-    box([760.0, 0.5, 920.0], 'asphaltRoad', { pos: [120.0, -0.25, -50.0], receiveShadow: true }),
+    // Asphalt roadbed split by X around garage ramp pit (x in [8.9, 13.5], z in [-23.4, -10.3])
+    box([268.9, 0.5, 920.0], 'asphaltRoad', { pos: [-125.55, -0.25, -50.0], receiveShadow: true }),
+    box([486.5, 0.5, 920.0], 'asphaltRoad', { pos: [256.75, -0.25, -50.0], receiveShadow: true }),
+    box([4.6, 0.5, 420.3], 'asphaltRoad', { pos: [11.2, -0.25, 199.85], receiveShadow: true }),
+    box([4.6, 0.5, 486.6], 'asphaltRoad', { pos: [11.2, -0.25, -266.7], receiveShadow: true }),
     box([96.0, 0.15, 4.7], 'sidewalkConcrete', { pos: [0, 0.075, 7.6], receiveShadow: true }),
     box([96.2, 0.16, 0.22], 'graniteCurb', { pos: [0, 0.08, 5.25] }),
     box([96.0, 0.15, 4.7], 'sidewalkConcrete', { pos: [0, 0.075, -7.6], receiveShadow: true }),
@@ -24,7 +28,10 @@ export function createBarclayRoadwayBlueprint(): Blueprint {
   ];
 
   const colliders: ColliderSpec[] = [
-    collider([65.0, -0.5, -20.0], [200.0, 0.5, 110.0]),
+    collider([-63.05, -0.5, -20.0], [71.95, 0.5, 110.0]),
+    collider([139.25, -0.5, -20.0], [125.75, 0.5, 110.0]),
+    collider([11.2, -0.5, 39.85], [2.3, 0.5, 50.15]),
+    collider([11.2, -0.5, -76.7], [2.3, 0.5, 53.3]),
     collider([0, 0.075, 7.6], [48.0, 0.075, 2.35]),
     collider([0, 0.075, -7.6], [48.0, 0.075, 2.35]),
   ];

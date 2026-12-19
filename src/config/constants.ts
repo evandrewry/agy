@@ -49,7 +49,7 @@ export const PLAYER_CONFIG = {
   snapToGroundDistance: 0.35,
   maxSlopeAngleRad: (45 * Math.PI) / 180,
   minSlopeSlideAngleRad: (48 * Math.PI) / 180,
-  respawnBelowY: -14,
+  respawnBelowY: -28,
   spawnPosition: { x: 0, y: 1.4, z: 2.0 },
   footstepIntervalWalk: 0.42,
   footstepIntervalSprint: 0.28,

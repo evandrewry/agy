@@ -1,9 +1,11 @@
 import {
   type Blueprint,
   box,
+  child,
   collider,
   cylinder,
   type MeshPartSpec,
+  PART_TAG,
   plane,
 } from '@/world/core/Blueprint';
 
@@ -11,9 +13,10 @@ import {
  * 30 Park Place East Service Annex, Barclay St Parking Garage & Public Plaza East Wall
  * (`x in [7.0, 14.0]`, `z in [-37.2, -10.0]`):
  * - South section (`z in [-21.0, -10.0]`, height 11.6m): beige ashlar limestone facade with
- *   a flat-linteled 24 hr parking garage entrance on Barclay St (`x in [9.1, 13.3]`), dual
- *   yellow bollards, recessed roll-up header, curb-cut ramp apron, upper geometric lattice
- *   ventilation grilles, vertical plaza stair glazing & climbing Boston ivy
+ *   a hollowed 24 hr parking garage entrance & ramp throat on Barclay St (`x in [9.1, 13.3]`),
+ *   proximity-lifting yellow-and-black boom gate arm, dual yellow bollards, recessed roll-up
+ *   occlusion shutter, curb-cut ramp apron, upper geometric lattice ventilation grilles,
+ *   vertical plaza stair glazing & climbing Boston ivy
  * - Middle & North section (`z in [-37.2, -21.0]`, height 10.8m): glazed/louvered lower plaza
  *   bays, double dark-steel parapet rails, 5 tall upper geometric vent grilles facing west, and
  *   Park Place northern parking driveway entrance
@@ -21,10 +24,38 @@ import {
 export function createParkPlaceAnnexBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [
     // =========================================================================
-    // 1. SOUTH PARKING GARAGE ANNEX (z in [-21.0, -10.0], y = 0..11.6m)
+    // 1. SOUTH PARKING GARAGE ANNEX (hollow throat x in [9.1, 13.3], y in [0, 3.6], z in [-23.5, -10.0])
     // =========================================================================
-    box([7.0, 11.6, 9.6], 'fourSeasonsLimestone', {
-      pos: [10.5, 5.8, -16.2],
+    // West solid wall along plaza (z in [-21.0, -11.4] at 11.6m, z in [-23.5, -21.0] at 10.8m)
+    box([2.1, 11.6, 9.6], 'fourSeasonsLimestone', {
+      pos: [8.05, 5.8, -16.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([2.1, 10.8, 2.5], 'fourSeasonsLimestone', {
+      pos: [8.05, 5.4, -22.25],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // East solid wall adjoining Woolworth
+    box([0.7, 11.6, 9.6], 'fourSeasonsLimestone', {
+      pos: [13.65, 5.8, -16.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.7, 10.8, 2.5], 'fourSeasonsLimestone', {
+      pos: [13.65, 5.4, -22.25],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Upper ceiling slab above driveway throat (y in [3.6, 11.6] south, [3.6, 10.8] north)
+    box([4.2, 8.0, 9.6], 'fourSeasonsLimestone', {
+      pos: [11.2, 7.6, -16.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([4.2, 7.2, 2.5], 'fourSeasonsLimestone', {
+      pos: [11.2, 7.2, -22.25],
       castShadow: true,
       receiveShadow: true,
     }),
@@ -50,14 +81,21 @@ export function createParkPlaceAnnexBlueprint(): Blueprint {
     box([0.74, 1.45, 1.44], 'fourSeasonsGranite', { pos: [13.65, 0.725, -10.7] }),
 
     // Recessed Barclay Street Parking Garage Portal (x = 9.1..13.3, y = 0..3.6m)
-    box([4.2, 3.6, 0.2], 'darkMetal', { pos: [11.2, 1.8, -11.35] }),
+    box([4.2, 3.6, 0.2], 'darkMetal', {
+      pos: [11.2, 1.8, -11.35],
+      tag: PART_TAG.woolworthGarageOcclusion,
+    }),
     box([0.12, 3.6, 1.35], 'darkMetal', { pos: [9.16, 1.8, -10.68] }),
     box([0.12, 3.6, 1.35], 'darkMetal', { pos: [13.24, 1.8, -10.68] }),
     box([4.2, 0.55, 0.3], 'darkMetal', { pos: [11.2, 3.35, -10.18] }),
     box([4.0, 0.8, 1.4], 'fourSeasonsLimestone', { pos: [11.2, 4.0, -10.7] }),
-    box([4.0, 0.12, 1.2], 'asphaltRoad', { pos: [11.2, 0.08, -10.7] }),
+    // Slim driveway threshold strip blending smoothly onto the descending garage ramp
+    box([4.2, 0.12, 0.4], 'asphaltRoad', { pos: [11.2, 0.06, -10.15] }),
     box([4.3, 0.08, 2.6], 'graniteCurb', { pos: [11.2, 0.06, -8.55] }),
     box([3.6, 0.1, 0.16], 'plazaStepLight', { pos: [11.2, 3.05, -10.22] }),
+    // Automated boom gate stanchion housing on west side of driveway
+    box([0.36, 1.05, 0.36], 'roadPaintYellow', { pos: [9.38, 0.525, -10.45] }),
+    box([0.4, 0.12, 0.4], 'darkMetal', { pos: [9.38, 1.08, -10.45] }),
     // Dual yellow safety bollards flanking garage apron + recessed service door
     cylinder(0.09, 0.1, 1.05, 6, 'roadPaintYellow', { pos: [8.95, 0.525, -9.8] }),
     cylinder(0.09, 0.1, 1.05, 6, 'roadPaintYellow', { pos: [13.45, 0.525, -9.8] }),
@@ -122,10 +160,10 @@ export function createParkPlaceAnnexBlueprint(): Blueprint {
     ),
 
     // =========================================================================
-    // 2. MIDDLE & NORTH EAST PLAZA SCREEN WALL (z in [-37.2, -21.0], y = 0..10.8m)
+    // 2. MIDDLE & NORTH EAST PLAZA SCREEN WALL (z in [-37.2, -23.5], y = 0..10.8m)
     // =========================================================================
-    box([7.0, 10.8, 16.2], 'fourSeasonsLimestone', {
-      pos: [10.5, 5.4, -29.1],
+    box([7.0, 10.8, 13.7], 'fourSeasonsLimestone', {
+      pos: [10.5, 5.4, -30.35],
       castShadow: true,
       receiveShadow: true,
     }),
@@ -166,9 +204,35 @@ export function createParkPlaceAnnexBlueprint(): Blueprint {
     );
   }
 
+  // Animated proximity-lifting parking boom gate arm extending +X from west stanchion
+  const gateArmParts: MeshPartSpec[] = [
+    box([0.28, 0.14, 0.14], 'darkMetal', { pos: [0.06, 0, 0] }),
+  ];
+  for (let i = 0; i < 7; i += 1) {
+    gateArmParts.push(
+      box([0.48, 0.09, 0.07], i % 2 === 0 ? 'roadPaintYellow' : 'darkMetal', {
+        pos: [0.42 + i * 0.48, 0, 0],
+      }),
+    );
+  }
+  gateArmParts.push(box([0.14, 0.11, 0.1], 'carTaillight', { pos: [3.56, 0, 0] }));
+  const gateArm: Blueprint = {
+    name: 'Woolworth_Garage_Gate_Arm',
+    parts: gateArmParts,
+  };
+
   return {
     name: 'Park_Place_Annex',
     parts,
-    colliders: [collider([10.5, 6.0, -23.6], [3.5, 6.0, 13.6])],
+    colliders: [
+      // Split around hollowed driveway throat (x in [9.1, 13.3], y in [0, 3.6], z in [-23.5, -10.0])
+      collider([8.05, 6.0, -16.75], [1.05, 6.0, 6.75]),
+      collider([13.65, 6.0, -16.75], [0.35, 6.0, 6.75]),
+      collider([11.2, 7.8, -16.75], [2.1, 4.2, 6.75]),
+      collider([10.5, 6.0, -30.35], [3.5, 6.0, 6.85]),
+    ],
+    children: [
+      child(gateArm, [9.38, 0.92, -10.45], undefined, undefined, PART_TAG.woolworthGarageGateArm),
+    ],
   };
 }

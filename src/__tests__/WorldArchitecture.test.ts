@@ -303,6 +303,7 @@ describe('WorldArchitecture', () => {
       'woolworth-lobby',
       'four-seasons-lobby',
       'st-peters-interior',
+      'woolworth-parking-garage',
     ]);
     for (const zone of interiorZones) {
       expect(zone.loadRadius).toBeLessThan(zone.unloadRadius);
@@ -953,6 +954,7 @@ describe('WorldArchitecture', () => {
       LEVEL_ID.woolworthLobby,
       LEVEL_ID.fourSeasonsLobby,
       LEVEL_ID.stPetersInterior,
+      LEVEL_ID.woolworthGarage,
     ];
     const modules = new Map<string, Awaited<ReturnType<typeof loadLevelModule>>>();
     for (const id of allLevelIds) {
@@ -986,17 +988,19 @@ describe('WorldArchitecture', () => {
       }
     }
 
-    // Validate each interior's blueprints, MaterialId coverage, sign labels, and Rapier collision layout
+    // Validate each interior/underground zone's blueprints, MaterialId coverage, sign labels, and Rapier collision layout
     const interiorIds = [
       LEVEL_ID.barclayLobby,
       LEVEL_ID.woolworthLobby,
       LEVEL_ID.fourSeasonsLobby,
       LEVEL_ID.stPetersInterior,
+      LEVEL_ID.woolworthGarage,
     ];
     for (const id of interiorIds) {
       const mod = modules.get(id)!;
       const { level } = mod;
-      expect(level.zoneKind).toBe('interior');
+      const expectedZoneKind = id === LEVEL_ID.woolworthGarage ? 'underground' : 'interior';
+      expect(level.zoneKind).toBe(expectedZoneKind);
       expect(level.sky.usePixelSkyDome).toBe(false);
       expect(level.landmarks.length).toBeGreaterThanOrEqual(2);
       expect(level.interactables.length).toBeGreaterThanOrEqual(1);
@@ -1037,23 +1041,94 @@ describe('WorldArchitecture', () => {
 
         // Solid floor directly under spawn
         const [sx, sy, sz] = level.playerSpawn.position;
+        const expectedFloorY = id === LEVEL_ID.woolworthGarage ? -4.2 : 0;
         const floorHit = levelPhysics.castRay(
           { x: sx, y: sy + 1.0, z: sz },
           { x: 0, y: -1, z: 0 },
           5.0,
         );
         expect(floorHit).not.toBeNull();
-        expect(sy + 1.0 - floorHit!.distance).toBeCloseTo(0, 1);
+        expect(sy + 1.0 - floorHit!.distance).toBeCloseTo(expectedFloorY, 1);
 
-        // Unobstructed initial forward sightline/aisle (-Z from spawn)
-        const aisleClearance =
-          id === LEVEL_ID.barclayLobby ? 7.0 : id === LEVEL_ID.fourSeasonsLobby ? 12.0 : 13.5;
-        const aisleRay = levelPhysics.castRay(
-          { x: sx, y: 1.0, z: sz },
-          { x: 0, y: 0, z: -1 },
-          aisleClearance,
-        );
-        expect(aisleRay).toBeNull();
+        if (id === LEVEL_ID.woolworthGarage) {
+          // Deck floor elevations: P1 = -4.20, P2 = -8.40, P3 = -12.60
+          for (const [probeY, expectedY] of [
+            [-2.2, -4.2],
+            [-6.4, -8.4],
+            [-10.6, -12.6],
+          ] as const) {
+            const deckHit = levelPhysics.castRay(
+              { x: 0, y: probeY, z: 0 },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(deckHit).not.toBeNull();
+            expect(probeY - deckHit!.distance).toBeCloseTo(expectedY, 1);
+
+            // Open central drive aisle along X on each deck
+            const aisleHit = levelPhysics.castRay(
+              { x: -10.0, y: expectedY + 1.2, z: 0 },
+              { x: 1, y: 0, z: 0 },
+              20.0,
+            );
+            expect(aisleHit).toBeNull();
+          }
+
+          // Entry Ramp (Street +0.10 at z=+13.4 -> P1 -4.20 at z=+0.4, x=-16.2)
+          for (const [rz, expectedY] of [
+            [12.6, -0.16],
+            [6.9, -2.05],
+            [1.2, -3.94],
+          ] as const) {
+            const hit = levelPhysics.castRay(
+              { x: -16.2, y: expectedY + 1.5, z: rz },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(hit).not.toBeNull();
+            expect(expectedY + 1.5 - hit!.distance).toBeCloseTo(expectedY, 1);
+          }
+
+          // Ramp 1 (P1 -4.20 at x=-7.5 -> P2 -8.40 at x=+5.5, z=-10.5)
+          for (const [rx, expectedY] of [
+            [-6.7, -4.46],
+            [-1.0, -6.3],
+            [4.7, -8.14],
+          ] as const) {
+            const hit = levelPhysics.castRay(
+              { x: rx, y: expectedY + 1.5, z: -10.5 },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(hit).not.toBeNull();
+            expect(expectedY + 1.5 - hit!.distance).toBeCloseTo(expectedY, 1);
+          }
+
+          // Ramp 2 (P2 -8.40 at x=+5.5 -> P3 -12.60 at x=-7.5, z=+10.5)
+          for (const [rx, expectedY] of [
+            [4.7, -8.66],
+            [-1.0, -10.5],
+            [-6.7, -12.34],
+          ] as const) {
+            const hit = levelPhysics.castRay(
+              { x: rx, y: expectedY + 1.5, z: 10.5 },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(hit).not.toBeNull();
+            expect(expectedY + 1.5 - hit!.distance).toBeCloseTo(expectedY, 1);
+          }
+        } else {
+          // Unobstructed initial forward sightline/aisle (-Z from spawn)
+          const aisleClearance =
+            id === LEVEL_ID.barclayLobby ? 7.0 : id === LEVEL_ID.fourSeasonsLobby ? 12.0 : 13.5;
+          const aisleRay = levelPhysics.castRay(
+            { x: sx, y: 1.0, z: sz },
+            { x: 0, y: 0, z: -1 },
+            aisleClearance,
+          );
+          expect(aisleRay).toBeNull();
+        }
 
         if (id === LEVEL_ID.woolworthLobby) {
           // 16-step grand stair ascends z = -3.8..-11.0 to mezzanine at y = 3.6m
@@ -1359,21 +1434,24 @@ describe('WorldArchitecture', () => {
       streaming.init(ctx);
       physics.step(0);
 
-      // 1. Lazy boot: 0 interiors mounted at real spawnPosition, all 4 doorways sealed by doorwayCollider
+      // 1. Lazy boot: 0 interiors mounted at real spawnPosition, all 5 doorways sealed by doorwayCollider
       expect(streaming.loadedInteriorIds).toEqual([]);
       const baselineBodyCount = physics.bodyCount;
 
       const barclayOcclusion = built.taggedMeshes.get(PART_TAG.barclayOcclusion) ?? [];
       const woolworthOcclusion = built.taggedMeshes.get(PART_TAG.woolworthOcclusion) ?? [];
       const fourSeasonsOcclusion = built.taggedMeshes.get(PART_TAG.fourSeasonsOcclusion) ?? [];
+      const garageOcclusion = built.taggedMeshes.get(PART_TAG.woolworthGarageOcclusion) ?? [];
       expect(barclayOcclusion.length).toBeGreaterThan(0);
       expect(woolworthOcclusion.length).toBeGreaterThan(0);
       expect(fourSeasonsOcclusion.length).toBeGreaterThan(0);
+      expect(garageOcclusion.length).toBeGreaterThan(0);
       expect(barclayOcclusion.every((m) => m.visible)).toBe(true);
       expect(woolworthOcclusion.every((m) => m.visible)).toBe(true);
       expect(fourSeasonsOcclusion.every((m) => m.visible)).toBe(true);
+      expect(garageOcclusion.every((m) => m.visible)).toBe(true);
 
-      // All 4 closed doorways block rays from outside
+      // All 5 closed doorways block rays from outside
       expect(physics.castRay({ x: 0, y: 1.0, z: 12.0 }, { x: 0, y: 0, z: 1 }, 3.5)).not.toBeNull();
       expect(
         physics.castRay({ x: 49.5, y: 1.0, z: -23.6 }, { x: -1, y: 0, z: 0 }, 3.5),
@@ -1383,6 +1461,9 @@ describe('WorldArchitecture', () => {
       ).not.toBeNull();
       expect(
         physics.castRay({ x: -32.5, y: 2.0, z: 14.0 }, { x: 0, y: 0, z: 1 }, 3.5),
+      ).not.toBeNull();
+      expect(
+        physics.castRay({ x: 11.2, y: 1.2, z: -8.5 }, { x: 0, y: 0, z: -1 }, 3.5),
       ).not.toBeNull();
 
       // 2. Revolving door: 10 Barclay Street
@@ -1491,7 +1572,39 @@ describe('WorldArchitecture', () => {
       expect(spRightLeaves[0].rotation.y).not.toBeCloseTo(spRightStart, 3);
       expect(physics.castRay({ x: -32.5, y: 2.0, z: 14.0 }, { x: 0, y: 0, z: 1 }, 10.0)).toBeNull();
 
-      // 6. Unload hygiene when moving to City Hall Park
+      // 6. Proximity barrier gate: Woolworth Multi-Level Underground Parking Garage
+      playerPos.x = 11.2;
+      playerPos.y = 1.15;
+      playerPos.z = -8.5;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      await streaming.getLoadedPromise(LEVEL_ID.woolworthGarage);
+
+      expect(streaming.loadedInteriorIds).toContain(LEVEL_ID.woolworthGarage);
+      expect(garageOcclusion.every((m) => !m.visible)).toBe(true);
+
+      const gateArms = built.taggedGroups.get(PART_TAG.woolworthGarageGateArm) ?? [];
+      expect(gateArms.length).toBeGreaterThan(0);
+      const gateArmStart = gateArms[0].rotation.z;
+      streaming.update(0.1, 1, ctx);
+      streaming.update(0.1, 1, ctx);
+      expect(gateArms[0].rotation.z).not.toBeCloseTo(gateArmStart, 3);
+      // Clear sightline/entry from Barclay St down into the hollowed garage ramp throat
+      expect(physics.castRay({ x: 11.2, y: 1.2, z: -8.5 }, { x: 0, y: 0, z: -1 }, 6.0)).toBeNull();
+
+      // Deep P3 sub-basement sets activeLevelId and prioritizes P3 pooled PointLights (y < -8.8)
+      playerPos.x = 27.4;
+      playerPos.y = -11.4;
+      playerPos.z = -23.6;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      expect(streaming.activeLevelId).toBe(LEVEL_ID.woolworthGarage);
+      expect(streaming.loadedInteriorIds).not.toContain(LEVEL_ID.woolworthLobby);
+      const activePoolLights = scene.children.filter(
+        (obj): obj is THREE.PointLight => obj instanceof THREE.PointLight && obj.intensity > 0,
+      );
+      expect(activePoolLights.length).toBeGreaterThan(0);
+      expect(activePoolLights.some((l) => l.position.y < -8.8)).toBe(true);
+
+      // 7. Unload hygiene when moving to City Hall Park
       playerPos.x = 95.0;
       playerPos.y = 1.15;
       playerPos.z = -34.0;
@@ -1502,6 +1615,7 @@ describe('WorldArchitecture', () => {
       expect(barclayOcclusion.every((m) => m.visible)).toBe(true);
       expect(woolworthOcclusion.every((m) => m.visible)).toBe(true);
       expect(fourSeasonsOcclusion.every((m) => m.visible)).toBe(true);
+      expect(garageOcclusion.every((m) => m.visible)).toBe(true);
     } finally {
       streaming.dispose();
       getSpy.mockRestore();

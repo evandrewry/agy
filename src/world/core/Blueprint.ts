@@ -15,6 +15,8 @@ export const PART_TAG = {
   fourSeasonsDoorRight: 'four-seasons-door-right',
   stPetersDoorLeft: 'st-peters-door-left',
   stPetersDoorRight: 'st-peters-door-right',
+  woolworthGarageOcclusion: 'woolworth-garage-occlusion',
+  woolworthGarageGateArm: 'woolworth-garage-gate-arm',
 } as const;
 
 export type PartTag = (typeof PART_TAG)[keyof typeof PART_TAG];

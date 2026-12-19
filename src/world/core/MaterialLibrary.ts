@@ -9,6 +9,7 @@ import {
 import type { ResourceTracker } from '@/world/core/ResourceTracker';
 import type { createBarclayMaterials } from '@/world/materials/barclayMaterials';
 import type { createCivicEastMaterials } from '@/world/materials/civicEastMaterials';
+import type { createGarageMaterials } from '@/world/materials/garageMaterials';
 import type { createInteriorMaterials } from '@/world/materials/interiorMaterials';
 import type { createSharedMaterials } from '@/world/materials/sharedMaterials';
 import type { createSouthLowerManhattanMaterials } from '@/world/materials/southLowerManhattanMaterials';
@@ -21,6 +22,7 @@ export type MaterialId =
   | keyof ReturnType<typeof createWoolworthMaterials>
   | keyof ReturnType<typeof createCivicEastMaterials>
   | keyof ReturnType<typeof createInteriorMaterials>
+  | keyof ReturnType<typeof createGarageMaterials>
   | keyof ReturnType<typeof createSouthLowerManhattanMaterials>;
 
 export type MaterialFactoryMap = Partial<Record<MaterialId, () => THREE.Material>>;

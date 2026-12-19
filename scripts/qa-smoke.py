@@ -426,6 +426,14 @@ def main() -> int:
                     (-32.5, 1.9, 21.8, 3.14159, 0.04, 4.2),
                     '34-st-peters-church-interior.png',
                 ),
+                (
+                    'woolworth-parking-garage',
+                    'barrier',
+                    None,
+                    (11.2, 1.0, -7.8, 0.0, 0.06, 4.4),
+                    (17.4, -3.05, -22.1, -1.5708, -0.05, 4.4),
+                    '46-woolworth-garage-p1.png',
+                ),
             ]
             for target_id, door_kind, open_prompt, ext_tp, interior_shot_tp, shot_name in seamless_routes:
                 ex, ey, ez, eyaw, epitch, edist = ext_tp
@@ -444,6 +452,13 @@ def main() -> int:
                     page.keyboard.press('KeyE')
                     # Wait for doors to swing open before walking in
                     page.wait_for_timeout(850)
+                elif door_kind == 'barrier':
+                    # Wait for proximity-lifting boom gate arm to swing up
+                    page.wait_for_timeout(650)
+                    if screenshots_dir is not None:
+                        (screenshots_dir / '45-woolworth-garage-entrance.png').write_bytes(
+                            page.screenshot()
+                        )
                 else:
                     page.wait_for_timeout(150)
 
@@ -451,7 +466,7 @@ def main() -> int:
                 try:
                     page.wait_for_function(
                         f"() => window.__GAME__?.getDebugSnapshot?.()?.levelId === {target_id!r}",
-                        timeout=12000,
+                        timeout=14000,
                     )
                 except Exception as exc:
                     diag = page.evaluate(
@@ -496,6 +511,23 @@ def main() -> int:
                         )
                         page.wait_for_timeout(350)
                         (screenshots_dir / '42-cut-bar-neon-closeup.png').write_bytes(
+                            page.screenshot()
+                        )
+                    elif target_id == 'woolworth-parking-garage':
+                        # P2 EV charging & executive deck (mount [27.4, 0, -23.6], P2 floor y = -8.40)
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(23.5, -7.25, -23.4, 1.5708, -0.05, 4.6)'
+                        )
+                        page.wait_for_timeout(400)
+                        (screenshots_dir / '47-woolworth-garage-p2-ev.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # P3 deep sub-basement & 1913 Woolworth caisson vault (P3 floor y = -12.60)
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(33.5, -11.45, -24.6, -1.5708, -0.04, 4.8)'
+                        )
+                        page.wait_for_timeout(400)
+                        (screenshots_dir / '48-woolworth-garage-p3-vault.png').write_bytes(
                             page.screenshot()
                         )
 
