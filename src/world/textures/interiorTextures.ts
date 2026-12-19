@@ -374,6 +374,162 @@ export function createBarclayFiligreeElevatorTexture(tracker: ResourceTracker) {
   return finalizePixelTexture(canvas, tracker, 1, 1, { clamp: true });
 }
 
+export function createBarclayOldManhattanMuralTexture(tracker: ResourceTracker) {
+  const { canvas, ctx } = createPixelCanvas(128, 56);
+
+  // Sepia-amber archival sky gradient with Bayer dithering
+  ditherRect(ctx, 0, 0, 128, 12, '#7d6245', '#967652', 0.45);
+  ditherRect(ctx, 0, 12, 128, 12, '#967652', '#b99364', 0.5);
+  ditherRect(ctx, 0, 24, 128, 10, '#b99364', '#d8b783', 0.55);
+  ditherRect(ctx, 0, 34, 128, 9, '#d8b783', '#ead0a0', 0.45);
+  stippleRect(ctx, 0, 0, 128, 36, ['#cbb087', '#6c5338'], 0.08, 709);
+
+  // Drifting sepia watercolor cloud bands
+  rect(ctx, 8, 9, 26, 3, '#c8a878');
+  rect(ctx, 13, 7, 16, 2, '#d8bc8f');
+  rect(ctx, 86, 11, 28, 3, '#c8a878');
+  rect(ctx, 92, 9, 14, 2, '#d8bc8f');
+
+  // Distant 19th-century low-rise Manhattan skyline silhouettes (left & right of 10 Barclay)
+  const leftFar: readonly [number, number, number][] = [
+    [2, 26, 10],
+    [12, 28, 9],
+    [21, 24, 8],
+    [29, 27, 11],
+    [40, 22, 9],
+    [49, 25, 8],
+  ];
+  for (const [bx, topY, bw] of leftFar) {
+    ditherRect(ctx, bx, topY, bw, 44 - topY, '#6e563d', '#5d4732', 0.45);
+    rect(ctx, bx, topY, bw, 1, '#8c7050');
+  }
+  const rightFar: readonly [number, number, number][] = [
+    [71, 25, 9],
+    [80, 22, 10],
+    [90, 27, 9],
+    [99, 24, 11],
+    [110, 26, 8],
+    [118, 23, 8],
+  ];
+  for (const [bx, topY, bw] of rightFar) {
+    ditherRect(ctx, bx, topY, bw, 44 - topY, '#6e563d', '#5d4732', 0.45);
+    rect(ctx, bx, topY, bw, 1, '#8c7050');
+  }
+
+  // Historic church steeples flanking the block (St. Peter's & St. Paul's spires)
+  rect(ctx, 25, 19, 3, 25, '#5b4530');
+  rect(ctx, 26, 13, 1, 6, '#5b4530');
+  px(ctx, 26, 11, '#ebd2a0');
+  rect(ctx, 103, 18, 3, 26, '#5b4530');
+  rect(ctx, 104, 10, 1, 8, '#5b4530');
+  px(ctx, 104, 8, '#ebd2a0');
+
+  // Centerpiece: unmistakable modern 10 Barclay Tower rising above old Manhattan
+  // Penthouse crown & upper setbacks
+  rect(ctx, 61, 3, 6, 4, '#c7b08a');
+  rect(ctx, 60, 6, 8, 1, '#8e7351');
+  ditherRect(ctx, 59, 7, 10, 8, '#dfd0b2', '#bfa57c', 0.35);
+  rect(ctx, 58, 14, 12, 1, '#8e7351');
+  ditherRect(ctx, 57, 15, 14, 10, '#e3d5b8', '#c4aa82', 0.35);
+  // Main tower shaft with mitered dark corners & warm glowing window grid
+  rect(ctx, 55, 24, 18, 2, '#91744f');
+  ditherRect(ctx, 56, 25, 16, 19, '#e7d9bd', '#cab087', 0.32);
+  rect(ctx, 56, 25, 1, 19, '#5e4c3a'); // mitered glass west edge
+  rect(ctx, 71, 25, 1, 19, '#5e4c3a'); // mitered glass east edge
+  // Upper bay vertical limestone ribs & setback windows
+  for (let wy = 8; wy < 14; wy += 2) {
+    for (let wx = 60; wx < 68; wx += 2) {
+      px(ctx, wx, wy, (wx + wy) % 4 === 0 ? '#ffe09c' : '#6b533b');
+    }
+  }
+  for (let wy = 16; wy < 24; wy += 2) {
+    for (let wx = 58; wx < 70; wx += 2) {
+      px(ctx, wx, wy, (wx * 3 + wy) % 5 === 0 ? '#ffe09c' : '#6b533b');
+    }
+  }
+  for (let wy = 26; wy < 38; wy += 2) {
+    for (let wx = 58; wx < 70; wx += 2) {
+      px(ctx, wx, wy, (wx + wy * 2) % 4 === 0 ? '#ffe09c' : '#5e4934');
+    }
+  }
+  // Signature 3-story fluted limestone colonnade base at street level
+  rect(ctx, 55, 38, 18, 6, '#e6d6b6');
+  rect(ctx, 55, 38, 18, 1, '#785a38');
+  for (const colX of [56, 59, 62, 65, 68, 71]) {
+    rect(ctx, colX, 39, 1, 5, '#cbb58d');
+  }
+  rect(ctx, 63, 40, 2, 4, '#2d1e12'); // revolving door archway
+  px(ctx, 63, 39, '#f2cf7e'); // brushed gold "10" glint
+  px(ctx, 64, 39, '#f2cf7e');
+
+  // Foreground vintage 19th-century brick & brownstone walk-ups framing both sides of Barclay St
+  const brownstones: readonly [number, number, number, string, string][] = [
+    [2, 30, 12, '#7c5338', '#5c3c28'],
+    [14, 33, 10, '#8d6443', '#6b4930'],
+    [24, 29, 12, '#6d4b36', '#4d3525'],
+    [36, 32, 11, '#8a5d3d', '#69442c'],
+    [47, 35, 8, '#755339', '#573d29'],
+    [73, 34, 9, '#7a5237', '#5c3c27'],
+    [82, 30, 12, '#8b6242', '#694830'],
+    [94, 32, 11, '#6f4c36', '#523828'],
+    [105, 29, 12, '#83593a', '#634129'],
+    [117, 33, 9, '#745238', '#573d29'],
+  ];
+  for (const [bx, topY, bw, cA, cB] of brownstones) {
+    ditherRect(ctx, bx, topY, bw, 44 - topY, cA, cB, 0.4);
+    rect(ctx, bx - 1, topY, bw + 2, 1, '#3d281a'); // cornice
+    for (let wy = topY + 2; wy < 43; wy += 3) {
+      for (let wx = bx + 2; wx < bx + bw - 2; wx += 3) {
+        rect(ctx, wx, wy, 1, 2, (wx + wy) % 3 === 0 ? '#f0ca86' : '#3a291d');
+      }
+    }
+  }
+  // Wooden rooftop water towers on old tenements
+  rect(ctx, 18, 28, 3, 3, '#4f3826');
+  px(ctx, 19, 27, '#3d2a1c');
+  rect(ctx, 88, 25, 3, 3, '#4f3826');
+  px(ctx, 89, 24, '#3d2a1c');
+
+  // Cobblestone Barclay Street foreground, vintage gaslights & horse-drawn carriages
+  ditherRect(ctx, 0, 44, 128, 12, '#5a4533', '#443325', 0.5);
+  stippleRect(ctx, 0, 45, 128, 10, ['#735a42', '#2e2219'], 0.22, 911);
+  rect(ctx, 0, 44, 128, 1, '#8c7253'); // curb line
+
+  // Vintage streetcar (right) & horse-drawn hansom carriage (left)
+  rect(ctx, 28, 44, 8, 4, '#6e3a28');
+  rect(ctx, 30, 45, 2, 2, '#f2cc80');
+  rect(ctx, 33, 45, 2, 2, '#f2cc80');
+  px(ctx, 29, 48, '#241810');
+  px(ctx, 34, 48, '#241810');
+  // Horse silhouette ahead of carriage
+  rect(ctx, 37, 45, 3, 2, '#3d281a');
+  px(ctx, 40, 44, '#3d281a');
+  px(ctx, 37, 47, '#241810');
+  px(ctx, 39, 47, '#241810');
+
+  rect(ctx, 82, 43, 13, 5, '#8c6232'); // early streetcar
+  rect(ctx, 83, 44, 2, 2, '#f5d28a');
+  rect(ctx, 86, 44, 2, 2, '#f5d28a');
+  rect(ctx, 89, 44, 2, 2, '#f5d28a');
+  rect(ctx, 92, 44, 2, 2, '#f5d28a');
+  px(ctx, 84, 48, '#241810');
+  px(ctx, 92, 48, '#241810');
+
+  // Brass globe gaslamps along historic sidewalk
+  for (const lx of [12, 46, 78, 114]) {
+    rect(ctx, lx, 39, 1, 6, '#2e2219');
+    px(ctx, lx, 38, '#ffe099');
+  }
+
+  // Subtle bronze archival inner border
+  rect(ctx, 0, 0, 128, 2, '#5e3c20');
+  rect(ctx, 0, 54, 128, 2, '#5e3c20');
+  rect(ctx, 0, 0, 2, 56, '#5e3c20');
+  rect(ctx, 126, 0, 2, 56, '#5e3c20');
+
+  return finalizePixelTexture(canvas, tracker, 1, 1, { clamp: true });
+}
+
 export function createBarclayScrollRugTexture(tracker: ResourceTracker) {
   const { canvas, ctx } = createPixelCanvas(64, 64);
   ditherRect(ctx, 0, 0, 64, 64, '#d9d0be', '#cbbfa9', 0.42);

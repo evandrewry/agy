@@ -1613,19 +1613,47 @@ describe('WorldArchitecture', () => {
             ).toBeDefined();
           }
 
-          // All bronze filigree elevator doors must sit inside the hidden left Rosso Alicante hallway
+          // 6 bronze filigree elevator doors total:
+          // - 3 low-rise (floors 1–30) on the NORTH wall of the main elevator hall (local z = -5.82)
+          // - 3 high-rise (floors 31–58) on the WEST wall of the perpendicular offshoot (local x = -10.25)
           const elevatorDoors = (lobbyBp.parts ?? []).filter(
             (p) => p.material === 'barclayFiligreeElevator',
           );
-          expect(elevatorDoors.length).toBe(4);
-          for (const door of elevatorDoors) {
-            const [dx, , dz] = door.pos ?? [0, 0, 0];
-            expect(dx).toBeLessThan(-9.5);
-            expect(dz).toBeGreaterThan(-10.6);
-            expect(dz).toBeLessThan(-5.6);
+          expect(elevatorDoors.length).toBe(6);
+          const lowRiseDoors = elevatorDoors.filter(
+            (p) => Math.abs((p.pos?.[2] ?? 0) - -5.82) < 0.05,
+          );
+          const highRiseDoors = elevatorDoors.filter(
+            (p) => Math.abs((p.pos?.[0] ?? 0) - -10.25) < 0.05,
+          );
+          expect(lowRiseDoors.length).toBe(3);
+          expect(highRiseDoors.length).toBe(3);
+          for (const door of lowRiseDoors) {
+            expect(door.pos?.[0]).toBeLessThan(-9.0);
+          }
+          for (const door of highRiseDoors) {
+            expect(door.pos?.[2]).toBeLessThan(-11.5);
+            expect(door.pos?.[2]).toBeGreaterThan(-18.5);
           }
 
-          // Clear corridor sightline west into the hidden elevator hall, hitting the far-left end wall
+          // Archival mural depicting 10 Barclay Tower in old Manhattan sits on the east wall of the offshoot
+          const mural = (lobbyBp.parts ?? []).find(
+            (p) => p.kind === 'plane' && p.material === 'barclayOldManhattanMural',
+          );
+          expect(mural).toBeDefined();
+          expect(mural!.pos?.[0]).toBeLessThan(-14.0);
+          expect(mural!.pos?.[2]).toBeCloseTo(-15.05, 1);
+
+          // Bench opposite the middle high-rise elevator on the east side
+          const benchHit = levelPhysics.castRay(
+            { x: -13.95, y: 2.0, z: -15.05 },
+            { x: 0, y: -1, z: 0 },
+            3.0,
+          );
+          expect(benchHit).not.toBeNull();
+          expect(2.0 - benchHit!.distance).toBeGreaterThan(0.45);
+
+          // Clear corridor sightline west into the hidden elevator hall, hitting the far-east end wall
           const hallClearRay = levelPhysics.castRay(
             { x: 0, y: 1.0, z: -8.1 },
             { x: -1, y: 0, z: 0 },
@@ -1642,10 +1670,30 @@ describe('WorldArchitecture', () => {
           expect(hallEndWallHit!.distance).toBeGreaterThan(17.2);
           expect(hallEndWallHit!.distance).toBeLessThan(18.4);
 
-          // Solid floor throughout the hidden left hallway
-          for (const fx of [-9.5, -13.1, -16.0]) {
+          // Clear perpendicular sightline south from middle low-rise elevator (-12.4, -8.1) into high-rise offshoot
+          expect(
+            levelPhysics.castRay({ x: -12.4, y: 1.0, z: -8.1 }, { x: 0, y: 0, z: -1 }, 10.0),
+          ).toBeNull();
+          const offshootEndWallHit = levelPhysics.castRay(
+            { x: -12.4, y: 1.0, z: -8.1 },
+            { x: 0, y: 0, z: -1 },
+            14.0,
+          );
+          expect(offshootEndWallHit).not.toBeNull();
+          expect(offshootEndWallHit!.distance).toBeGreaterThan(10.5);
+          expect(offshootEndWallHit!.distance).toBeLessThan(11.4);
+
+          // Solid floor throughout the hidden main elevator hall and high-rise offshoot
+          for (const [fx, fz] of [
+            [-9.5, -8.1],
+            [-12.4, -8.1],
+            [-16.0, -8.1],
+            [-12.4, -12.6],
+            [-12.4, -15.05],
+            [-12.4, -17.5],
+          ] as const) {
             const hallFloorHit = levelPhysics.castRay(
-              { x: fx, y: 2.0, z: -8.1 },
+              { x: fx, y: 2.0, z: fz },
               { x: 0, y: -1, z: 0 },
               4.0,
             );
@@ -1653,12 +1701,15 @@ describe('WorldArchitecture', () => {
             expect(2.0 - hallFloorHit!.distance).toBeCloseTo(0, 1);
           }
 
-          // Enclosing north & south corridor walls
+          // Enclosing north wall (main hall) + west/east walls (perpendicular offshoot)
           expect(
-            levelPhysics.castRay({ x: -13.1, y: 1.0, z: -8.1 }, { x: 0, y: 0, z: -1 }, 3.0),
+            levelPhysics.castRay({ x: -12.4, y: 1.0, z: -8.1 }, { x: 0, y: 0, z: 1 }, 3.0),
           ).not.toBeNull();
           expect(
-            levelPhysics.castRay({ x: -13.1, y: 1.0, z: -8.1 }, { x: 0, y: 0, z: 1 }, 3.0),
+            levelPhysics.castRay({ x: -12.4, y: 1.0, z: -15.05 }, { x: 1, y: 0, z: 0 }, 3.0),
+          ).not.toBeNull();
+          expect(
+            levelPhysics.castRay({ x: -12.4, y: 1.0, z: -15.05 }, { x: -1, y: 0, z: 0 }, 3.0),
           ).not.toBeNull();
         }
 
@@ -1974,6 +2025,13 @@ describe('WorldArchitecture', () => {
       playerPos.x = -9.0;
       playerPos.y = 1.15;
       playerPos.z = 20.0;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
+      // Perpendicular high-rise elevator offshoot extends south (+Z) through split rear podium & Vesey infill ground floor
+      expect(physics.castRay({ x: 12.4, y: 1.2, z: 34.35 }, { x: 0, y: 0, z: 1 }, 10.0)).toBeNull();
+      playerPos.x = 12.4;
+      playerPos.y = 1.15;
+      playerPos.z = 41.3;
       streaming.fixedUpdate(1 / 60, ctx, false);
       expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
 

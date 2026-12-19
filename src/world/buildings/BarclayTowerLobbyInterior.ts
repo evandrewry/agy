@@ -514,39 +514,93 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
   );
 
   // HIDDEN LEFT ROSSO ALICANTE ELEVATOR HALLWAY (x = -18.0..-6.8, z = -10.65..-5.55)
+  // + PERPENDICULAR HIGH-RISE OFFSHOOT (x = -14.8..-10.0, z = -19.25..-10.65)
   // Screened behind west foyer wall x = -6.8 so zero elevator doors are visible from entrance
   parts.push(
-    // North & south hallway Rosso Alicante walls + far-left end wall
-    box([11.4, 4.8, 0.5], 'barclayRossoAlicante', {
-      pos: [-12.5, 2.4, -10.65],
+    // Perpendicular offshoot Rosso Alicante floor slab
+    box([5.2, 0.5, 8.8], 'barclayRossoFloor', {
+      pos: [-12.4, -0.25, -14.95],
       receiveShadow: true,
     }),
+    // Main elevator hall north wall (local z = -5.55 -> world north) & east end wall (local x = -18.05)
     box([11.4, 4.8, 0.5], 'barclayRossoAlicante', {
       pos: [-12.5, 2.4, -5.55],
       receiveShadow: true,
     }),
     box([0.5, 4.8, 5.6], 'barclayRossoAlicante', { pos: [-18.05, 2.4, -8.1], receiveShadow: true }),
-    // Dark granite baseboards, bronze chair-rail & crown trim along corridor
-    box([11.2, 0.42, 0.16], 'barclayPlinth', { pos: [-12.4, 0.21, -10.38] }),
-    box([11.2, 0.42, 0.16], 'barclayPlinth', { pos: [-12.4, 0.21, -5.82] }),
+    // Main elevator hall south wall split around perpendicular offshoot archway (x in [-14.4, -10.4])
+    box([3.65, 4.8, 0.5], 'barclayRossoAlicante', {
+      pos: [-16.225, 2.4, -10.65],
+      receiveShadow: true,
+    }),
+    box([3.6, 4.8, 0.5], 'barclayRossoAlicante', {
+      pos: [-8.6, 2.4, -10.65],
+      receiveShadow: true,
+    }),
+    box([4.0, 0.65, 0.5], 'barclayRossoAlicante', {
+      pos: [-12.4, 4.475, -10.65],
+      receiveShadow: true,
+    }),
+    // Statuary bronze archway casing framing the perpendicular high-rise offshoot
+    box([0.2, 4.28, 0.66], 'barclayBrass', { pos: [-14.42, 2.14, -10.65] }),
+    box([0.2, 4.28, 0.66], 'barclayBrass', { pos: [-10.38, 2.14, -10.65] }),
+    box([4.24, 0.22, 0.7], 'barclayBrass', { pos: [-12.4, 4.24, -10.65] }),
+    // Dark granite baseboards, bronze chair-rail & crown trim (split around the 3 north low-rise elevator doors)
+    box([3.55, 0.42, 0.16], 'barclayPlinth', { pos: [-16.2, 0.21, -10.38] }),
+    box([3.55, 0.42, 0.16], 'barclayPlinth', { pos: [-8.6, 0.21, -10.38] }),
+    box([1.67, 0.42, 0.16], 'barclayPlinth', { pos: [-17.165, 0.21, -5.82] }),
+    box([0.54, 0.42, 0.16], 'barclayPlinth', { pos: [-13.8, 0.21, -5.82] }),
+    box([0.54, 0.42, 0.16], 'barclayPlinth', { pos: [-11.0, 0.21, -5.82] }),
+    box([1.67, 0.42, 0.16], 'barclayPlinth', { pos: [-7.635, 0.21, -5.82] }),
     box([0.16, 0.42, 5.0], 'barclayPlinth', { pos: [-17.78, 0.21, -8.1] }),
-    box([11.2, 0.12, 0.14], 'barclayBrass', { pos: [-12.4, 1.05, -10.38] }),
-    box([11.2, 0.12, 0.14], 'barclayBrass', { pos: [-12.4, 1.05, -5.82] }),
+    box([3.55, 0.12, 0.14], 'barclayBrass', { pos: [-16.2, 1.05, -10.38] }),
+    box([3.55, 0.12, 0.14], 'barclayBrass', { pos: [-8.6, 1.05, -10.38] }),
+    box([1.67, 0.12, 0.14], 'barclayBrass', { pos: [-17.165, 1.05, -5.82] }),
+    box([0.54, 0.12, 0.14], 'barclayBrass', { pos: [-13.8, 1.05, -5.82] }),
+    box([0.54, 0.12, 0.14], 'barclayBrass', { pos: [-11.0, 1.05, -5.82] }),
+    box([1.67, 0.12, 0.14], 'barclayBrass', { pos: [-7.635, 1.05, -5.82] }),
     box([11.2, 0.18, 0.22], 'barclayBrass', { pos: [-12.4, 4.46, -10.36] }),
     box([11.2, 0.18, 0.22], 'barclayBrass', { pos: [-12.4, 4.46, -5.84] }),
-    // Coffered lower plaster ceiling (y = 4.65) + recessed cove light strips
+    // Coffered lower plaster ceiling (y = 4.65) + recessed cove light strips in main elevator hall
     box([11.6, 0.35, 5.6], 'barclayVaultPlaster', { pos: [-12.4, 4.65, -8.1], castShadow: false }),
     box([10.8, 0.12, 0.18], 'barclayLanternGlow', {
       pos: [-12.4, 4.46, -10.12],
       castShadow: false,
     }),
     box([10.8, 0.12, 0.18], 'barclayLanternGlow', { pos: [-12.4, 4.46, -6.08], castShadow: false }),
-    // 2 frosted alabaster ceiling fixtures centered between opposing elevator pairs
-    box([1.1, 0.18, 1.1], 'barclayAlabasterGlow', { pos: [-11.2, 4.4, -8.1] }),
-    box([1.28, 0.08, 1.28], 'barclayBrass', { pos: [-11.2, 4.48, -8.1] }),
-    box([1.1, 0.18, 1.1], 'barclayAlabasterGlow', { pos: [-15.0, 4.4, -8.1] }),
-    box([1.28, 0.08, 1.28], 'barclayBrass', { pos: [-15.0, 4.48, -8.1] }),
-    // Far-left end-wall framed plaque & Tamo wood console table with alabaster lamp
+    // 2 frosted alabaster ceiling fixtures in main elevator hall
+    box([1.1, 0.18, 1.1], 'barclayAlabasterGlow', { pos: [-10.4, 4.4, -8.1] }),
+    box([1.28, 0.08, 1.28], 'barclayBrass', { pos: [-10.4, 4.48, -8.1] }),
+    box([1.1, 0.18, 1.1], 'barclayAlabasterGlow', { pos: [-14.4, 4.4, -8.1] }),
+    box([1.28, 0.08, 1.28], 'barclayBrass', { pos: [-14.4, 4.48, -8.1] }),
+    // Directional signage: north low-rise bank (1-30) & south high-rise offshoot archway (31-58)
+    plane(
+      3.4,
+      0.52,
+      {
+        sign: {
+          label: 'FLOORS 1–30',
+          bg: '#2a1410',
+          fg: '#f2d9a0',
+          subtitle: 'LOW-RISE ELEVATORS',
+        },
+      },
+      { pos: [-12.4, 3.88, -5.84], rot: [0, Math.PI, 0] },
+    ),
+    plane(
+      3.4,
+      0.52,
+      {
+        sign: {
+          label: 'FLOORS 31–58',
+          bg: '#2a1410',
+          fg: '#f2d9a0',
+          subtitle: 'HIGH-RISE ELEVATORS',
+        },
+      },
+      { pos: [-12.4, 3.86, -10.32] },
+    ),
+    // Far-east end-wall framed plaque & Tamo wood console table with alabaster lamp
     box([0.1, 0.9, 2.55], 'barclayBrass', { pos: [-17.76, 2.95, -8.1] }),
     plane(
       2.35,
@@ -568,38 +622,159 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     cylinder(0.16, 0.2, 0.22, 6, 'barclayAlabasterGlow', { pos: [-17.35, 1.32, -8.1] }),
   );
   colliders.push(
-    collider([-12.5, 2.4, -10.65], [5.7, 2.4, 0.28]),
+    collider([-12.4, -0.25, -14.95], [2.6, 0.25, 4.4]),
     collider([-12.5, 2.4, -5.55], [5.7, 2.4, 0.28]),
+    collider([-16.225, 2.4, -10.65], [1.85, 2.4, 0.28]),
+    collider([-8.6, 2.4, -10.65], [1.8, 2.4, 0.28]),
     collider([-18.05, 2.4, -8.1], [0.28, 2.4, 2.8]),
     collider([-17.35, 0.46, -8.1], [0.35, 0.46, 1.08]),
   );
 
-  // 4 high-speed passenger elevators: 2 opposing pairs on north (z=-10.38) & south (z=-5.82) corridor walls
-  for (const ex of [-11.2, -15.0]) {
-    for (const [doorZ, dir] of [
-      [-10.38, 1],
-      [-5.82, -1],
-    ] as const) {
-      parts.push(
-        box([1.85, 2.75, 0.12], 'barclayFiligreeElevator', { pos: [ex, 1.38, doorZ] }),
-        box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex - 1.02, 1.48, doorZ + dir * 0.06] }),
-        box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex + 1.02, 1.48, doorZ + dir * 0.06] }),
-        box([2.26, 0.24, 0.26], 'barclayBrass', { pos: [ex, 2.95, doorZ + dir * 0.06] }),
-        // Red LED "L" floor indicator plaque above each elevator door
-        box([0.48, 0.34, 0.12], 'castIron', { pos: [ex, 3.35, doorZ + dir * 0.06] }),
-        box([0.22, 0.18, 0.14], 'cutCrimsonNeon', { pos: [ex, 3.35, doorZ + dir * 0.1] }),
-      );
-    }
-  }
-  // Brass call-button stanchion plates centered between each opposing elevator pair
-  for (const [cz, dir] of [
-    [-10.36, 1],
-    [-5.84, -1],
-  ] as const) {
+  // 3 lower-floor passenger elevators (floors 1–30) on the NORTH wall (local z = -5.82, facing south)
+  // Middle elevator centered at local x = -12.4 directly opposite the perpendicular high-rise offshoot
+  for (const ex of [-9.6, -12.4, -15.2]) {
     parts.push(
-      box([0.22, 0.42, 0.08], 'barclayBrass', { pos: [-13.1, 1.25, cz] }),
-      box([0.08, 0.08, 0.09], 'cutCrimsonNeon', { pos: [-13.1, 1.33, cz + dir * 0.02] }),
-      box([0.08, 0.08, 0.09], 'barclayAlabasterGlow', { pos: [-13.1, 1.17, cz + dir * 0.02] }),
+      box([1.85, 2.75, 0.12], 'barclayFiligreeElevator', { pos: [ex, 1.38, -5.82] }),
+      box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex - 1.02, 1.48, -5.88] }),
+      box([0.22, 2.95, 0.24], 'barclayBrass', { pos: [ex + 1.02, 1.48, -5.88] }),
+      box([2.26, 0.24, 0.26], 'barclayBrass', { pos: [ex, 2.95, -5.88] }),
+      // Red LED "L" floor indicator plaque above each door
+      box([0.48, 0.34, 0.12], 'castIron', { pos: [ex, 3.35, -5.88] }),
+      box([0.22, 0.18, 0.14], 'cutCrimsonNeon', { pos: [ex, 3.35, -5.92] }),
+    );
+  }
+  // Brass call-button stanchion plates between adjacent low-rise elevator doors
+  for (const cx of [-11.0, -13.8]) {
+    parts.push(
+      box([0.22, 0.42, 0.08], 'barclayBrass', { pos: [cx, 1.25, -5.84] }),
+      box([0.08, 0.08, 0.09], 'cutCrimsonNeon', { pos: [cx, 1.33, -5.86] }),
+      box([0.08, 0.08, 0.09], 'barclayAlabasterGlow', { pos: [cx, 1.17, -5.86] }),
+    );
+  }
+
+  // PERPENDICULAR HIGH-RISE ELEVATOR OFFSHOOT (local x = -14.8..-10.0, z = -19.25..-10.65)
+  // West wall (local x = -10.0): 3 high-rise elevators servicing floors 31–58
+  // East wall (local x = -14.8): bench + large archival mural depicting 10 Barclay Tower in old Manhattan
+  parts.push(
+    // Offshoot west, east & south end Rosso Alicante walls
+    box([0.5, 4.8, 8.8], 'barclayRossoAlicante', {
+      pos: [-10.0, 2.4, -14.95],
+      receiveShadow: true,
+    }),
+    box([0.5, 4.8, 8.8], 'barclayRossoAlicante', {
+      pos: [-14.8, 2.4, -14.95],
+      receiveShadow: true,
+    }),
+    box([5.3, 4.8, 0.5], 'barclayRossoAlicante', {
+      pos: [-12.4, 2.4, -19.25],
+      receiveShadow: true,
+    }),
+    // Dark granite baseboards, bronze chair-rail & crown trim inside offshoot (split around the 3 west high-rise doors)
+    box([0.16, 0.42, 0.72], 'barclayPlinth', { pos: [-10.28, 0.21, -11.11] }),
+    box([0.16, 0.42, 0.19], 'barclayPlinth', { pos: [-10.28, 0.21, -13.825] }),
+    box([0.16, 0.42, 0.19], 'barclayPlinth', { pos: [-10.28, 0.21, -16.275] }),
+    box([0.16, 0.42, 0.52], 'barclayPlinth', { pos: [-10.28, 0.21, -18.89] }),
+    box([0.16, 0.42, 8.4], 'barclayPlinth', { pos: [-14.52, 0.21, -14.95] }),
+    box([4.4, 0.42, 0.16], 'barclayPlinth', { pos: [-12.4, 0.21, -18.98] }),
+    box([0.14, 0.12, 0.72], 'barclayBrass', { pos: [-10.28, 1.05, -11.11] }),
+    box([0.14, 0.12, 0.19], 'barclayBrass', { pos: [-10.28, 1.05, -13.825] }),
+    box([0.14, 0.12, 0.19], 'barclayBrass', { pos: [-10.28, 1.05, -16.275] }),
+    box([0.14, 0.12, 0.52], 'barclayBrass', { pos: [-10.28, 1.05, -18.89] }),
+    box([0.14, 0.12, 8.4], 'barclayBrass', { pos: [-14.52, 1.05, -14.95] }),
+    box([4.4, 0.12, 0.14], 'barclayBrass', { pos: [-12.4, 1.05, -18.98] }),
+    box([0.22, 0.18, 8.4], 'barclayBrass', { pos: [-10.3, 4.46, -14.95] }),
+    box([0.22, 0.18, 8.4], 'barclayBrass', { pos: [-14.5, 4.46, -14.95] }),
+    // Lower plaster ceiling + recessed cove strips + 2 alabaster fixtures
+    box([5.4, 0.35, 9.0], 'barclayVaultPlaster', {
+      pos: [-12.4, 4.65, -14.95],
+      castShadow: false,
+    }),
+    box([0.18, 0.12, 8.0], 'barclayLanternGlow', {
+      pos: [-10.52, 4.46, -14.95],
+      castShadow: false,
+    }),
+    box([0.18, 0.12, 8.0], 'barclayLanternGlow', {
+      pos: [-14.28, 4.46, -14.95],
+      castShadow: false,
+    }),
+    box([1.05, 0.18, 1.05], 'barclayAlabasterGlow', { pos: [-12.4, 4.4, -13.1] }),
+    box([1.22, 0.08, 1.22], 'barclayBrass', { pos: [-12.4, 4.48, -13.1] }),
+    box([1.05, 0.18, 1.05], 'barclayAlabasterGlow', { pos: [-12.4, 4.4, -17.0] }),
+    box([1.22, 0.08, 1.22], 'barclayBrass', { pos: [-12.4, 4.48, -17.0] }),
+    // High-rise signage above the 3 west-wall elevators
+    plane(
+      3.4,
+      0.52,
+      {
+        sign: {
+          label: 'FLOORS 31–58',
+          bg: '#2a1410',
+          fg: '#f2d9a0',
+          subtitle: 'HIGH-RISE ELEVATORS',
+        },
+      },
+      { pos: [-10.3, 3.86, -15.05], rot: [0, -Math.PI * 0.5, 0] },
+    ),
+    // South end-wall residential tower plaque
+    box([2.55, 0.88, 0.1], 'barclayBrass', { pos: [-12.4, 2.6, -18.96] }),
+    plane(
+      2.35,
+      0.7,
+      {
+        sign: {
+          label: 'TOWER RESIDENCES',
+          bg: '#2a1410',
+          fg: '#f2d9a0',
+          subtitle: 'FLOORS 31–58',
+        },
+      },
+      { pos: [-12.4, 2.6, -18.9] },
+    ),
+    // EAST WALL (local x = -14.8, facing west toward high-rise elevators): large 10 Barclay in Old Manhattan mural
+    box([0.12, 2.62, 5.84], 'barclayBrass', { pos: [-14.52, 2.68, -15.05] }),
+    plane(5.6, 2.4, 'barclayOldManhattanMural', {
+      pos: [-14.44, 2.68, -15.05],
+      rot: [0, Math.PI * 0.5, 0],
+    }),
+    // Paired bronze/alabaster sconces flanking the Old Manhattan mural
+    box([0.14, 0.52, 0.16], 'barclayBrass', { pos: [-14.48, 2.48, -11.75] }),
+    cylinder(0.16, 0.11, 0.34, 8, 'barclayAlabasterGlow', { pos: [-14.38, 2.74, -11.75] }),
+    box([0.14, 0.52, 0.16], 'barclayBrass', { pos: [-14.48, 2.48, -18.35] }),
+    cylinder(0.16, 0.11, 0.34, 8, 'barclayAlabasterGlow', { pos: [-14.38, 2.74, -18.35] }),
+    // Plush curved-arm ochre velvet & Tamo wood bench centered beneath the mural opposite the high-rise elevators
+    box([0.78, 0.44, 2.8], 'barclayOchreVelvet', { pos: [-13.95, 0.32, -15.05] }),
+    box([0.72, 0.16, 2.72], 'barclayTamoWood', { pos: [-13.95, 0.08, -15.05] }),
+    box([0.78, 0.62, 0.18], 'barclayOchreVelvet', { pos: [-13.95, 0.44, -13.63] }),
+    box([0.78, 0.62, 0.18], 'barclayOchreVelvet', { pos: [-13.95, 0.44, -16.47] }),
+  );
+  colliders.push(
+    collider([-10.0, 2.4, -14.95], [0.28, 2.4, 4.4]),
+    collider([-14.8, 2.4, -14.95], [0.28, 2.4, 4.4]),
+    collider([-12.4, 2.4, -19.25], [2.6, 2.4, 0.28]),
+    collider([-13.95, 0.3, -15.05], [0.42, 0.3, 1.48]),
+  );
+
+  // 3 high-rise passenger elevators (floors 31–58) on the WEST wall of the offshoot (local x = -10.25, facing east)
+  for (const ez of [-12.6, -15.05, -17.5]) {
+    parts.push(
+      box([1.85, 2.75, 0.12], 'barclayFiligreeElevator', {
+        pos: [-10.25, 1.38, ez],
+        rot: [0, -Math.PI * 0.5, 0],
+      }),
+      box([0.24, 2.95, 0.22], 'barclayBrass', { pos: [-10.31, 1.48, ez - 1.02] }),
+      box([0.24, 2.95, 0.22], 'barclayBrass', { pos: [-10.31, 1.48, ez + 1.02] }),
+      box([0.26, 0.24, 2.26], 'barclayBrass', { pos: [-10.31, 2.95, ez] }),
+      // Red LED "L" floor indicator plaque above each high-rise door
+      box([0.12, 0.34, 0.48], 'castIron', { pos: [-10.31, 3.35, ez] }),
+      box([0.14, 0.18, 0.22], 'cutCrimsonNeon', { pos: [-10.35, 3.35, ez] }),
+    );
+  }
+  // Brass call-button stanchion plates centered in the piers between adjacent high-rise elevator doors
+  for (const cz of [-13.825, -16.275]) {
+    parts.push(
+      box([0.08, 0.42, 0.14], 'barclayBrass', { pos: [-10.27, 1.25, cz] }),
+      box([0.09, 0.08, 0.07], 'cutCrimsonNeon', { pos: [-10.29, 1.33, cz] }),
+      box([0.09, 0.08, 0.07], 'barclayAlabasterGlow', { pos: [-10.29, 1.17, cz] }),
     );
   }
 
@@ -634,8 +809,9 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
       pointLight([9.0, 5.2, 6.8], 0xffe0b0, 11, 18, 1.75),
       pointLight([9.0, 4.8, 0.2], 0xffd89c, 10, 16, 1.8),
       pointLight([0, 4.8, -8.0], 0xffcf94, 12, 18, 1.75),
-      pointLight([-11.2, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
-      pointLight([-15.2, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
+      pointLight([-10.4, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
+      pointLight([-14.4, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
+      pointLight([-12.4, 3.85, -15.05], 0xffd699, 12, 18, 1.7),
     ],
     halos: [
       halo([-3.5, 2.55, 10.4], [1.4, 1.1], 0xffd58a, 0.34),
@@ -647,8 +823,12 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
       halo([0, 5.3, -8.0], [2.4, 1.6], 0xffe0b0, 0.26),
       halo([-3.6, 3.05, -11.58], [1.0, 0.9], 0xffd89c, 0.28),
       halo([3.6, 3.05, -11.58], [1.0, 0.9], 0xffd89c, 0.28),
-      halo([-11.2, 4.35, -8.1], [1.8, 1.2], 0xffe0b0, 0.24),
-      halo([-15.2, 4.35, -8.1], [1.8, 1.2], 0xffe0b0, 0.24),
+      halo([-10.4, 4.35, -8.1], [1.8, 1.2], 0xffe0b0, 0.24),
+      halo([-14.4, 4.35, -8.1], [1.8, 1.2], 0xffe0b0, 0.24),
+      halo([-12.4, 4.35, -13.1], [1.8, 1.2], 0xffe0b0, 0.24),
+      halo([-12.4, 4.35, -17.0], [1.8, 1.2], 0xffe0b0, 0.24),
+      halo([-14.32, 2.74, -11.75], [0.9, 0.8], 0xffd89c, 0.24),
+      halo([-14.32, 2.74, -18.35], [0.9, 0.8], 0xffd89c, 0.24),
     ],
     children,
   };

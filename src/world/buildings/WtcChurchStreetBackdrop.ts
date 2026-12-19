@@ -24,10 +24,23 @@ export function createWtcChurchStreetBackdropBlueprint(): Blueprint {
   const streetLamp = createStreetLampBlueprint();
   const oliveTree = createRetroTreeBlueprint('olive');
 
-  // 1. Barclay-Vesey south infill (trimmed behind 10 Barclay & cleared for St. Peter's nave), Vesey St & Fulton St
+  // 1. Barclay-Vesey south infill (hollowed at y=0..5.2, x=9.4..15.4 for 10 Barclay high-rise elevator offshoot), Vesey St & Fulton St
   parts.push(
-    box([38.0, 30.0, 6.9], 'parkRowBeauxArts', {
-      pos: [-0.2, 15.0, 42.25],
+    // West ground-floor infill (x = -19.2..+9.4, y = 0..5.2)
+    box([28.6, 5.2, 6.9], 'parkRowBeauxArts', {
+      pos: [-4.9, 2.6, 42.25],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // East ground-floor infill (x = +15.4..+18.8, y = 0..5.2)
+    box([3.4, 5.2, 6.9], 'parkRowBeauxArts', {
+      pos: [17.1, 2.6, 42.25],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Upper infill facade spanning full width (x = -19.2..+18.8, y = 5.2..30.0)
+    box([38.0, 24.8, 6.9], 'parkRowBeauxArts', {
+      pos: [-0.2, 17.6, 42.25],
       castShadow: true,
       receiveShadow: true,
     }),
@@ -53,7 +66,9 @@ export function createWtcChurchStreetBackdropBlueprint(): Blueprint {
     }),
   );
   colliders.push(
-    collider([-0.2, 15.0, 42.25], [19.6, 15.0, 3.55]),
+    collider([-5.2, 2.6, 42.25], [14.6, 2.6, 3.55]),
+    collider([17.4, 2.6, 42.25], [2.0, 2.6, 3.55]),
+    collider([-0.2, 17.6, 42.25], [19.6, 12.4, 3.55]),
     collider([-0.25, 0.075, 47.0], [46.0, 0.075, 1.0]),
     collider([-0.25, 0.075, 57.0], [46.0, 0.075, 1.0]),
     collider([-0.25, 0.075, 91.5], [46.0, 0.075, 1.0]),

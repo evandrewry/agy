@@ -181,18 +181,56 @@ export function createBarclayTowerBlueprint(): Blueprint {
       receiveShadow: true,
     }),
     box([0.9, 1.24, 7.9], 'barclayPlinth', { pos: [18.6, 0.78, 34.9] }),
-    // Rear enclosure wall spanning full podium width including the east elevator hall pocket
-    box([32.4, 8.8, 0.4], 'barclayLimestone', {
-      pos: [2.8, 4.4, 38.6],
+    // Rear enclosure wall split around the perpendicular high-rise elevator offshoot (worldX = 10.2..14.6)
+    box([23.6, 8.8, 0.4], 'barclayLimestone', {
+      pos: [-1.6, 4.4, 38.6],
       castShadow: true,
       receiveShadow: true,
     }),
+    box([4.4, 8.8, 0.4], 'barclayLimestone', {
+      pos: [16.8, 4.4, 38.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([4.4, 3.6, 0.4], 'barclayLimestone', {
+      pos: [12.4, 7.0, 38.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Rear limestone annex enclosing the high-rise elevator offshoot (worldX = 9.6..15.2, worldZ = 38.6..45.75)
+    box([0.5, 5.2, 7.2], 'barclayLimestone', {
+      pos: [9.65, 2.6, 42.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.5, 5.2, 7.2], 'barclayLimestone', {
+      pos: [15.15, 2.6, 42.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([6.0, 5.2, 0.26], 'barclayLimestone', {
+      pos: [12.4, 2.6, 45.72],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([6.0, 0.4, 7.4], 'barclayLimestone', {
+      pos: [12.4, 5.1, 42.15],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.6, 1.1, 7.3], 'barclayPlinth', { pos: [9.65, 0.55, 42.2] }),
+    box([0.6, 1.1, 7.3], 'barclayPlinth', { pos: [15.15, 0.55, 42.2] }),
+    box([6.1, 1.1, 0.3], 'barclayPlinth', { pos: [12.4, 0.55, 45.72] }),
   );
   colliders.push(
     collider([-16.1, 4.4, 24.5], [2.95, 4.4, 14.35]),
     collider([16.1, 4.4, 20.6], [2.95, 4.4, 10.45]),
     collider([18.6, 4.4, 34.9], [0.45, 4.4, 3.95]),
-    collider([2.8, 4.4, 38.6], [16.2, 4.4, 0.45]),
+    collider([-1.6, 4.4, 38.6], [11.8, 4.4, 0.45]),
+    collider([16.8, 4.4, 38.6], [2.2, 4.4, 0.45]),
+    collider([9.65, 2.6, 42.2], [0.3, 2.6, 3.6]),
+    collider([15.15, 2.6, 42.2], [0.3, 2.6, 3.6]),
+    collider([12.4, 2.6, 45.72], [3.0, 2.6, 0.2]),
   );
 
   // 56-story tower shaft, bay columns, pilasters, miter corners & crown setbacks

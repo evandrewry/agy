@@ -4,6 +4,7 @@ import type { ResourceTracker } from '@/world/core/ResourceTracker';
 import {
   createAquamarinaFloorTexture,
   createBarclayFiligreeElevatorTexture,
+  createBarclayOldManhattanMuralTexture,
   createBarclayScrollRugTexture,
   createBronzeElevatorTexture,
   createBronzeMeshScreenTexture,
@@ -211,6 +212,17 @@ export function createInteriorMaterials(t: ResourceTracker) {
         metalness: 0.58,
         flatShading: true,
       }),
+    barclayOldManhattanMural: () => {
+      const map = createBarclayOldManhattanMuralTexture(t);
+      return new THREE.MeshStandardMaterial({
+        map,
+        emissive: 0x99784a,
+        emissiveMap: map,
+        emissiveIntensity: 0.34,
+        roughness: 0.62,
+        metalness: 0.04,
+      });
+    },
     barclayScrollRug: () =>
       new THREE.MeshStandardMaterial({
         map: createBarclayScrollRugTexture(t),

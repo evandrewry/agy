@@ -567,6 +567,46 @@ def main() -> int:
                             raise AssertionError(
                                 f'Expected 10-barclay-lobby deep in elevator hall, got {deep_level_id}'
                             )
+                        # Low-rise north wall bank (3 elevators, floors 1-30) looking north inside main elevator hall
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(12.4, 1.0, 34.4, 0.0, -0.04, 2.2)'
+                        )
+                        page.wait_for_timeout(350)
+                        (screenshots_dir / '31f-10-barclay-lowrise-bank.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Perpendicular high-rise offshoot (worldX=10.0..14.8, worldZ=36.9..47.3)
+                        # Looking south from middle low-rise elevator through bronze archway into high-rise offshoot
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(12.4, 1.0, 36.2, 3.14159, 0.02, 2.4)'
+                        )
+                        page.wait_for_timeout(350)
+                        (screenshots_dir / '31g-10-barclay-highrise-offshoot.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Inside offshoot looking east straight at bench & 10 Barclay in Old Manhattan mural
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(12.8, 1.0, 41.3, -1.5708, -0.06, 2.2)'
+                        )
+                        page.wait_for_timeout(400)
+                        mural_level_id = page.evaluate(
+                            '() => window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null'
+                        )
+                        if mural_level_id != '10-barclay-lobby':
+                            raise AssertionError(
+                                f'Expected 10-barclay-lobby inside high-rise offshoot, got {mural_level_id}'
+                            )
+                        (screenshots_dir / '31h-10-barclay-old-manhattan-mural.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Inside offshoot looking west at the 3 high-rise elevators (floors 31-58)
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(12.0, 1.0, 41.3, 1.5708, -0.06, 2.2)'
+                        )
+                        page.wait_for_timeout(350)
+                        (screenshots_dir / '31i-10-barclay-highrise-elevators.png').write_bytes(
+                            page.screenshot()
+                        )
                         # Left seating wing (world +X) looking out through huge east colonnade windows
                         page.evaluate(
                             '() => window.__GAME__?.teleportForQa(8.8, 1.0, 24.05, 0.15, -0.04, 3.6)'
