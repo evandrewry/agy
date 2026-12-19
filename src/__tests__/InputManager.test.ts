@@ -241,4 +241,74 @@ describe('InputManager', () => {
     input.pollGamepad(0.016);
     expect(connections).toEqual([pad.id, null]);
   });
+
+  it('toggles gamepad sprint with L3 while moving and clears it when movement stops', () => {
+    input = new InputManager();
+
+    // Moving forward + pressing L3 turns sprint toggle on.
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons({ 10: true }) }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(true);
+
+    // Holding L3 across another poll keeps sprint on without re-toggling.
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(true);
+
+    // Releasing L3 while still moving keeps sprint on.
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(true);
+
+    // Pressing L3 again while moving toggles sprint off.
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons({ 10: true }) }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(false);
+
+    // Release L3, toggle back on, release L3, then stop moving -> auto-clears sprint.
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons({ 10: true }) }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(true);
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(true);
+
+    mockGamepads(createMockGamepad({ axes: [0, 0, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(false);
+
+    // Resuming movement stays walking until L3 is pressed again.
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(false);
+
+    // Pressing L3 while stationary does not latch sprint on.
+    mockGamepads(createMockGamepad({ axes: [0, 0, 0, 0], buttons: makeButtons({ 10: true }) }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(false);
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(false);
+
+    // Disconnecting the gamepad clears toggled sprint cleanly.
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons({ 10: true }) }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(true);
+    mockGamepads(null);
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(false);
+
+    // clearAll() clears toggled sprint cleanly.
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons({ 10: true }) }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(true);
+    input.clearAll();
+    expect(input.isPressed('sprint')).toBe(false);
+    mockGamepads(createMockGamepad({ axes: [0, -1, 0, 0], buttons: makeButtons() }));
+    input.pollGamepad(0.016);
+    expect(input.isPressed('sprint')).toBe(false);
+  });
 });

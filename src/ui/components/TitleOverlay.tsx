@@ -21,7 +21,7 @@ const KEYBOARD_LEGEND: readonly { label: string; kbd: string }[] = [
 
 const GAMEPAD_LEGEND: readonly { label: string; kbd: string }[] = [
   { label: 'Move', kbd: 'Left Stick' },
-  { label: 'Sprint', kbd: 'RT / L3' },
+  { label: 'Sprint', kbd: 'L3 Toggle / RT' },
   { label: 'Jump', kbd: 'A / Cross' },
   { label: 'Look', kbd: 'Right Stick' },
   { label: 'Zoom', kbd: 'LB / RB' },

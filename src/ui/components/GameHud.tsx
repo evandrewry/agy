@@ -32,7 +32,7 @@ const KEYBOARD_HUD_HINTS: readonly { kbd: string; label: string }[] = [
 const GAMEPAD_HUD_HINTS: readonly { kbd: string; label: string }[] = [
   { kbd: 'L Stick', label: 'Move' },
   { kbd: 'R Stick', label: 'Look' },
-  { kbd: 'RT / L3', label: 'Sprint' },
+  { kbd: 'L3 / RT', label: 'Sprint (Toggle)' },
   { kbd: 'A', label: 'Jump' },
   { kbd: 'LB / RB', label: 'Zoom' },
   { kbd: 'Y', label: 'Hide Hints' },

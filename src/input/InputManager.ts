@@ -31,6 +31,7 @@ const UI_ONLY_ACTIONS = new Set<InputAction>([
 ]);
 
 const GAMEPAD_DEADZONE = 0.16;
+const GAMEPAD_MOVE_THRESHOLD = 0.05;
 const GAMEPAD_NAV_THRESHOLD = 0.55;
 const GAMEPAD_NAV_INITIAL_DELAY = 0.36;
 const GAMEPAD_NAV_REPEAT_INTERVAL = 0.14;
@@ -78,6 +79,7 @@ export class InputManager {
   private readonly uiNavHoldTimers = new Map<NavAction, number>();
   private gamepadRightX = 0;
   private gamepadRightY = 0;
+  private gamepadSprintToggled = false;
 
   private currentInputMode: InputMode = 'keyboard';
   private connectedGamepadName: string | null = null;
@@ -265,6 +267,7 @@ export class InputManager {
       this.prevGamepadButtons = [];
       this.gamepadRightX = 0;
       this.gamepadRightY = 0;
+      this.gamepadSprintToggled = false;
       this.uiNavHoldTimers.clear();
       this.updateConnectedGamepad(null);
       return;
@@ -278,10 +281,23 @@ export class InputManager {
     const justPressed = (idx: number, analogTrigger = false): boolean =>
       currDown(idx, analogTrigger) && !this.prevGamepadButtons[idx];
 
+    const rawLx = pad.axes[0] ?? 0;
+    const rawLy = pad.axes[1] ?? 0;
+    const moveStick = applyRadialDeadzone(rawLx, -rawLy);
+    const isMoving = Math.hypot(moveStick.x, moveStick.y) > GAMEPAD_MOVE_THRESHOLD;
+
+    if (!isMoving) {
+      this.gamepadSprintToggled = false;
+    } else if (justPressed(10)) {
+      this.gamepadSprintToggled = !this.gamepadSprintToggled;
+    }
+
     this.pressedGamepadActions.clear();
     if (currDown(0)) this.pressedGamepadActions.add('jump');
     if (currDown(2)) this.pressedGamepadActions.add('interact');
-    if (currDown(7, true) || currDown(10)) this.pressedGamepadActions.add('sprint');
+    if (currDown(7, true) || this.gamepadSprintToggled) {
+      this.pressedGamepadActions.add('sprint');
+    }
 
     if (justPressed(0)) {
       this.justPressedSimActions.add('jump');
@@ -311,10 +327,6 @@ export class InputManager {
         this.zoomDelta -= CAMERA_CONFIG.gamepadZoomSpeed * dt;
       }
     }
-
-    const rawLx = pad.axes[0] ?? 0;
-    const rawLy = pad.axes[1] ?? 0;
-    const moveStick = applyRadialDeadzone(rawLx, -rawLy);
 
     const rawRx = pad.axes[2] ?? 0;
     const rawRy = pad.axes[3] ?? 0;
@@ -479,6 +491,7 @@ export class InputManager {
     this.uiNavHoldTimers.clear();
     this.gamepadRightX = 0;
     this.gamepadRightY = 0;
+    this.gamepadSprintToggled = false;
     this.lookDeltaX = 0;
     this.lookDeltaY = 0;
     this.zoomDelta = 0;
@@ -710,6 +723,7 @@ export class InputManager {
       this.prevGamepadButtons = [];
       this.gamepadRightX = 0;
       this.gamepadRightY = 0;
+      this.gamepadSprintToggled = false;
       this.uiNavHoldTimers.clear();
       this.updateConnectedGamepad(null);
       return;
@@ -743,6 +757,9 @@ export class InputManager {
 
   private setInputMode(mode: InputMode): void {
     if (this.currentInputMode === mode) return;
+    if (mode !== 'gamepad') {
+      this.gamepadSprintToggled = false;
+    }
     this.currentInputMode = mode;
     for (const listener of [...this.inputModeListeners]) {
       listener(mode);
