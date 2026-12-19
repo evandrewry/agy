@@ -6,6 +6,7 @@ import {
   createAttLouverTexture,
   createBroadwayBeauxArtsTexture,
   createBrooklynBridgeGraniteTexture,
+  createBrooklynBridgeWoodDeckTexture,
   createCharcoalBrickLoftTexture,
   createCityHallBluestoneTexture,
   createCityHallFacadeTexture,
@@ -18,7 +19,10 @@ import {
   createJavitsFederalTexture,
   createJengaGlassFacadeTexture,
   createModernGlassTowerTexture,
+  createMunicipalArchCofferTexture,
+  createMunicipalArchReliefTexture,
   createMunicipalBuildingTexture,
+  createMunicipalSubwaySignTexture,
   createNycSubwayGreenTexture,
   createParkMurrayFacadeTexture,
   createParkRowArtDecoTexture,
@@ -250,8 +254,8 @@ export function createCivicEastMaterials(t: ResourceTracker) {
       new THREE.MeshStandardMaterial({
         map: createMunicipalBuildingTexture(t, 5, 16),
         emissive: 0xffce82,
-        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 10, 823, 4, 12),
-        emissiveIntensity: 0.56,
+        emissiveMap: createTowerWindowEmissiveTexture(t, 5, 16, 823, 4, 4),
+        emissiveIntensity: 0.42,
         roughness: 0.78,
         metalness: 0.06,
       }),
@@ -262,6 +266,39 @@ export function createCivicEastMaterials(t: ResourceTracker) {
         roughness: 0.78,
         flatShading: true,
       }),
+    brooklynBridgeWoodDeck: () =>
+      new THREE.MeshStandardMaterial({
+        map: createBrooklynBridgeWoodDeckTexture(t, 1, 2),
+        roughness: 0.84,
+        metalness: 0.04,
+      }),
+    municipalArchCoffer: () =>
+      new THREE.MeshStandardMaterial({
+        map: createMunicipalArchCofferTexture(t, 3, 2),
+        emissive: 0x5c4b2c,
+        emissiveIntensity: 0.16,
+        roughness: 0.72,
+        metalness: 0.08,
+        flatShading: true,
+      }),
+    municipalArchRelief: () =>
+      new THREE.MeshStandardMaterial({
+        map: createMunicipalArchReliefTexture(t, 2, 1),
+        roughness: 0.76,
+        metalness: 0.06,
+        flatShading: true,
+      }),
+    municipalSubwaySign: () => {
+      const map = createMunicipalSubwaySignTexture(t);
+      return new THREE.MeshStandardMaterial({
+        map,
+        emissive: 0x555c58,
+        emissiveMap: map,
+        emissiveIntensity: 0.38,
+        roughness: 0.36,
+        metalness: 0.25,
+      });
+    },
     javitsFederalFacade: () =>
       new THREE.MeshStandardMaterial({
         map: createJavitsFederalTexture(t, 6, 16),

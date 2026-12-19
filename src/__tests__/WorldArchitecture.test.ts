@@ -968,6 +968,7 @@ describe('WorldArchitecture', () => {
       .map((p) => (typeof p.material === 'string' ? null : p.material.sign.label))
       .filter((label): label is string => label !== null);
     expect(signLabels).toContain('BROOKLYN BRIDGE');
+    expect(parts.some((p) => p.material === 'brooklynBridgeWoodDeck')).toBe(true);
 
     raycaster.far = 10.0;
     raycaster.set(new THREE.Vector3(66.0, 2.0, -34.0), new THREE.Vector3(0, -1, 0));
@@ -1074,6 +1075,14 @@ describe('WorldArchitecture', () => {
     expect(cupolaHit).toBeDefined();
     expect(cupolaHit.distance).toBeGreaterThan(15.0);
     expect(cupolaHit.distance).toBeLessThan(18.5);
+
+    const civicParts: MeshPartSpec[] = [];
+    collectPartMaterials(createCivicCenterBackdropBlueprint(), civicParts);
+    expect(civicParts.some((p) => p.material === 'municipalArchCoffer')).toBe(true);
+    expect(civicParts.some((p) => p.material === 'municipalArchRelief')).toBe(true);
+    expect(
+      civicParts.filter((p) => p.kind === 'plane' && p.material === 'municipalSubwaySign').length,
+    ).toBeGreaterThanOrEqual(4);
 
     // 6. 290 Broadway (Ted Weiss Federal Building) at [95, 0, -247.9] (42m x 33m)
     raycaster.far = 40.0;

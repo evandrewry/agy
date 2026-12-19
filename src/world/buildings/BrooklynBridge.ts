@@ -90,14 +90,18 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
   // =========================================================================
   parts.push(
     // Touchdown granite plaza apron meeting Park Row & Centre St at (0, 0, 0)
-    box([18.0, 0.22, 26.0], 'cityHallBluestone', { pos: [6.0, 0.11, 0], receiveShadow: true }),
-    // Overhead green DOT Brooklyn Bridge entrance gantry portal over Park Row touchdown
-    box([0.85, 8.2, 0.85], 'darkMetal', { pos: [4.5, 4.1, -6.2] }),
-    box([0.85, 8.2, 0.85], 'darkMetal', { pos: [4.5, 4.1, 6.2] }),
-    box([1.0, 1.8, 13.4], 'darkMetal', { pos: [4.5, 7.6, 0] }),
+    box([20.0, 0.24, 26.8], 'cityHallBluestone', { pos: [6.0, 0.12, 0], receiveShadow: true }),
+    box([1.4, 0.36, 26.8], 'brooklynBridgeGranite', { pos: [-3.5, 0.18, 0] }),
+    // Overhead green DOT Brooklyn Bridge entrance gantry on flat apron before the slope starts
+    box([1.5, 1.3, 1.5], 'brooklynBridgeGranite', { pos: [1.6, 0.65, -7.2] }),
+    box([1.5, 1.3, 1.5], 'brooklynBridgeGranite', { pos: [1.6, 0.65, 7.2] }),
+    box([0.75, 7.8, 0.75], 'darkMetal', { pos: [1.6, 5.1, -7.2] }),
+    box([0.75, 7.8, 0.75], 'darkMetal', { pos: [1.6, 5.1, 7.2] }),
+    box([0.85, 2.0, 15.6], 'darkMetal', { pos: [1.6, 8.2, 0] }),
+    // Double-sided DOT signage (west Park Row face + east bridge face)
     plane(
-      9.4,
-      1.6,
+      11.2,
+      1.75,
       {
         sign: {
           label: 'BROOKLYN BRIDGE',
@@ -106,56 +110,141 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
           fg: '#f2f5f0',
         },
       },
-      { pos: [3.95, 7.6, 0], rot: [0, -Math.PI * 0.5, 0] },
+      { pos: [1.14, 8.2, 0], rot: [0, -Math.PI * 0.5, 0] },
+    ),
+    plane(
+      11.2,
+      1.75,
+      {
+        sign: {
+          label: 'BROOKLYN BRIDGE',
+          subtitle: 'TO CENTRE ST & PARK ROW',
+          bg: '#1b4a33',
+          fg: '#f2f5f0',
+        },
+      },
+      { pos: [2.06, 8.2, 0], rot: [0, Math.PI * 0.5, 0] },
     ),
   );
 
-  // Sloped pedestrian promenade & flanking vehicular approach ramps (lx = 0..70, y = 0.2 -> 14.5m)
-  const rampSegs = 7;
+  // Sloped pedestrian boardwalk promenade & flanking roadways (lx = 4..70, y = 0.25 -> 14.0m)
+  const rampStartX = 4.0;
+  const rampEndX = 70.0;
+  const rampSegs = 8;
   for (let i = 0; i < rampSegs; i += 1) {
-    const x0 = i * 10;
-    const x1 = x0 + 10;
-    const y0 = 0.25 + (i / rampSegs) * 14.0;
-    const y1 = 0.25 + ((i + 1) / rampSegs) * 14.0;
-    const len = Math.hypot(x1 - x0, y1 - y0);
-    const pitch = Math.atan2(y1 - y0, x1 - x0);
+    const x0 = rampStartX + (i / rampSegs) * (rampEndX - rampStartX);
+    const x1 = rampStartX + ((i + 1) / rampSegs) * (rampEndX - rampStartX);
+    const y0 = 0.25 + (i / rampSegs) * 13.75;
+    const y1 = 0.25 + ((i + 1) / rampSegs) * 13.75;
+    const segRun = x1 - x0;
+    const len = Math.hypot(segRun, y1 - y0);
+    const pitch = Math.atan2(y1 - y0, segRun);
     const mx = (x0 + x1) * 0.5;
     const my = (y0 + y1) * 0.5;
     parts.push(
-      box([len + 0.3, 1.2, 22.0], 'brooklynBridgeDeck', {
+      // Main vehicular roadway slab
+      box([len + 0.35, 1.2, 22.4], 'brooklynBridgeDeck', {
         pos: [mx, my, 0],
         rot: [0, 0, pitch],
         castShadow: true,
+        receiveShadow: true,
       }),
-      box([len + 0.3, 0.65, 5.4], 'parkRowLimestone', {
-        pos: [mx, my + 0.85, 0],
+      // Elevated central wooden boardwalk promenade
+      box([len + 0.35, 0.72, 5.4], 'brooklynBridgeWoodDeck', {
+        pos: [mx, my + 0.88, 0],
+        rot: [0, 0, pitch],
+        receiveShadow: true,
+      }),
+      // Flanking granite promenade curbs & steel pedestrian railings
+      box([len + 0.35, 0.9, 0.36], 'brooklynBridgeGranite', {
+        pos: [mx, my + 0.92, -2.85],
+        rot: [0, 0, pitch],
+      }),
+      box([len + 0.35, 0.9, 0.36], 'brooklynBridgeGranite', {
+        pos: [mx, my + 0.92, 2.85],
+        rot: [0, 0, pitch],
+      }),
+      box([len + 0.35, 0.14, 0.16], 'darkMetal', {
+        pos: [mx, my + 1.72, -2.85],
+        rot: [0, 0, pitch],
+      }),
+      box([len + 0.35, 0.14, 0.16], 'darkMetal', {
+        pos: [mx, my + 1.72, 2.85],
+        rot: [0, 0, pitch],
+      }),
+      // Outer granite parapet walls + steel guardrails eliminating floating-plank silhouette
+      box([len + 0.35, 1.35, 0.72], 'brooklynBridgeGranite', {
+        pos: [mx, my + 0.88, -10.95],
+        rot: [0, 0, pitch],
+        castShadow: true,
+      }),
+      box([len + 0.35, 1.35, 0.72], 'brooklynBridgeGranite', {
+        pos: [mx, my + 0.88, 10.95],
+        rot: [0, 0, pitch],
+        castShadow: true,
+      }),
+      box([len + 0.35, 0.16, 0.22], 'brooklynBridgeCable', {
+        pos: [mx, my + 1.88, -10.95],
+        rot: [0, 0, pitch],
+      }),
+      box([len + 0.35, 0.16, 0.22], 'brooklynBridgeCable', {
+        pos: [mx, my + 1.88, 10.95],
         rot: [0, 0, pitch],
       }),
     );
-    if (i >= 1) {
-      for (const pz of [-9.5, 9.5]) {
+
+    if (i < 4) {
+      // Lower approach: solid granite retaining abutment wall tucked cleanly beneath deck (top <= y0 - 0.6)
+      const wallH = Math.max(0.25, y0 - 0.62);
+      if (y0 > 0.7) {
         parts.push(
-          box([2.2, Math.max(0.8, my), 2.2], 'brooklynBridgeGranite', {
-            pos: [mx, my * 0.5, pz],
+          box([segRun + 0.25, wallH, 21.8], 'brooklynBridgeGranite', {
+            pos: [mx, wallH * 0.5, 0],
+            castShadow: true,
+            receiveShadow: true,
           }),
         );
       }
+    } else {
+      // Upper approach: rhythmic masonry piers & brick spandrel beams transitioning into viaduct
+      const pierH = Math.max(1.2, my - 0.5);
+      for (const pz of [-9.4, 9.4]) {
+        parts.push(
+          box([2.3, pierH, 2.4], 'brooklynBridgeGranite', {
+            pos: [x0, pierH * 0.5, pz],
+            castShadow: true,
+          }),
+        );
+      }
+      parts.push(
+        box([segRun + 0.2, 1.6, 21.2], 'parkRowRedBrick', {
+          pos: [mx, my - 1.15, 0],
+          rot: [0, 0, pitch],
+        }),
+      );
     }
-    if (i % 2 === 0) {
-      for (const lz of [-10.8, 10.8]) {
-        parts.push(octahedron(0.32, 'lampBulb', { pos: [mx, my + 1.8, lz] }));
-        halos.push(halo([mx, my + 1.8, lz], [2.4, 2.4], 0xffca7a, 0.45));
+
+    if (i % 2 === 1) {
+      for (const lz of [-10.95, -2.85, 2.85, 10.95]) {
+        const postH = Math.abs(lz) < 4 ? 2.4 : 2.8;
+        parts.push(
+          cylinder(0.11, 0.15, postH, 6, 'darkMetal', {
+            pos: [mx, my + 1.3 + postH * 0.5, lz],
+          }),
+          octahedron(0.32, 'lampBulb', { pos: [mx, my + 1.45 + postH, lz] }),
+        );
+        halos.push(halo([mx, my + 1.45 + postH, lz], [2.4, 2.4], 0xffca7a, 0.42));
       }
     }
   }
 
-  // Northbound Centre St off-ramp spur curving toward municipal west flank
+  // Northbound Centre St off-ramp spur curving smoothly with side parapets & cylindrical piers
   const spurWaypoints: readonly (readonly [number, number, number])[] = [
-    [42.0, 8.6, -10.0],
-    [34.0, 6.8, -14.5],
-    [26.0, 5.0, -19.5],
-    [19.0, 3.2, -25.0],
-    [13.0, 1.6, -30.5],
+    [42.0, 8.2, -10.5],
+    [34.0, 6.4, -15.0],
+    [26.0, 4.6, -20.0],
+    [19.0, 2.9, -25.2],
+    [13.0, 1.45, -30.5],
     [8.0, 0.35, -36.5],
   ];
   for (let i = 0; i < spurWaypoints.length - 1; i += 1) {
@@ -168,17 +257,35 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
     const len = Math.hypot(horiz, dy);
     const yaw = Math.atan2(-dz, dx);
     const pitch = Math.atan2(dy, horiz);
+    const mx = (x0 + x1) * 0.5;
+    const my = (y0 + y1) * 0.5;
+    const mz = (z0 + z1) * 0.5;
+    const nx = -dz / horiz;
+    const nz = dx / horiz;
     parts.push(
       box([len + 0.6, 1.0, 6.2], 'brooklynBridgeDeck', {
-        pos: [(x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5],
+        pos: [mx, my, mz],
         rot: [0, yaw, pitch],
         castShadow: true,
+      }),
+      // Outer & inner concrete Jersey-style parapets
+      box([len + 0.6, 1.05, 0.48], 'brooklynBridgeGranite', {
+        pos: [mx + nx * 2.95, my + 0.78, mz + nz * 2.95],
+        rot: [0, yaw, pitch],
+      }),
+      box([len + 0.6, 1.05, 0.48], 'brooklynBridgeGranite', {
+        pos: [mx - nx * 2.95, my + 0.78, mz - nz * 2.95],
+        rot: [0, yaw, pitch],
       }),
     );
     if (i < spurWaypoints.length - 2) {
       parts.push(
-        box([1.8, Math.max(0.6, y0), 1.8], 'brooklynBridgeGranite', {
-          pos: [x0, y0 * 0.5, z0],
+        cylinder(0.85, 1.05, Math.max(0.6, y0 - 0.2), 8, 'brooklynBridgeGranite', {
+          pos: [x0, (y0 - 0.2) * 0.5, z0],
+        }),
+        box([1.4, 0.7, 5.6], 'brooklynBridgeGranite', {
+          pos: [x0, y0 - 0.55, z0],
+          rot: [0, yaw, 0],
         }),
       );
     }
@@ -194,6 +301,9 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
     cylinder(loopR - 3.6, loopR - 3.6, 0.25, 24, 'cityHallLawn', {
       pos: [loopCx, 0.125, loopCz],
       receiveShadow: true,
+    }),
+    cylinder(loopR - 3.2, loopR - 3.2, 0.35, 24, 'brooklynBridgeGranite', {
+      pos: [loopCx, 0.08, loopCz],
     }),
   );
   const loopSegs = 20;
@@ -213,17 +323,37 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
     const dz = z1 - z0;
     const horiz = Math.hypot(dx, dz);
     const len = Math.hypot(horiz, dy);
+    const yaw = Math.atan2(-dz, dx);
+    const pitch = Math.atan2(dy, horiz);
+    const mx = (x0 + x1) * 0.5;
+    const my = (y0 + y1) * 0.5;
+    const mz = (z0 + z1) * 0.5;
+    const radX = Math.cos((a0 + a1) * 0.5);
+    const radZ = Math.sin((a0 + a1) * 0.5);
     parts.push(
       box([len + 0.65, 1.1, 6.6], 'brooklynBridgeDeck', {
-        pos: [(x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5],
-        rot: [0, Math.atan2(-dz, dx), Math.atan2(dy, horiz)],
+        pos: [mx, my, mz],
+        rot: [0, yaw, pitch],
         castShadow: true,
+      }),
+      // Outer & inner concrete/steel parapets around the loop deck
+      box([len + 0.7, 1.05, 0.48], 'brooklynBridgeGranite', {
+        pos: [mx + radX * 3.1, my + 0.78, mz + radZ * 3.1],
+        rot: [0, yaw, pitch],
+      }),
+      box([len + 0.7, 1.05, 0.48], 'brooklynBridgeGranite', {
+        pos: [mx - radX * 3.1, my + 0.78, mz - radZ * 3.1],
+        rot: [0, yaw, pitch],
       }),
     );
     if (i % 2 === 0) {
       parts.push(
-        box([1.8, Math.max(0.6, y0), 1.8], 'brooklynBridgeGranite', {
-          pos: [x0, y0 * 0.5, z0],
+        cylinder(0.85, 1.08, Math.max(0.6, y0 - 0.2), 8, 'brooklynBridgeGranite', {
+          pos: [x0, (y0 - 0.2) * 0.5, z0],
+        }),
+        box([1.5, 0.75, 5.8], 'brooklynBridgeGranite', {
+          pos: [x0, y0 - 0.55, z0],
+          rot: [0, yaw, 0],
         }),
       );
     }
@@ -232,8 +362,8 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
   // 2-segment sloped tangent connector joining loop south arc into main bridge approach deck
   const connectorWaypoints: readonly (readonly [number, number, number])[] = [
     [66.0, loopElev(Math.PI * 0.5), -18.0],
-    [60.0, (loopElev(Math.PI * 0.5) + 11.1) * 0.5, -13.75],
-    [54.0, 11.1, -9.5],
+    [60.0, (loopElev(Math.PI * 0.5) + 11.4) * 0.5, -13.75],
+    [54.0, 11.4, -9.5],
   ];
   for (let i = 0; i < connectorWaypoints.length - 1; i += 1) {
     const [x0, y0, z0] = connectorWaypoints[i];
@@ -243,11 +373,26 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
     const dz = z1 - z0;
     const horiz = Math.hypot(dx, dz);
     const len = Math.hypot(horiz, dy);
+    const yaw = Math.atan2(-dz, dx);
+    const pitch = Math.atan2(dy, horiz);
+    const mx = (x0 + x1) * 0.5;
+    const my = (y0 + y1) * 0.5;
+    const mz = (z0 + z1) * 0.5;
+    const nx = -dz / horiz;
+    const nz = dx / horiz;
     parts.push(
       box([len + 0.65, 1.1, 6.2], 'brooklynBridgeDeck', {
-        pos: [(x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5],
-        rot: [0, Math.atan2(-dz, dx), Math.atan2(dy, horiz)],
+        pos: [mx, my, mz],
+        rot: [0, yaw, pitch],
         castShadow: true,
+      }),
+      box([len + 0.65, 1.05, 0.48], 'brooklynBridgeGranite', {
+        pos: [mx + nx * 2.95, my + 0.78, mz + nz * 2.95],
+        rot: [0, yaw, pitch],
+      }),
+      box([len + 0.65, 1.05, 0.48], 'brooklynBridgeGranite', {
+        pos: [mx - nx * 2.95, my + 0.78, mz - nz * 2.95],
+        rot: [0, yaw, pitch],
       }),
     );
   }
@@ -267,7 +412,7 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
   }
 
   // =========================================================================
-  // 3. MANHATTAN BRICK APPROACH VIADUCT (lx = 70..205) & GRANITE ANCHORAGES
+  // 3. MANHATTAN BRICK ARCHED VIADUCT (lx = 70..205) & GRANITE ANCHORAGES
   // =========================================================================
   const viaductSegs = 9;
   for (let i = 0; i < viaductSegs; i += 1) {
@@ -278,36 +423,39 @@ export function createBrooklynBridgeBlueprint(): Blueprint {
     const y1 = 14.0 + ((i + 1) / viaductSegs) * 17.5;
     const my = (y0 + y1) * 0.5;
     const pitch = Math.atan2(y1 - y0, x1 - x0);
-    // Keep lx = 78..98 clear for the Park Row NE underpass beneath the viaduct deck
     const isUnderpassSpan = mx >= 76 && mx <= 99;
     parts.push(
-      box([15.4, 2.8, 23.8], 'brooklynBridgeDeck', {
+      box([15.4, 2.2, 23.8], 'brooklynBridgeDeck', {
         pos: [mx, my, 0],
         rot: [0, 0, pitch],
         castShadow: true,
       }),
-      box([15.4, 0.65, 5.2], 'parkRowLimestone', {
-        pos: [mx, my + 1.65, 0],
+      // Elevated wooden boardwalk promenade & outer granite parapets along viaduct
+      box([15.4, 0.72, 5.4], 'brooklynBridgeWoodDeck', {
+        pos: [mx, my + 1.42, 0],
+        rot: [0, 0, pitch],
+      }),
+      box([15.4, 1.3, 0.72], 'brooklynBridgeGranite', {
+        pos: [mx, my + 1.35, -11.5],
+        rot: [0, 0, pitch],
+      }),
+      box([15.4, 1.3, 0.72], 'brooklynBridgeGranite', {
+        pos: [mx, my + 1.35, 11.5],
+        rot: [0, 0, pitch],
+      }),
+      // Iconic red-brick & granite Manhattan arched vaults in every viaduct bay
+      pointedArch(isUnderpassSpan ? 21.0 : 14.8, my - 0.8, 22.8, 'parkRowRedBrick', {
+        pos: [mx, 0, 0],
+        archWidthRatio: isUnderpassSpan ? 0.74 : 0.68,
+        springRatio: 0.56,
+        apexRatio: 0.88,
+        segments: 6,
+      }),
+      box([15.4, 0.85, 23.6], 'brooklynBridgeGranite', {
+        pos: [mx, my - 0.95, 0],
         rot: [0, 0, pitch],
       }),
     );
-    if (!isUnderpassSpan) {
-      parts.push(
-        box([3.2, my - 1.2, 22.8], 'parkRowRedBrick', { pos: [x0, (my - 1.2) * 0.5, 0] }),
-        box([12.4, 3.0, 22.8], 'parkRowRedBrick', { pos: [mx, my - 2.6, 0] }),
-        box([15.4, 0.8, 23.6], 'brooklynBridgeGranite', { pos: [mx, my - 1.2, 0] }),
-      );
-    } else {
-      parts.push(
-        pointedArch(21.0, my - 1.2, 23.0, 'parkRowRedBrick', {
-          pos: [mx, 0, 0],
-          archWidthRatio: 0.72,
-          springRatio: 0.55,
-          apexRatio: 0.9,
-          segments: 5,
-        }),
-      );
-    }
   }
 
   for (const ax of [215.0, 945.0]) {

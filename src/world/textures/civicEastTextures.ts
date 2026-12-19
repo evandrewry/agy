@@ -775,3 +775,140 @@ export function createNycSubwayGreenTexture(
 
   return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
+
+/**
+ * Brooklyn Bridge elevated wooden boardwalk promenade plank decking.
+ */
+export function createBrooklynBridgeWoodDeckTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#9a7a56', '#856746', 0.42);
+  stippleRect(ctx, 0, 0, 64, 64, ['#b08f69', '#6b5134'], 0.16, 761);
+
+  for (let x = 0; x < 64; x += 4) {
+    rect(ctx, x, 0, 1, 64, '#594128');
+    rect(ctx, x + 1, 0, 1, 64, '#ab8a63');
+    // Staggered transverse plank joints & iron fastener heads
+    const jointY = (x * 7) % 64;
+    rect(ctx, x, jointY, 4, 1, '#523b24');
+    rect(ctx, x + 1, (jointY + 2) % 64, 1, 1, '#3d2c1c');
+    rect(ctx, x + 3, (jointY + 34) % 64, 1, 1, '#3d2c1c');
+  }
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Manhattan Municipal Building (1 Centre St) triumphal arch coffered barrel-vault ceiling
+ * with sculpted cream-granite frames and warm gilded central rosettes.
+ */
+export function createMunicipalArchCofferTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#e3dcd0', '#d2cab9', 0.32);
+
+  for (let row = 0; row < 2; row += 1) {
+    for (let col = 0; col < 2; col += 1) {
+      const ox = col * 32;
+      const oy = row * 32;
+      rect(ctx, ox + 1, oy + 1, 30, 30, '#ebe5d8');
+      rect(ctx, ox + 4, oy + 4, 24, 24, '#9b9282');
+      rect(ctx, ox + 6, oy + 6, 20, 20, '#c7bfb0');
+      rect(ctx, ox + 8, oy + 8, 16, 16, '#7a7162');
+      rect(ctx, ox + 10, oy + 10, 12, 12, '#a89f8d');
+      // Sculpted rosette medallion in each recessed coffer
+      rect(ctx, ox + 13, oy + 13, 6, 6, '#d9bf7a');
+      rect(ctx, ox + 14, oy + 14, 4, 4, '#f0dc9e');
+      rect(ctx, ox + 15, oy + 15, 2, 2, '#9c7d3c');
+    }
+  }
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Municipal Building classical bas-relief sculptural frieze (inspired by Adolph Weinman's
+ * carved allegories, shields, festoon garlands, and dentil molding on the triumphal arch).
+ */
+export function createMunicipalArchReliefTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 32);
+  ditherRect(ctx, 0, 0, 64, 32, '#cfc8ba', '#beb6a6', 0.38);
+
+  // Upper & lower carved cornice / dentil courses
+  rect(ctx, 0, 0, 64, 2, '#f0ebe0');
+  rect(ctx, 0, 2, 64, 2, '#7d7668');
+  for (let x = 0; x < 64; x += 4) {
+    rect(ctx, x, 4, 2, 2, '#eae4d8');
+  }
+  rect(ctx, 0, 26, 64, 2, '#7d7668');
+  rect(ctx, 0, 28, 64, 4, '#e6e0d3');
+
+  // Deeply shadowed sculptural frieze field with winged figures, shields & festoons
+  rect(ctx, 0, 6, 64, 20, '#6e675b');
+  for (const cx of [12, 32, 52]) {
+    // Winged relief figure / crest silhouette
+    rect(ctx, cx - 2, 9, 4, 14, '#e3ddd0');
+    rect(ctx, cx - 1, 7, 2, 3, '#f2ede2');
+    rect(ctx, cx - 6, 11, 4, 3, '#d6cfc1');
+    rect(ctx, cx + 2, 11, 4, 3, '#d6cfc1');
+    rect(ctx, cx - 4, 14, 8, 2, '#c4bcae');
+    rect(ctx, cx - 3, 22, 6, 2, '#b0a798');
+  }
+  // Carved festoon garlands between figures
+  for (const gx of [22, 42]) {
+    rect(ctx, gx - 3, 14, 6, 2, '#d9d2c4');
+    rect(ctx, gx - 2, 16, 4, 2, '#ede7da');
+    rect(ctx, gx - 1, 18, 2, 2, '#b8b0a1');
+  }
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Iconic NYC MTA Chambers St (J / Z) subway entrance blade sign with brown bullets.
+ */
+export function createMunicipalSubwaySignTexture(tracker: ResourceTracker): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(128, 40);
+  // Black MTA enamel background with thin crisp white top stripe
+  rect(ctx, 0, 0, 128, 40, '#101417');
+  rect(ctx, 0, 0, 128, 3, '#1c4b36');
+  rect(ctx, 4, 5, 120, 2, '#f4f6f8');
+  rect(ctx, 0, 37, 128, 3, '#1c4b36');
+
+  // Authentic MTA Nassau St brown (J) and (Z) bullet circles
+  for (const [bx, letter] of [
+    [18, 'J'],
+    [39, 'Z'],
+  ] as const) {
+    for (let dy = -8; dy <= 8; dy += 1) {
+      for (let dx = -8; dx <= 8; dx += 1) {
+        if (dx * dx + dy * dy <= 64) {
+          rect(ctx, bx + dx, 22 + dy, 1, 1, '#996633');
+        }
+      }
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(letter, bx, 23);
+  }
+
+  ctx.fillStyle = '#f7f9fa';
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('CHAMBERS ST', 52, 18);
+  ctx.fillStyle = '#c8d6cc';
+  ctx.font = '8px monospace';
+  ctx.fillText('SUBWAY · J / Z', 52, 30);
+
+  return finalizePixelTexture(canvas, tracker, 1, 1, { clamp: true });
+}

@@ -415,16 +415,38 @@ function createMunicipalBuildingBlueprint(): Blueprint {
     pointedArch(19.0, 24.0, 30.0, 'municipalGraniteTrim', {
       pos: [0, 0, 0],
       rot: [0, Math.PI * 0.5, 0],
-      archWidthRatio: 0.66,
-      springRatio: 0.52,
-      apexRatio: 0.88,
-      segments: 6,
+      archWidthRatio: 0.68,
+      springRatio: 0.48,
+      apexRatio: 0.85,
+      segments: 10,
       castShadow: true,
       receiveShadow: true,
     }),
+    // Coffered barrel-vault ceiling panel lining the top soffit of the triumphal arch
+    box([29.4, 0.4, 11.4], 'municipalArchCoffer', { pos: [0, 20.1, 0] }),
+    // Sculpted bas-relief frieze bands across both arch faces & attic entablature
+    box([0.55, 2.5, 19.2], 'municipalArchRelief', { pos: [-15.25, 21.85, 0] }),
+    box([0.55, 2.5, 19.2], 'municipalArchRelief', { pos: [15.25, 21.85, 0] }),
+    // Carved spandrel relief medallions flanking the arch crown on west & east faces
+    box([0.48, 3.2, 4.4], 'municipalArchRelief', { pos: [-15.22, 18.2, -7.2] }),
+    box([0.48, 3.2, 4.4], 'municipalArchRelief', { pos: [-15.22, 18.2, 7.2] }),
+    box([0.48, 3.2, 4.4], 'municipalArchRelief', { pos: [15.22, 18.2, -7.2] }),
+    box([0.48, 3.2, 4.4], 'municipalArchRelief', { pos: [15.22, 18.2, 7.2] }),
+    // Carved granite keystone & gilded civic crest crowning the arch
+    box([1.1, 2.2, 2.0], 'cityHallMarble', { pos: [-15.5, 20.2, 0] }),
+    box([0.55, 1.35, 1.2], 'goldAccent', { pos: [-16.05, 20.3, 0] }),
+    box([1.1, 2.2, 2.0], 'cityHallMarble', { pos: [15.5, 20.2, 0] }),
+    box([0.55, 1.35, 1.2], 'goldAccent', { pos: [16.05, 20.3, 0] }),
+    // Flanking podium sculpted relief friezes above north & south wings
+    box([0.5, 2.1, 29.2], 'municipalArchRelief', { pos: [-16.18, 20.2, -24.5] }),
+    box([0.5, 2.1, 29.2], 'municipalArchRelief', { pos: [-16.18, 20.2, 24.5] }),
+    box([31.8, 2.1, 0.5], 'municipalArchRelief', { pos: [0, 20.2, 39.65] }),
     box([3.2, 2.4, 29.0], 'municipalGraniteTrim', { pos: [-16.6, 21.8, -24.5] }),
     box([3.2, 2.4, 29.0], 'municipalGraniteTrim', { pos: [-16.6, 21.8, 24.5] }),
     box([34.4, 1.8, 82.0], 'municipalGraniteTrim', { pos: [0, 23.9, 0], castShadow: true }),
+    // Classical stone balustrade crowning the west podium cornice
+    box([0.65, 1.15, 81.2], 'cityHallMarble', { pos: [-16.9, 25.35, 0] }),
+    box([0.65, 1.15, 81.2], 'cityHallMarble', { pos: [16.9, 25.35, 0] }),
     // 26-story granite U-shaped upper shaft opening west onto Centre Street
     box([30.0, 84.0, 27.6], 'municipalGraniteFacade', {
       pos: [0, 66.8, -24.5],
@@ -446,6 +468,28 @@ function createMunicipalBuildingBlueprint(): Blueprint {
     box([17.0, 2.6, 23.0], 'municipalGraniteTrim', { pos: [7.0, 110.1, 0] }),
   ];
 
+  // Recessed classical colonnade windows along both podium wings + carved lintel caps
+  for (const wz of [-31.0, -24.5, -18.0, 18.0, 24.5, 31.0]) {
+    parts.push(
+      box([0.28, 5.2, 2.2], 'cityHallFacade', { pos: [-16.02, 10.2, wz] }),
+      box([0.34, 0.35, 2.6], 'cityHallMarble', { pos: [-16.08, 7.5, wz] }),
+      box([0.45, 0.65, 2.8], 'cityHallMarble', { pos: [-16.12, 13.0, wz] }),
+    );
+  }
+  // Carved south-face arcade windows facing Park Row & Brooklyn Bridge ramp
+  for (const wx of [-9.0, 0.0, 9.0]) {
+    parts.push(
+      box([3.4, 7.6, 0.28], 'cityHallFacade', { pos: [wx, 6.0, 39.56] }),
+      pointedArch(5.4, 11.4, 0.85, 'cityHallMarble', {
+        pos: [wx, 0.6, 39.65],
+        archWidthRatio: 0.74,
+        springRatio: 0.56,
+        apexRatio: 0.88,
+        segments: 6,
+      }),
+    );
+  }
+
   // 16-column sweeping Centre Street Corinthian colonnade flanking the central triumphal arch
   for (const cz of [
     -37.5, -33.2, -28.9, -24.6, -20.3, -16.0, -11.7, -9.8, 9.8, 11.7, 16.0, 20.3, 24.6, 28.9, 33.2,
@@ -457,8 +501,74 @@ function createMunicipalBuildingBlueprint(): Blueprint {
         pos: [-16.6, 10.8, cz],
         castShadow: true,
       }),
+      // Carved Corinthian capital collar
+      box([1.35, 0.95, 1.35], 'cityHallMarble', { pos: [-16.6, 20.6, cz] }),
     );
   }
+
+  // Iconic Chambers St (J / Z) Subway Entrances integrated into the Municipal Building south arcade
+  const halos: HaloSpec[] = [];
+  const addSubwayEntrance = (sx: number, sz: number, rotY: number, signHeight = 3.45): void => {
+    const cos = Math.cos(rotY);
+    const sin = Math.sin(rotY);
+    const toLocal = (lx: number, ly: number, lz: number): [number, number, number] => [
+      sx + lx * cos + lz * sin,
+      ly,
+      sz - lx * sin + lz * cos,
+    ];
+    parts.push(
+      // Recessed dark stairwell deck + concrete step treads descending inside the arcade
+      box([4.2, 0.14, 5.2], 'darkMetal', { pos: toLocal(0, 0.08, 0), rot: [0, rotY, 0] }),
+      box([3.4, 0.18, 0.6], 'sidewalkConcrete', { pos: toLocal(0, 0.12, -1.7), rot: [0, rotY, 0] }),
+      box([3.4, 0.18, 0.6], 'sidewalkConcrete', { pos: toLocal(0, 0.06, -0.9), rot: [0, rotY, 0] }),
+      // NYC Subway Hunter Green cast-iron railings & rear balustrade
+      box([0.16, 1.18, 5.2], 'nycSubwayGreen', { pos: toLocal(-2.05, 0.62, 0), rot: [0, rotY, 0] }),
+      box([0.16, 1.18, 5.2], 'nycSubwayGreen', { pos: toLocal(2.05, 0.62, 0), rot: [0, rotY, 0] }),
+      box([4.26, 1.18, 0.16], 'nycSubwayGreen', {
+        pos: toLocal(0, 0.62, -2.52),
+        rot: [0, rotY, 0],
+      }),
+      // Entrance iron portal stanchions & overhead crossbeam
+      box([0.2, signHeight + 0.5, 0.2], 'nycSubwayGreen', {
+        pos: toLocal(-2.05, (signHeight + 0.5) * 0.5, 2.52),
+        rot: [0, rotY, 0],
+      }),
+      box([0.2, signHeight + 0.5, 0.2], 'nycSubwayGreen', {
+        pos: toLocal(2.05, (signHeight + 0.5) * 0.5, 2.52),
+        rot: [0, rotY, 0],
+      }),
+      box([4.3, 0.18, 0.24], 'nycSubwayGreen', {
+        pos: toLocal(0, signHeight + 0.55, 2.52),
+        rot: [0, rotY, 0],
+      }),
+      // Twin classic MTA milky-white globe lamps flanking the portal
+      cylinder(0.1, 0.13, 0.85, 6, 'nycSubwayGreen', {
+        pos: toLocal(-2.05, signHeight + 0.95, 2.52),
+      }),
+      cylinder(0.1, 0.13, 0.85, 6, 'nycSubwayGreen', {
+        pos: toLocal(2.05, signHeight + 0.95, 2.52),
+      }),
+      octahedron(0.32, 'lampBulb', { pos: toLocal(-2.05, signHeight + 1.5, 2.52) }),
+      octahedron(0.32, 'lampBulb', { pos: toLocal(2.05, signHeight + 1.5, 2.52) }),
+      // Double-sided MTA black-and-white (J)(Z) Chambers St subway blade sign
+      plane(4.1, 1.05, 'municipalSubwaySign', {
+        pos: toLocal(0, signHeight, 2.66),
+        rot: [0, rotY, 0],
+      }),
+      plane(4.1, 1.05, 'municipalSubwaySign', {
+        pos: toLocal(0, signHeight, 2.38),
+        rot: [0, rotY + Math.PI, 0],
+      }),
+    );
+    halos.push(
+      halo(toLocal(-2.05, signHeight + 1.5, 2.52), [2.1, 2.1], 0xfff0d0, 0.48),
+      halo(toLocal(2.05, signHeight + 1.5, 2.52), [2.1, 2.1], 0xfff0d0, 0.48),
+    );
+  };
+  // 1) Centre Street colonnade entrance (facing west toward City Hall Park)
+  addSubwayEntrance(-19.8, 18.2, -Math.PI * 0.5, 3.25);
+  // 2) South arcade entrance (facing south toward Park Row & Brooklyn Bridge ramp)
+  addSubwayEntrance(-6.5, 42.4, 0.0, 3.25);
 
   for (const [tx, tz] of [
     [-11.2, -29.0],
@@ -516,7 +626,7 @@ function createMunicipalBuildingBlueprint(): Blueprint {
           fg: '#f0e6d2',
         },
       },
-      { pos: [-15.1, 22.8, 0], rot: [0, -Math.PI * 0.5, 0] },
+      { pos: [-15.5, 23.6, 0], rot: [0, -Math.PI * 0.5, 0] },
     ),
   );
 
@@ -536,6 +646,7 @@ function createMunicipalBuildingBlueprint(): Blueprint {
     parts,
     colliders,
     halos: [
+      ...halos,
       halo([0, 16.5, 0], [5.4, 5.4], 0xffe099, 0.55),
       halo([cx, 147.2, 0], [5.8, 5.8], 0xffe49e, 0.55),
       halo([cx, 162.0, 0], [6.6, 6.6], 0xffe8a6, 0.65),
