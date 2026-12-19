@@ -1532,17 +1532,88 @@ describe('WorldArchitecture', () => {
         }
 
         if (id === LEVEL_ID.barclayLobby) {
-          // West vestibule terracotta amphora urn collider
+          // Left seating wing terracotta amphora urn collider
           const urnHit = levelPhysics.castRay(
-            { x: -8.8, y: 2.0, z: -2.35 },
+            { x: -11.9, y: 2.0, z: -1.6 },
             { x: 0, y: -1, z: 0 },
             4.0,
           );
           expect(urnHit).not.toBeNull();
           expect(2.0 - urnHit!.distance).toBeGreaterThan(0.8);
 
-          // All bronze filigree elevator doors must sit inside the hidden left Rosso Alicante hallway
+          // Clear cross-lobby passage into both left (-X) and right (+X) seating wings at z = 2.8
+          for (const dirX of [-1, 1] as const) {
+            expect(
+              levelPhysics.castRay({ x: 0, y: 1.0, z: 2.8 }, { x: dirX, y: 0, z: 0 }, 11.0),
+            ).toBeNull();
+            const wingWallHit = levelPhysics.castRay(
+              { x: 0, y: 1.0, z: 2.8 },
+              { x: dirX, y: 0, z: 0 },
+              15.0,
+            );
+            expect(wingWallHit).not.toBeNull();
+            expect(wingWallHit!.distance).toBeGreaterThan(12.4);
+            expect(wingWallHit!.distance).toBeLessThan(13.2);
+          }
+
+          // Solid Aquamarina marble floor throughout both left & right seating wings (open floor beside tables)
+          for (const [wx, wz] of [
+            [-9.0, 10.2],
+            [-9.0, 2.8],
+            [9.0, 10.2],
+            [9.0, 2.8],
+          ] as const) {
+            const wingFloorHit = levelPhysics.castRay(
+              { x: wx, y: 2.0, z: wz },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(wingFloorHit).not.toBeNull();
+            expect(2.0 - wingFloorHit!.distance).toBeCloseTo(0, 1);
+          }
+
+          // No solid limestone interior wall may block the double-height colonnade window bays (z=11.72, y=3.0)
           const lobbyBp = registry.get('barclay-lobby-interior');
+          const windowBays: readonly [number, number][] = [
+            [-12.3, -8.7],
+            [-7.6, -5.2],
+            [5.2, 7.6],
+            [8.7, 12.3],
+          ];
+          for (const part of lobbyBp.parts ?? []) {
+            if (part.kind !== 'box' || part.material !== 'barclayChiseledLimestone') continue;
+            const [px, py, pz] = part.pos ?? [0, 0, 0];
+            const [sx, sy, sz] = part.size;
+            const overlapsFrontZ = pz - sz * 0.5 < 11.9 && pz + sz * 0.5 > 11.5;
+            const overlapsMidY = py - sy * 0.5 < 3.0 && py + sy * 0.5 > 3.0;
+            if (!overlapsFrontZ || !overlapsMidY) continue;
+            for (const [bxMin, bxMax] of windowBays) {
+              const overlapsBayX = px - sx * 0.5 < bxMax && px + sx * 0.5 > bxMin;
+              expect(
+                overlapsBayX,
+                `unexpected limestone wall blocking colonnade window bay [${bxMin}, ${bxMax}] at x=${px}`,
+              ).toBe(false);
+            }
+          }
+
+          // Exterior 10 Barclay storefront must provide double-height glass panes on both wings (x = ±8.25)
+          const { createBarclayTowerBlueprint } = await import('@/world/buildings/BarclayTower');
+          const towerBp = createBarclayTowerBlueprint();
+          for (const expectedX of [-8.25, 8.25]) {
+            const tallGlass = (towerBp.parts ?? []).find(
+              (p) =>
+                p.kind === 'box' &&
+                p.material === 'barclayGlass' &&
+                Math.abs((p.pos?.[0] ?? 0) - expectedX) < 0.1 &&
+                p.size[1] > 5.0,
+            );
+            expect(
+              tallGlass,
+              `expected double-height colonnade window at x=${expectedX}`,
+            ).toBeDefined();
+          }
+
+          // All bronze filigree elevator doors must sit inside the hidden left Rosso Alicante hallway
           const elevatorDoors = (lobbyBp.parts ?? []).filter(
             (p) => p.material === 'barclayFiligreeElevator',
           );
@@ -1890,6 +1961,19 @@ describe('WorldArchitecture', () => {
       playerPos.x = 14.0;
       playerPos.y = 1.15;
       playerPos.z = 34.35;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
+      // Cross-lobby openings into both left (+X world) and right (-X world) seating wings at worldZ = 23.45 (localZ = 2.8)
+      expect(physics.castRay({ x: 0, y: 1.2, z: 23.45 }, { x: 1, y: 0, z: 0 }, 11.0)).toBeNull();
+      expect(physics.castRay({ x: 0, y: 1.2, z: 23.45 }, { x: -1, y: 0, z: 0 }, 11.0)).toBeNull();
+      playerPos.x = 9.0;
+      playerPos.y = 1.15;
+      playerPos.z = 20.0;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
+      playerPos.x = -9.0;
+      playerPos.y = 1.15;
+      playerPos.z = 20.0;
       streaming.fixedUpdate(1 / 60, ctx, false);
       expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
 

@@ -36,9 +36,10 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
   const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
 
-  // Main Aquamarina marble floor (z = -4.2..+12.15) + Rosso Alicante foyer & hidden left elevator hallway (x = -18.2..+10.0, z = -12.0..-4.2)
+  // Main Aquamarina marble floor spanning central hall + left & right seating wings (x = -13.2..+13.2, z = -4.2..+12.15)
+  // + Rosso Alicante rear foyer & hidden left elevator hallway (x = -18.2..+10.0, z = -12.0..-4.2)
   parts.push(
-    box([20.0, 0.5, 16.35], 'barclayAquamarinaFloor', {
+    box([26.4, 0.5, 16.35], 'barclayAquamarinaFloor', {
       pos: [0, -0.25, 3.975],
       receiveShadow: true,
     }),
@@ -48,34 +49,38 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     }),
   );
   colliders.push(
-    collider([0, -0.25, 0.075], [10.0, 0.25, 12.075]),
+    collider([0, -0.25, 3.975], [13.2, 0.25, 8.175]),
+    collider([0, -0.25, -8.1], [10.0, 0.25, 3.9]),
     collider([-14.1, -0.25, -8.1], [4.1, 0.25, 3.9]),
   );
 
-  // Perimeter French chiseled limestone walls (front wall set behind exterior glass storefront at zL=11.72, visual split x in [-3.35, +3.35])
+  // Perimeter French chiseled limestone walls + rear Rosso Alicante foyer walls
   parts.push(
     // Rear north Rosso Alicante feature wall across main foyer (x = -6.9..+10.3)
     box([17.2, 8.8, 0.6], 'barclayRossoAlicante', { pos: [1.7, 4.4, -12.1], receiveShadow: true }),
-    box([6.95, 8.8, 0.36], 'barclayChiseledLimestone', {
-      pos: [-6.825, 4.4, 11.72],
+    // Center entrance spandrel above doors (y = 3.4..5.1) + open glazed upper transom (y = 5.1..8.3)
+    box([6.7, 1.7, 0.36], 'barclayChiseledLimestone', {
+      pos: [0, 4.25, 11.72],
       receiveShadow: true,
     }),
-    box([6.95, 8.8, 0.36], 'barclayChiseledLimestone', {
-      pos: [6.825, 4.4, 11.72],
+    box([6.7, 0.6, 0.36], 'barclayChiseledLimestone', {
+      pos: [0, 8.5, 11.72],
       receiveShadow: true,
     }),
-    box([6.7, 5.4, 0.36], 'barclayChiseledLimestone', {
-      pos: [0, 6.1, 11.72],
+    // Slim bronze upper transom mullions matching exterior storefront
+    box([0.14, 3.2, 0.28], 'barclayBronze', { pos: [-2.2, 6.7, 11.7] }),
+    box([0.14, 3.2, 0.28], 'barclayBronze', { pos: [0, 6.7, 11.7] }),
+    box([0.14, 3.2, 0.28], 'barclayBronze', { pos: [2.2, 6.7, 11.7] }),
+    // Outer wing limestone walls at x = ±13.1 (spanning z = -4.3..+11.72)
+    box([0.6, 8.8, 16.4], 'barclayChiseledLimestone', {
+      pos: [-13.1, 4.4, 3.8],
       receiveShadow: true,
     }),
     box([0.6, 8.8, 16.4], 'barclayChiseledLimestone', {
-      pos: [-10.1, 4.4, 3.8],
+      pos: [13.1, 4.4, 3.8],
       receiveShadow: true,
     }),
-    box([0.6, 8.8, 16.4], 'barclayChiseledLimestone', {
-      pos: [10.1, 4.4, 3.8],
-      receiveShadow: true,
-    }),
+    // Right (+X) Rosso Alicante foyer wall (strictly z = -12.1..-4.1 so right seating wing stays open)
     box([0.6, 8.8, 8.0], 'barclayRossoAlicante', { pos: [10.1, 4.4, -8.1], receiveShadow: true }),
     // West foyer-to-elevator-hallway partition at x = -6.8 (open archway z in [-10.0, -6.2], y in [0, 4.2])
     box([0.6, 8.8, 1.9], 'barclayRossoAlicante', { pos: [-6.8, 4.4, -5.25], receiveShadow: true }),
@@ -87,84 +92,210 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     box([0.72, 0.22, 4.02], 'barclayBrass', { pos: [-6.8, 4.26, -8.1] }),
     // Dark granite baseboard trim
     box([16.8, 0.44, 0.2], 'barclayPlinth', { pos: [1.5, 0.22, -11.75] }),
-    box([0.2, 0.44, 16.2], 'barclayPlinth', { pos: [-9.75, 0.22, 3.8] }),
-    box([0.2, 0.44, 23.8], 'barclayPlinth', { pos: [9.75, 0.22, 0] }),
+    box([0.2, 0.44, 16.2], 'barclayPlinth', { pos: [-12.75, 0.22, 3.8] }),
+    box([0.2, 0.44, 16.2], 'barclayPlinth', { pos: [12.75, 0.22, 3.8] }),
+    box([0.2, 0.44, 7.8], 'barclayPlinth', { pos: [9.75, 0.22, -8.1] }),
     box([0.2, 0.44, 1.9], 'barclayPlinth', { pos: [-6.45, 0.22, -5.25] }),
     box([0.2, 0.44, 2.2], 'barclayPlinth', { pos: [-6.45, 0.22, -11.1] }),
   );
+  // Left & right huge double-height colonnade window reveals (localZ = 11.72, open y = 0.66..6.55)
+  for (const side of [-1, 1] as const) {
+    parts.push(
+      // Inner flanking limestone pier aligning behind exterior fluted pier ±3.8 & wing divider ±4.8
+      box([1.55, 8.8, 0.56], 'barclayChiseledLimestone', {
+        pos: [side * 4.125, 4.4, 11.72],
+        receiveShadow: true,
+      }),
+      // Low granite baseboard + limestone kneewall + projecting sill (y = 0..0.66)
+      box([8.0, 0.56, 0.52], 'barclayChiseledLimestone', {
+        pos: [side * 8.85, 0.28, 11.68],
+        receiveShadow: true,
+      }),
+      box([8.06, 0.12, 0.62], 'barclayLimestone', { pos: [side * 8.85, 0.6, 11.64] }),
+      box([8.0, 0.28, 0.18], 'barclayPlinth', { pos: [side * 8.85, 0.14, 11.38] }),
+      // Center limestone mullion pier aligned with exterior fluted pier ±8.2
+      box([0.72, 6.6, 0.58], 'barclayChiseledLimestone', {
+        pos: [side * 8.2, 3.3, 11.68],
+        receiveShadow: true,
+      }),
+      box([0.82, 0.24, 0.68], 'barclayBrass', { pos: [side * 8.2, 6.52, 11.68] }),
+      // Outer corner limestone pier at ±12.85
+      box([0.7, 8.8, 0.58], 'barclayChiseledLimestone', {
+        pos: [side * 12.85, 4.4, 11.68],
+        receiveShadow: true,
+      }),
+      // Upper limestone header above y = 6.55 sealing above wing ceiling
+      box([8.2, 2.25, 0.56], 'barclayChiseledLimestone', {
+        pos: [side * 8.85, 7.675, 11.72],
+        receiveShadow: true,
+      }),
+      // Thin dark metal curtain rod spanning the double-height colonnade window bays
+      cylinder(0.035, 0.035, 7.7, 6, 'darkMetal', {
+        pos: [side * 8.7, 6.48, 11.3],
+        rot: [0, 0, Math.PI * 0.5],
+      }),
+    );
+    // Tall slim copper silk side draperies framing each window jamb
+    for (const dx of [5.26, 7.68, 8.72, 12.32]) {
+      parts.push(box([0.24, 5.78, 0.22], 'barclayCopperDrapery', { pos: [side * dx, 3.55, 11.3] }));
+    }
+  }
   colliders.push(
     collider([1.7, 4.4, -12.1], [8.6, 4.4, 0.35]),
-    collider([-5.9, 4.4, 11.72], [4.4, 4.4, 0.25]),
-    collider([5.9, 4.4, 11.72], [4.4, 4.4, 0.25]),
+    collider([-7.45, 4.4, 11.72], [5.95, 4.4, 0.25]),
+    collider([7.45, 4.4, 11.72], [5.95, 4.4, 0.25]),
     collider([0, 6.05, 11.72], [1.5, 2.75, 0.25]),
-    collider([-10.1, 4.4, 3.8], [0.35, 4.4, 8.2]),
-    collider([10.1, 4.4, 0], [0.35, 4.4, 12.3]),
+    collider([-13.1, 4.4, 3.8], [0.35, 4.4, 8.2]),
+    collider([13.1, 4.4, 3.8], [0.35, 4.4, 8.2]),
+    collider([10.1, 4.4, -8.1], [0.35, 4.4, 4.0]),
     // West foyer return piers framing open archway z in [-10.0, -6.2]
     collider([-6.8, 4.4, -5.25], [0.35, 4.4, 0.95]),
     collider([-6.8, 4.4, -11.1], [0.35, 4.4, 1.1]),
   );
 
-  // Broad square French limestone portal dividing main hall from Rosso Alicante elevator lobby (x in [-4.4, +4.4] open)
+  // Widened rear French limestone wall dividing front wings & central hall from Rosso Alicante foyer (x in [-4.4, +4.4] open)
   parts.push(
-    box([5.4, 7.2, 0.65], 'barclayChiseledLimestone', { pos: [-7.1, 3.6, -4.3] }),
-    box([5.4, 7.2, 0.65], 'barclayChiseledLimestone', { pos: [7.1, 3.6, -4.3] }),
-    box([19.8, 1.8, 0.68], 'barclayChiseledLimestone', { pos: [0, 6.2, -4.3] }),
+    box([8.8, 7.2, 0.65], 'barclayChiseledLimestone', {
+      pos: [-8.8, 3.6, -4.3],
+      receiveShadow: true,
+    }),
+    box([8.8, 7.2, 0.65], 'barclayChiseledLimestone', {
+      pos: [8.8, 3.6, -4.3],
+      receiveShadow: true,
+    }),
+    box([26.4, 1.8, 0.68], 'barclayChiseledLimestone', { pos: [0, 6.2, -4.3] }),
     box([9.2, 0.35, 0.78], 'barclayBrass', { pos: [0, 5.25, -4.3] }),
   );
   colliders.push(
-    collider([-7.1, 3.6, -4.3], [2.7, 3.6, 0.35]),
-    collider([7.1, 3.6, -4.3], [2.7, 3.6, 0.35]),
+    collider([-8.8, 3.6, -4.3], [4.4, 3.6, 0.35]),
+    collider([8.8, 3.6, -4.3], [4.4, 3.6, 0.35]),
   );
 
-  // French limestone pilasters & crown cornices along main hall east/west walls
-  for (const pz of [-2.4, 2.2, 7.2]) {
+  // Symmetrical framed limestone dividing walls (x = ±4.8) with grand 7.2m-wide wing portals (z = -2.0..+5.2)
+  for (const side of [-1, 1] as const) {
+    parts.push(
+      // Front pier wall (z = 5.2..11.72)
+      box([0.65, 6.9, 6.52], 'barclayChiseledLimestone', {
+        pos: [side * 4.8, 3.45, 8.46],
+        receiveShadow: true,
+      }),
+      box([0.2, 0.44, 6.52], 'barclayPlinth', { pos: [side * 4.42, 0.22, 8.46] }),
+      box([0.2, 0.44, 6.52], 'barclayPlinth', { pos: [side * 5.18, 0.22, 8.46] }),
+      // Rear return pier (z = -4.3..-2.0)
+      box([0.65, 6.9, 2.3], 'barclayChiseledLimestone', {
+        pos: [side * 4.8, 3.45, -3.15],
+        receiveShadow: true,
+      }),
+      box([0.2, 0.44, 2.3], 'barclayPlinth', { pos: [side * 4.42, 0.22, -3.15] }),
+      box([0.2, 0.44, 2.3], 'barclayPlinth', { pos: [side * 5.18, 0.22, -3.15] }),
+      // Overhead limestone lintel (y = 5.2..6.9) + statuary bronze architrave trim
+      box([0.68, 1.7, 7.4], 'barclayChiseledLimestone', { pos: [side * 4.8, 6.05, 1.6] }),
+      box([0.78, 0.24, 7.3], 'barclayBrass', { pos: [side * 4.8, 5.18, 1.6] }),
+      box([0.74, 5.18, 0.16], 'barclayBrass', { pos: [side * 4.8, 2.59, -1.96] }),
+      box([0.74, 5.18, 0.16], 'barclayBrass', { pos: [side * 4.8, 2.59, 5.16] }),
+    );
+    colliders.push(
+      collider([side * 4.8, 3.45, 8.46], [0.35, 3.45, 3.26]),
+      collider([side * 4.8, 3.45, -3.15], [0.35, 3.45, 1.15]),
+    );
+  }
+
+  // French limestone pilasters & crown cornices along outer seating-wing walls & Rosso foyer
+  for (const pz of [-2.0, 3.6, 9.2]) {
     for (const side of [-1, 1] as const) {
       parts.push(
-        box([0.45, 6.2, 0.72], 'barclayChiseledLimestone', { pos: [side * 9.58, 3.3, pz] }),
-        box([0.52, 0.32, 0.85], 'barclayBrass', { pos: [side * 9.56, 6.42, pz] }),
+        box([0.45, 6.2, 0.72], 'barclayChiseledLimestone', { pos: [side * 12.6, 3.3, pz] }),
+        box([0.52, 0.32, 0.85], 'barclayBrass', { pos: [side * 12.58, 6.42, pz] }),
       );
     }
   }
   parts.push(
-    box([0.5, 0.45, 23.6], 'barclayChiseledLimestone', { pos: [-9.55, 6.65, 0] }),
-    box([0.5, 0.45, 23.6], 'barclayChiseledLimestone', { pos: [9.55, 6.65, 0] }),
-    box([19.6, 0.45, 0.5], 'barclayChiseledLimestone', { pos: [0, 6.65, -11.55] }),
+    box([0.5, 0.45, 16.0], 'barclayChiseledLimestone', { pos: [-12.55, 6.65, 3.8] }),
+    box([0.5, 0.45, 16.0], 'barclayChiseledLimestone', { pos: [12.55, 6.65, 3.8] }),
+    box([0.5, 0.45, 7.8], 'barclayChiseledLimestone', { pos: [9.55, 6.65, -8.1] }),
+    box([0.5, 0.45, 7.8], 'barclayChiseledLimestone', { pos: [-6.25, 6.65, -8.1] }),
+    box([16.8, 0.45, 0.5], 'barclayChiseledLimestone', { pos: [1.65, 6.65, -11.55] }),
   );
 
-  // Tall white plaster barrel-vaulted ceiling with transverse ribs & warm indirect cove uplighting
+  // Tall white plaster central barrel vault (x = -5.0..+5.0) with transverse ribs & warm indirect cove uplighting
   parts.push(
-    box([3.6, 0.4, 24.0], 'barclayVaultPlaster', { pos: [-8.2, 6.9, 0], castShadow: false }),
-    box([3.6, 0.4, 24.0], 'barclayVaultPlaster', { pos: [8.2, 6.9, 0], castShadow: false }),
-    box([3.4, 0.35, 24.0], 'barclayVaultPlaster', {
-      pos: [-5.3, 7.75, 0],
-      rot: [0, 0, 0.48],
+    box([0.8, 0.4, 24.0], 'barclayVaultPlaster', { pos: [-4.9, 6.9, 0], castShadow: false }),
+    box([0.8, 0.4, 24.0], 'barclayVaultPlaster', { pos: [4.9, 6.9, 0], castShadow: false }),
+    box([2.8, 0.35, 24.0], 'barclayVaultPlaster', {
+      pos: [-3.55, 7.55, 0],
+      rot: [0, 0, 0.46],
       castShadow: false,
     }),
-    box([3.4, 0.35, 24.0], 'barclayVaultPlaster', {
-      pos: [5.3, 7.75, 0],
-      rot: [0, 0, -0.48],
+    box([2.8, 0.35, 24.0], 'barclayVaultPlaster', {
+      pos: [3.55, 7.55, 0],
+      rot: [0, 0, -0.46],
       castShadow: false,
     }),
-    box([7.8, 0.4, 24.0], 'barclayVaultPlaster', { pos: [0, 8.55, 0], castShadow: false }),
-    box([0.22, 0.14, 21.8], 'barclayLanternGlow', { pos: [-6.5, 6.98, 0], castShadow: false }),
-    box([0.22, 0.14, 21.8], 'barclayLanternGlow', { pos: [6.5, 6.98, 0], castShadow: false }),
+    box([4.8, 0.4, 24.0], 'barclayVaultPlaster', { pos: [0, 8.25, 0], castShadow: false }),
+    box([0.22, 0.14, 21.8], 'barclayLanternGlow', { pos: [-4.45, 6.96, 0], castShadow: false }),
+    box([0.22, 0.14, 21.8], 'barclayLanternGlow', { pos: [4.45, 6.96, 0], castShadow: false }),
+    // Rosso Alicante foyer side flat ceilings (closing x = -6.8..+10.1 behind main wings)
+    box([2.2, 0.4, 8.0], 'barclayVaultPlaster', { pos: [-5.9, 6.9, -8.1], castShadow: false }),
+    box([5.4, 0.4, 8.0], 'barclayVaultPlaster', { pos: [7.6, 6.9, -8.1], castShadow: false }),
   );
-  // Rectangular recessed transverse arch cutouts across the barrel vault
+  // Rectangular recessed transverse arch cutouts across the central barrel vault
   for (const ribZ of [8.2, 3.0, -2.0]) {
     parts.push(
-      box([11.8, 0.28, 0.45], 'barclayChiseledLimestone', {
-        pos: [0, 8.32, ribZ],
+      box([9.2, 0.28, 0.45], 'barclayChiseledLimestone', {
+        pos: [0, 8.02, ribZ],
         castShadow: false,
       }),
     );
   }
 
+  // Coffered plaster ceilings (y = 6.85), perimeter cove strips & alabaster fixtures in both seating area wings
+  for (const side of [-1, 1] as const) {
+    parts.push(
+      box([8.6, 0.4, 16.4], 'barclayVaultPlaster', {
+        pos: [side * 9.0, 6.85, 3.8],
+        castShadow: false,
+      }),
+      // Longitudinal coffer grid beams
+      box([0.38, 0.24, 16.0], 'barclayChiseledLimestone', {
+        pos: [side * 6.4, 6.62, 3.8],
+        castShadow: false,
+      }),
+      box([0.38, 0.24, 16.0], 'barclayChiseledLimestone', {
+        pos: [side * 11.6, 6.62, 3.8],
+        castShadow: false,
+      }),
+      // Perimeter cove glow strips
+      box([0.18, 0.12, 15.2], 'barclayLanternGlow', {
+        pos: [side * 5.28, 6.62, 3.8],
+        castShadow: false,
+      }),
+      box([0.18, 0.12, 15.2], 'barclayLanternGlow', {
+        pos: [side * 12.62, 6.62, 3.8],
+        castShadow: false,
+      }),
+    );
+    for (const cz of [-1.2, 3.8, 8.8]) {
+      parts.push(
+        box([8.0, 0.24, 0.38], 'barclayChiseledLimestone', {
+          pos: [side * 9.0, 6.62, cz],
+          castShadow: false,
+        }),
+      );
+    }
+    for (const fz of [6.8, 0.6]) {
+      parts.push(
+        box([1.15, 0.18, 1.15], 'barclayAlabasterGlow', { pos: [side * 9.0, 6.56, fz] }),
+        box([1.34, 0.08, 1.34], 'barclayBrass', { pos: [side * 9.0, 6.64, fz] }),
+      );
+    }
+  }
+
   // 4 freestanding pale green-veined stone cylindrical torchere columns with alabaster bowl uplights
   for (const [tx, tz] of [
-    [-3.8, 8.4],
-    [3.8, 8.4],
-    [-3.8, -3.4],
-    [3.8, -3.4],
+    [-3.5, 10.4],
+    [3.5, 10.4],
+    [-3.5, -3.2],
+    [3.5, -3.2],
   ] as const) {
     parts.push(
       box([0.62, 0.36, 0.62], 'barclayChiseledLimestone', { pos: [tx, 0.18, tz] }),
@@ -174,13 +305,14 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     colliders.push(collider([tx, 1.25, tz], [0.34, 1.25, 0.34]));
   }
 
-  // RIGHT OF ENTRANCE (east, x = 5.8, z = 5.8): Rectilinear French limestone concierge desk
+  // CENTRAL HALL ACCENTS ON FRONT DIVIDING PIERS (z = 7.6)
+  // Right pier (local +X): Rectilinear French limestone concierge desk facing central hall
   const conciergeDesk = createConciergeDeskBlueprint(
     'barclayChiseledLimestone',
     'barclayLimestone',
     'barclayBrass',
   );
-  children.push(child(conciergeDesk, [5.8, 0, 5.8], [0, -Math.PI * 0.5, 0]));
+  children.push(child(conciergeDesk, [3.65, 0, 7.6], [0, -Math.PI * 0.5, 0]));
   parts.push(
     plane(
       2.9,
@@ -194,71 +326,117 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
           finish: SIGN_FINISH.marquee,
         },
       },
-      { pos: [9.52, 4.35, 5.8], rot: [0, -Math.PI * 0.5, 0] },
+      { pos: [4.45, 3.65, 7.6], rot: [0, -Math.PI * 0.5, 0] },
     ),
+    // Left pier (local -X): Framed gallery artwork flanked by paired bronze/alabaster sconces
+    box([0.1, 2.45, 1.9], 'barclayBrass', { pos: [-4.45, 2.9, 7.6] }),
+    box([0.08, 2.15, 1.62], 'barclayAquamarinaFloor', { pos: [-4.39, 2.9, 7.6] }),
+    box([0.14, 0.5, 0.16], 'barclayBrass', { pos: [-4.42, 2.65, 6.1] }),
+    cylinder(0.16, 0.11, 0.34, 8, 'barclayAlabasterGlow', { pos: [-4.32, 2.9, 6.1] }),
+    box([0.14, 0.5, 0.16], 'barclayBrass', { pos: [-4.42, 2.65, 9.1] }),
+    cylinder(0.16, 0.11, 0.34, 8, 'barclayAlabasterGlow', { pos: [-4.32, 2.9, 9.1] }),
   );
 
-  // EAST LOUNGE BAY (x in [4.2, 9.5], z in [-3.4, 2.2]): scroll rug, 4 ochre chairs, sage damask octagonal table, ficus & gilt mirror
-  parts.push(
-    box([5.2, 0.03, 5.6], 'barclayScrollRug', { pos: [6.8, 0.015, -0.5], receiveShadow: true }),
-    // Octagonal table draped in sage-olive damask + pierced bronze centerpiece bowl
-    cylinder(0.68, 0.72, 0.62, 8, 'barclaySageDamask', { pos: [6.8, 0.31, -0.5] }),
-    cylinder(0.28, 0.16, 0.18, 8, 'barclayBrass', { pos: [6.8, 0.7, -0.5] }),
-    // Tall indoor potted ficus tree in corner
-    cylinder(0.32, 0.24, 0.68, 8, 'barclayRossoAlicante', { pos: [8.8, 0.34, -3.2] }),
-    cylinder(0.08, 0.1, 1.5, 6, 'barclayTamoWood', { pos: [8.8, 1.35, -3.2] }),
-    dodecahedron(0.85, 'treeTuftOlive', { pos: [8.8, 2.35, -3.2], scale: [1.0, 1.2, 1.0] }),
-    // Ornate tall gilt-framed mirror centered in shallow cove-lit east wall niche
-    box([0.14, 3.8, 2.4], 'barclayBrass', { pos: [9.66, 3.0, -0.5] }),
-    box([0.08, 3.4, 2.0], 'barclayGlass', { pos: [9.57, 3.0, -0.5] }),
-  );
-  colliders.push(
-    collider([6.8, 0.35, -0.5], [0.72, 0.35, 0.72]),
-    collider([8.8, 0.6, -3.2], [0.35, 0.6, 0.35]),
-  );
+  // LEFT SEATING AREA WING (local x = -12.8..-5.1 -> world +X): Japanese Tamo & Teak Lounge with huge colonnade windows
   const ochreChair = createLobbyArmchairBlueprint('barclayOchreVelvet', 'barclayTamoWood');
-  children.push(
-    child(ochreChair, [5.4, 0, -1.7], [0, Math.PI * 0.25, 0]),
-    child(ochreChair, [5.4, 0, 0.7], [0, Math.PI * 0.75, 0]),
-    child(ochreChair, [8.2, 0, -1.7], [0, -Math.PI * 0.25, 0]),
-    child(ochreChair, [8.2, 0, 0.7], [0, -Math.PI * 0.75, 0]),
-  );
-
-  // WEST WOOD VESTIBULE (x in [-9.6, -4.8], z in [-3.4, 3.4]): Tamo & Teak paneling, copper draperies, console, art & amphora urns
   parts.push(
-    box([0.24, 5.2, 7.6], 'barclayTamoWood', { pos: [-9.66, 2.6, 0.2] }),
-    // Coffered Tamo wood soffit inset above vestibule
-    box([4.2, 0.28, 7.2], 'barclayTamoWood', { pos: [-7.6, 6.72, 0.2], castShadow: false }),
-    // Copper silk draperies framing vestibule opening on dark metal rod
-    cylinder(0.04, 0.04, 7.6, 6, 'darkMetal', {
-      pos: [-4.8, 5.2, 0.2],
-      rot: [Math.PI * 0.5, 0, 0],
-    }),
-    box([0.16, 5.1, 0.34], 'barclayCopperDrapery', { pos: [-4.8, 2.55, -3.18] }),
-    box([0.2, 5.1, 0.24], 'barclayCopperDrapery', { pos: [-4.72, 2.55, -2.86] }),
-    box([0.16, 5.1, 0.34], 'barclayCopperDrapery', { pos: [-4.8, 2.55, 3.58] }),
-    box([0.2, 5.1, 0.24], 'barclayCopperDrapery', { pos: [-4.72, 2.55, 3.26] }),
-    // Slender dark-metal X-legged console table + ceramic bowl + twin amber lamps + framed pastel art
-    box([0.75, 0.08, 2.6], 'barclayTamoWood', { pos: [-8.95, 0.86, 0.2] }),
-    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-8.95, 0.42, -0.9] }),
-    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-8.95, 0.42, 1.3] }),
-    cylinder(0.2, 0.12, 0.14, 8, 'barclayChiseledLimestone', { pos: [-8.95, 0.96, 0.2] }),
-    cylinder(0.09, 0.12, 0.36, 6, 'barclayBrass', { pos: [-8.95, 1.08, -0.78] }),
-    cylinder(0.18, 0.22, 0.24, 6, 'barclayAlabasterGlow', { pos: [-8.95, 1.36, -0.78] }),
-    cylinder(0.09, 0.12, 0.36, 6, 'barclayBrass', { pos: [-8.95, 1.08, 1.18] }),
-    cylinder(0.18, 0.22, 0.24, 6, 'barclayAlabasterGlow', { pos: [-8.95, 1.36, 1.18] }),
-    box([0.1, 2.3, 1.8], 'barclayBrass', { pos: [-9.52, 2.8, 0.2] }),
-    box([0.08, 2.05, 1.55], 'barclayAquamarinaFloor', { pos: [-9.46, 2.8, 0.2] }),
+    // Outer wall Japanese Tamo wood paneling (z = -1.6..+8.8)
+    box([0.24, 5.6, 10.4], 'barclayTamoWood', { pos: [-12.72, 2.8, 3.6] }),
+    // Slender X-legged Tamo console table (centered at z = 1.0 to keep z = 2.8 cross-lobby corridor clear)
+    box([0.75, 0.08, 2.6], 'barclayTamoWood', { pos: [-12.05, 0.86, 1.0] }),
+    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-12.05, 0.42, -0.1] }),
+    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-12.05, 0.42, 2.1] }),
+    cylinder(0.2, 0.12, 0.14, 8, 'barclayChiseledLimestone', { pos: [-12.05, 0.96, 1.0] }),
+    cylinder(0.09, 0.12, 0.36, 6, 'barclayBrass', { pos: [-12.05, 1.08, 0.02] }),
+    cylinder(0.18, 0.22, 0.24, 6, 'barclayAlabasterGlow', { pos: [-12.05, 1.36, 0.02] }),
+    cylinder(0.09, 0.12, 0.36, 6, 'barclayBrass', { pos: [-12.05, 1.08, 1.98] }),
+    cylinder(0.18, 0.22, 0.24, 6, 'barclayAlabasterGlow', { pos: [-12.05, 1.36, 1.98] }),
+    box([0.1, 2.3, 1.8], 'barclayBrass', { pos: [-12.56, 3.0, 1.0] }),
+    box([0.08, 2.05, 1.55], 'barclayAquamarinaFloor', { pos: [-12.5, 3.0, 1.0] }),
     // Flanking rustic terracotta amphora urns
-    cylinder(0.28, 0.18, 0.82, 8, 'barclayRossoAlicante', { pos: [-8.8, 0.41, -2.35] }),
-    cylinder(0.28, 0.18, 0.82, 8, 'barclayRossoAlicante', { pos: [-8.8, 0.41, 2.75] }),
+    cylinder(0.28, 0.18, 0.82, 8, 'barclayRossoAlicante', { pos: [-11.9, 0.41, -1.6] }),
+    cylinder(0.28, 0.18, 0.82, 8, 'barclayRossoAlicante', { pos: [-11.9, 0.41, 4.6] }),
+    // Corner potted ficus tree
+    cylinder(0.32, 0.24, 0.68, 8, 'barclayRossoAlicante', { pos: [-11.6, 0.34, -2.9] }),
+    cylinder(0.08, 0.1, 1.5, 6, 'barclayTamoWood', { pos: [-11.6, 1.35, -2.9] }),
+    dodecahedron(0.85, 'treeTuftOlive', { pos: [-11.6, 2.35, -2.9], scale: [1.0, 1.2, 1.0] }),
+    // Front window-side seating group facing the huge colonnade windows (x = -9.0, z = 7.2)
+    box([5.4, 0.03, 5.2], 'barclayScrollRug', { pos: [-9.0, 0.015, 7.2], receiveShadow: true }),
+    box([1.8, 0.1, 1.05], 'barclayTamoWood', { pos: [-9.0, 0.34, 7.2] }),
+    box([1.62, 0.28, 0.88], 'barclayTamoWood', { pos: [-9.0, 0.14, 7.2] }),
+    cylinder(0.24, 0.14, 0.16, 8, 'barclayBrass', { pos: [-9.0, 0.47, 7.2] }),
+    // Curved-arm sage-slate velvet sofa (z = 5.1) facing south colonnade windows
+    box([2.72, 0.16, 0.78], 'barclayTamoWood', { pos: [-9.0, 0.08, 5.1] }),
+    box([2.5, 0.32, 0.74], 'barclayLoungeUpholstery', { pos: [-9.0, 0.32, 5.1] }),
+    box([2.76, 0.56, 0.18], 'barclayLoungeUpholstery', { pos: [-9.0, 0.56, 4.78] }),
+    box([0.18, 0.48, 0.82], 'barclayLoungeUpholstery', { pos: [-10.34, 0.44, 5.1] }),
+    box([0.18, 0.48, 0.82], 'barclayLoungeUpholstery', { pos: [-7.66, 0.44, 5.1] }),
+    // Rear quiet reading group (x = -8.6, z = -1.2)
+    box([4.2, 0.03, 3.8], 'barclayScrollRug', { pos: [-8.6, 0.015, -1.2], receiveShadow: true }),
+    cylinder(0.58, 0.62, 0.62, 8, 'barclaySageDamask', { pos: [-8.6, 0.31, -1.0] }),
+    cylinder(0.22, 0.12, 0.16, 8, 'barclayBrass', { pos: [-8.6, 0.7, -1.0] }),
   );
   colliders.push(
-    collider([-8.95, 0.46, 0.2], [0.42, 0.46, 1.35]),
-    collider([-4.8, 2.6, -3.02], [0.18, 2.6, 0.34]),
-    collider([-4.8, 2.6, 3.42], [0.18, 2.6, 0.34]),
-    propCollider([-8.8, 0.45, -2.35], [0.3, 0.45, 0.3]),
-    propCollider([-8.8, 0.45, 2.75], [0.3, 0.45, 0.3]),
+    collider([-12.05, 0.46, 1.0], [0.42, 0.46, 1.35]),
+    propCollider([-11.9, 0.45, -1.6], [0.3, 0.45, 0.3]),
+    propCollider([-11.9, 0.45, 4.6], [0.3, 0.45, 0.3]),
+    collider([-11.6, 0.6, -2.9], [0.35, 0.6, 0.35]),
+    collider([-9.0, 0.21, 7.2], [0.92, 0.21, 0.55]),
+    collider([-9.0, 0.36, 5.1], [1.45, 0.36, 0.46]),
+    collider([-8.6, 0.35, -1.0], [0.64, 0.35, 0.64]),
+  );
+  children.push(
+    child(ochreChair, [-11.1, 0, 7.2], [0, Math.PI * 0.5, 0]),
+    child(ochreChair, [-6.9, 0, 7.2], [0, -Math.PI * 0.5, 0]),
+    child(ochreChair, [-7.2, 0, -2.1], [0, Math.PI * 0.2, 0]),
+    child(ochreChair, [-10.0, 0, -2.1], [0, -Math.PI * 0.2, 0]),
+  );
+
+  // RIGHT SEATING AREA WING (local x = +5.1..+12.8 -> world -X): French Limestone & Gilt-Mirror Salon with huge colonnade windows
+  parts.push(
+    // Ornate tall gilt-framed mirror centered on outer east wall + flanking bronze/alabaster sconces
+    box([0.14, 3.8, 2.4], 'barclayBrass', { pos: [12.72, 3.1, 3.6] }),
+    box([0.08, 3.4, 2.0], 'barclayGlass', { pos: [12.63, 3.1, 3.6] }),
+    box([0.14, 0.5, 0.16], 'barclayBrass', { pos: [12.7, 2.8, 1.4] }),
+    cylinder(0.16, 0.11, 0.34, 8, 'barclayAlabasterGlow', { pos: [12.6, 3.05, 1.4] }),
+    box([0.14, 0.5, 0.16], 'barclayBrass', { pos: [12.7, 2.8, 5.8] }),
+    cylinder(0.16, 0.11, 0.34, 8, 'barclayAlabasterGlow', { pos: [12.6, 3.05, 5.8] }),
+    // Potted indoor ficus trees in corners
+    cylinder(0.32, 0.24, 0.68, 8, 'barclayRossoAlicante', { pos: [11.6, 0.34, -2.9] }),
+    cylinder(0.08, 0.1, 1.5, 6, 'barclayTamoWood', { pos: [11.6, 1.35, -2.9] }),
+    dodecahedron(0.85, 'treeTuftOlive', { pos: [11.6, 2.35, -2.9], scale: [1.0, 1.2, 1.0] }),
+    cylinder(0.32, 0.24, 0.68, 8, 'barclayRossoAlicante', { pos: [11.7, 0.34, 9.8] }),
+    cylinder(0.08, 0.1, 1.5, 6, 'barclayTamoWood', { pos: [11.7, 1.35, 9.8] }),
+    dodecahedron(0.85, 'treeTuftOlive', { pos: [11.7, 2.35, 9.8], scale: [1.0, 1.2, 1.0] }),
+    // Front window-side salon (x = 9.0, z = 7.2): scroll rug, sage-damask octagonal table & 4 ochre armchairs
+    box([5.4, 0.03, 5.4], 'barclayScrollRug', { pos: [9.0, 0.015, 7.2], receiveShadow: true }),
+    cylinder(0.68, 0.72, 0.62, 8, 'barclaySageDamask', { pos: [9.0, 0.31, 7.2] }),
+    cylinder(0.28, 0.16, 0.18, 8, 'barclayBrass', { pos: [9.0, 0.7, 7.2] }),
+    // Rear lounge seating (x = 8.8, z = -1.2): scroll rug, ochre velvet sofa, Tamo coffee table & 2 armchairs
+    box([4.4, 0.03, 4.0], 'barclayScrollRug', { pos: [8.8, 0.015, -1.2], receiveShadow: true }),
+    box([2.72, 0.16, 0.78], 'barclayTamoWood', { pos: [8.8, 0.08, -2.5] }),
+    box([2.5, 0.32, 0.74], 'barclayOchreVelvet', { pos: [8.8, 0.32, -2.5] }),
+    box([2.76, 0.56, 0.18], 'barclayOchreVelvet', { pos: [8.8, 0.56, -2.82] }),
+    box([0.18, 0.48, 0.82], 'barclayOchreVelvet', { pos: [7.46, 0.44, -2.5] }),
+    box([0.18, 0.48, 0.82], 'barclayOchreVelvet', { pos: [10.14, 0.44, -2.5] }),
+    box([1.75, 0.1, 1.0], 'barclayTamoWood', { pos: [8.8, 0.34, -1.0] }),
+    box([1.56, 0.28, 0.82], 'barclayTamoWood', { pos: [8.8, 0.14, -1.0] }),
+    cylinder(0.24, 0.14, 0.16, 8, 'barclayBrass', { pos: [8.8, 0.47, -1.0] }),
+  );
+  colliders.push(
+    collider([11.6, 0.6, -2.9], [0.35, 0.6, 0.35]),
+    collider([11.7, 0.6, 9.8], [0.35, 0.6, 0.35]),
+    collider([9.0, 0.35, 7.2], [0.72, 0.35, 0.72]),
+    collider([8.8, 0.36, -2.5], [1.45, 0.36, 0.46]),
+    collider([8.8, 0.21, -1.0], [0.9, 0.21, 0.52]),
+  );
+  children.push(
+    child(ochreChair, [7.4, 0, 5.8], [0, Math.PI * 0.25, 0]),
+    child(ochreChair, [7.4, 0, 8.6], [0, Math.PI * 0.75, 0]),
+    child(ochreChair, [10.6, 0, 5.8], [0, -Math.PI * 0.25, 0]),
+    child(ochreChair, [10.6, 0, 8.6], [0, -Math.PI * 0.75, 0]),
+    child(ochreChair, [7.2, 0, -0.3], [0, Math.PI * 0.7, 0]),
+    child(ochreChair, [10.4, 0, -0.3], [0, -Math.PI * 0.7, 0]),
   );
 
   // NORTH REAR ROSSO ALICANTE FOYER FEATURE WALL (z = -11.8): serene marble wall visible from entrance — zero elevators
@@ -450,16 +628,22 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     colliders,
     lights: [
       pointLight([0, 6.2, 4.8], 0xffe4b8, 12, 22, 1.75),
-      pointLight([5.8, 3.6, 5.8], 0xffd594, 9, 16, 1.8),
-      pointLight([6.8, 3.6, -0.5], 0xffd89c, 9, 16, 1.8),
-      pointLight([-7.2, 3.8, 0.2], 0xffcf85, 9, 16, 1.8),
+      pointLight([2.6, 3.6, 7.6], 0xffd594, 9, 16, 1.8),
+      pointLight([-9.0, 5.2, 6.8], 0xffe0b0, 11, 18, 1.75),
+      pointLight([-9.0, 4.8, 0.2], 0xffd594, 10, 16, 1.8),
+      pointLight([9.0, 5.2, 6.8], 0xffe0b0, 11, 18, 1.75),
+      pointLight([9.0, 4.8, 0.2], 0xffd89c, 10, 16, 1.8),
       pointLight([0, 4.8, -8.0], 0xffcf94, 12, 18, 1.75),
       pointLight([-11.2, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
       pointLight([-15.2, 4.0, -8.1], 0xffd296, 10, 15, 1.8),
     ],
     halos: [
-      halo([-3.8, 2.55, 8.4], [1.4, 1.1], 0xffd58a, 0.34),
-      halo([3.8, 2.55, 8.4], [1.4, 1.1], 0xffd58a, 0.34),
+      halo([-3.5, 2.55, 10.4], [1.4, 1.1], 0xffd58a, 0.34),
+      halo([3.5, 2.55, 10.4], [1.4, 1.1], 0xffd58a, 0.34),
+      halo([-9.0, 6.48, 6.8], [1.9, 1.3], 0xffe0b0, 0.24),
+      halo([-9.0, 6.48, 0.6], [1.9, 1.3], 0xffe0b0, 0.24),
+      halo([9.0, 6.48, 6.8], [1.9, 1.3], 0xffe0b0, 0.24),
+      halo([9.0, 6.48, 0.6], [1.9, 1.3], 0xffe0b0, 0.24),
       halo([0, 5.3, -8.0], [2.4, 1.6], 0xffe0b0, 0.26),
       halo([-3.6, 3.05, -11.58], [1.0, 0.9], 0xffd89c, 0.28),
       halo([3.6, 3.05, -11.58], [1.0, 0.9], 0xffd89c, 0.28),

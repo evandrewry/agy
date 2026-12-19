@@ -57,7 +57,7 @@ export const barclayLobbyLevel: LevelDefinition = {
     {
       id: 'barclay-concierge',
       label: 'Limestone Concierge Desk',
-      position: [3.6, 0.2, 5.2],
+      position: [2.0, 0.2, 7.6],
       phase: 0.0,
     },
     {

@@ -63,25 +63,26 @@ export function createBarclayTowerBlueprint(): Blueprint {
     parts.push(box([0.45, 0.24, 4.2], 'barclayLimestone', { pos: [bx, 8.62, 12.15] }));
   }
 
-  // Back storefront wall, vestibule backdrop, brushed gold "10" plaque, and swing doors
+  // Back storefront wall: center bronze portal + double-height colonnade windows into left/right seating wings
   parts.push(
-    box([26.8, 1.6, 0.5], 'barclayBronze', { pos: [0, 4.1, 14.05] }),
-    box([26.4, 3.8, 0.25], 'barclayDrapery', { pos: [0, 6.8, 14.18] }),
-  );
-  for (let mx = -12.0; mx <= 12.0; mx += 2.4) {
-    parts.push(box([0.14, 3.8, 0.3], 'barclayBronze', { pos: [mx, 6.8, 14.12] }));
-  }
-  parts.push(
-    // Permanent outer side-window glow backing beyond lobby width (x in [-13.2,-10.3] and [10.3,13.2])
-    box([3.0, 3.6, 0.4], 'barclayLobbyGlow', { pos: [-11.75, 1.96, 14.55] }),
-    box([3.0, 3.6, 0.4], 'barclayLobbyGlow', { pos: [11.75, 1.96, 14.55] }),
-    // Center fake lobby backing & desk hidden once the real lobby interior streams in
-    box([20.6, 3.6, 0.4], 'barclayLobbyGlow', {
-      pos: [0, 1.96, 15.8],
+    // Center entrance bay (worldX = -3.6..+3.6) with "10" lintel and glazed upper transom
+    box([7.2, 1.6, 0.5], 'barclayBronze', { pos: [0, 4.1, 14.05] }),
+    box([7.0, 3.6, 0.12], 'barclayGlass', { pos: [0, 6.7, 14.02] }),
+    box([7.2, 0.25, 0.42], 'barclayBronze', { pos: [0, 8.55, 14.05] }),
+    box([0.14, 3.6, 0.24], 'barclayBronze', { pos: [-2.2, 6.7, 14.02] }),
+    box([0.14, 3.6, 0.24], 'barclayBronze', { pos: [0, 6.7, 14.02] }),
+    box([0.14, 3.6, 0.24], 'barclayBronze', { pos: [2.2, 6.7, 14.02] }),
+    // Full-width fake lobby backing & desk hidden once the real lobby interior streams in
+    box([26.2, 6.6, 0.4], 'barclayLobbyGlow', {
+      pos: [0, 3.5, 15.6],
       tag: PART_TAG.barclayOcclusion,
     }),
     box([4.2, 1.15, 0.9], 'barclayLobbyDesk', {
       pos: [0, 0.74, 15.15],
+      tag: PART_TAG.barclayOcclusion,
+    }),
+    box([26.2, 2.2, 0.3], 'barclayDrapery', {
+      pos: [0, 7.5, 15.6],
       tag: PART_TAG.barclayOcclusion,
     }),
     // Slim bronze vestibule side cheeks bridging revolving door drum to interior opening
@@ -89,6 +90,7 @@ export function createBarclayTowerBlueprint(): Blueprint {
     box([0.16, 3.2, 0.55], 'barclayBronze', { pos: [1.48, 1.6, 14.08] }),
     plane(1.25, 1.25, 'barclayAddressTen', { pos: [0, 3.88, 13.72], rot: [0, Math.PI, 0] }),
   );
+  // Center swing doors flanking the revolving door
   for (const dx of [-2.45, 2.45]) {
     parts.push(
       box([1.55, 2.85, 0.16], 'barclayGlass', { pos: [dx, 1.6, 13.98] }),
@@ -98,8 +100,28 @@ export function createBarclayTowerBlueprint(): Blueprint {
       box([0.95, 0.08, 0.12], 'barclayBrass', { pos: [dx, 1.25, 13.86] }),
     );
   }
-  for (const sx of [-8.2, 8.2]) {
-    parts.push(box([8.8, 3.2, 0.12], 'barclayGlass', { pos: [sx, 1.8, 14.0] }));
+  // Huge double-height colonnade windows (worldX = -12.9..-3.6 and +3.6..+12.9, y = 0.72..6.55)
+  for (const side of [-1, 1] as const) {
+    const sx = side * 8.25;
+    parts.push(
+      // Low granite plinth/sill (y = 0.16..0.72)
+      box([9.5, 0.56, 0.45], 'barclayPlinth', { pos: [sx, 0.44, 14.05] }),
+      // Huge double-height clear glass pane (5.83m tall)
+      box([9.2, 5.83, 0.12], 'barclayGlass', { pos: [sx, 3.635, 14.0] }),
+      // Statuary bronze Roman fenestrated vertical piers & slender intermediate muntins
+      box([0.28, 5.9, 0.34], 'barclayBronze', { pos: [side * 3.6, 3.66, 14.02] }),
+      box([0.28, 5.9, 0.34], 'barclayBronze', { pos: [side * 8.2, 3.66, 14.02] }),
+      box([0.28, 5.9, 0.34], 'barclayBronze', { pos: [side * 12.85, 3.66, 14.02] }),
+      box([0.1, 5.83, 0.22], 'barclayBronze', { pos: [side * 5.9, 3.635, 14.02] }),
+      box([0.1, 5.83, 0.22], 'barclayBronze', { pos: [side * 10.52, 3.635, 14.02] }),
+      // Horizontal bronze transoms
+      box([9.3, 0.18, 0.26], 'barclayBronze', { pos: [sx, 3.55, 14.02] }),
+      box([9.3, 0.1, 0.2], 'barclayBronze', { pos: [sx, 5.15, 14.02] }),
+      // Upper bronze cornice & limestone/lattice spandrel sealing above wing ceiling
+      box([9.6, 0.42, 0.46], 'barclayBronze', { pos: [sx, 6.76, 14.05] }),
+      box([9.6, 1.75, 0.36], 'barclayLimestone', { pos: [sx, 7.82, 14.12] }),
+      plane(9.2, 1.35, 'barclayLattice', { pos: [sx, 7.7, 13.92] }),
+    );
   }
   // Storefront colliders split around the central revolving door portal (x in [-1.5, +1.5], y in [0, 3.2])
   colliders.push(

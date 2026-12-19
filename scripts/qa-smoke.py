@@ -567,6 +567,44 @@ def main() -> int:
                             raise AssertionError(
                                 f'Expected 10-barclay-lobby deep in elevator hall, got {deep_level_id}'
                             )
+                        # Left seating wing (world +X) looking out through huge east colonnade windows
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(8.8, 1.0, 24.05, 0.15, -0.04, 3.6)'
+                        )
+                        page.wait_for_timeout(400)
+                        lw_level_id = page.evaluate(
+                            '() => window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null'
+                        )
+                        if lw_level_id != '10-barclay-lobby':
+                            raise AssertionError(
+                                f'Expected 10-barclay-lobby in left seating wing, got {lw_level_id}'
+                            )
+                        (screenshots_dir / '31c-10-barclay-left-wing-windows.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Right seating wing (world -X) looking out through huge west colonnade windows
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(-8.8, 1.0, 24.05, -0.15, -0.04, 3.6)'
+                        )
+                        page.wait_for_timeout(400)
+                        rw_level_id = page.evaluate(
+                            '() => window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null'
+                        )
+                        if rw_level_id != '10-barclay-lobby':
+                            raise AssertionError(
+                                f'Expected 10-barclay-lobby in right seating wing, got {rw_level_id}'
+                            )
+                        (screenshots_dir / '31d-10-barclay-right-wing-windows.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Outside-looking-in colonnade view of the huge double-height windows & lit seating wing
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(7.5, 1.0, 11.4, 3.14159, -0.08, 3.6)'
+                        )
+                        page.wait_for_timeout(400)
+                        (screenshots_dir / '31e-10-barclay-colonnade-windows.png').write_bytes(
+                            page.screenshot()
+                        )
                     elif target_id == 'four-seasons-lobby':
                         # World coordinates inside seamlessly mounted CUT West Wing:
                         # mount pos [-26.0, 0.16, -23.2], scale [0.88, 0.96, 0.96]
