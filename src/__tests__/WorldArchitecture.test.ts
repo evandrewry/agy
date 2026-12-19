@@ -1661,14 +1661,63 @@ describe('WorldArchitecture', () => {
           );
           expect(hallClearRay).toBeNull();
 
-          const hallEndWallHit = levelPhysics.castRay(
-            { x: 0, y: 1.0, z: -8.1 },
+          // Door 1 opens east from the elevator lobby onto the slight incline ramp into the service wing
+          expect(
+            levelPhysics.castRay({ x: -16.5, y: 1.5, z: -8.1 }, { x: -1, y: 0, z: 0 }, 8.0),
+          ).toBeNull();
+          const rampHits = [-18.8, -21.25, -23.8].map((rx) => {
+            const hit = levelPhysics.castRay(
+              { x: rx, y: 2.5, z: -8.1 },
+              { x: 0, y: -1, z: 0 },
+              4.0,
+            );
+            expect(hit).not.toBeNull();
+            return 2.5 - hit!.distance;
+          });
+          expect(rampHits[0]).toBeGreaterThan(-0.05);
+          expect(rampHits[1]).toBeGreaterThan(rampHits[0] + 0.15);
+          expect(rampHits[2]).toBeGreaterThan(rampHits[1] + 0.15);
+          expect(rampHits[2]).toBeCloseTo(0.57, 1);
+
+          // Solid floor throughout package room, rear hallway & Barclay Tower Garage (local y = 0.64)
+          for (const [sx, sz] of [
+            [-28.6, -8.5],
+            [-34.8, -8.5],
+            [-41.8, -12.6],
+          ] as const) {
+            const hit = levelPhysics.castRay({ x: sx, y: 2.5, z: sz }, { x: 0, y: -1, z: 0 }, 4.0);
+            expect(hit).not.toBeNull();
+            expect(2.5 - hit!.distance).toBeCloseTo(0.64, 1);
+          }
+
+          // Clear corridor through package room -> rear hallway -> Vesey St garage east wall
+          expect(
+            levelPhysics.castRay({ x: -24.8, y: 1.8, z: -8.5 }, { x: -1, y: 0, z: 0 }, 18.0),
+          ).toBeNull();
+          const garageEastWall = levelPhysics.castRay(
+            { x: -37.2, y: 1.8, z: -8.5 },
             { x: -1, y: 0, z: 0 },
-            20.0,
+            11.0,
           );
-          expect(hallEndWallHit).not.toBeNull();
-          expect(hallEndWallHit!.distance).toBeGreaterThan(17.2);
-          expect(hallEndWallHit!.distance).toBeLessThan(18.4);
+          expect(garageEastWall).not.toBeNull();
+          expect(garageEastWall!.distance).toBeGreaterThan(9.0);
+          expect(garageEastWall!.distance).toBeLessThan(10.0);
+
+          // Service wing child includes dry cleaner garment rack, mailbox bank & Vesey St garage signage
+          const serviceWing = (lobbyBp.children ?? []).find(
+            (c) => c.blueprint.name === 'Barclay_Service_Wing',
+          );
+          expect(serviceWing).toBeDefined();
+          expect(
+            (serviceWing!.blueprint.parts ?? []).some(
+              (p) => p.kind === 'plane' && p.material === 'dryCleanGarmentRack',
+            ),
+          ).toBe(true);
+          expect(
+            (serviceWing!.blueprint.parts ?? []).some(
+              (p) => p.kind === 'plane' && p.material === 'serviceMailboxBank',
+            ),
+          ).toBe(true);
 
           // Clear perpendicular sightline south from middle low-rise elevator (-12.4, -8.1) into high-rise offshoot
           expect(
@@ -2032,6 +2081,19 @@ describe('WorldArchitecture', () => {
       playerPos.x = 12.4;
       playerPos.y = 1.15;
       playerPos.z = 41.3;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
+      // East service ramp doorway, package room, rear hallway & Vesey St garage remain clear and active
+      expect(physics.castRay({ x: 16.5, y: 1.6, z: 34.35 }, { x: 1, y: 0, z: 0 }, 8.0)).toBeNull();
+      expect(physics.castRay({ x: 25.0, y: 1.9, z: 34.75 }, { x: 1, y: 0, z: 0 }, 18.0)).toBeNull();
+      playerPos.x = 28.6;
+      playerPos.y = 1.8;
+      playerPos.z = 34.75;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
+      playerPos.x = 41.8;
+      playerPos.y = 1.8;
+      playerPos.z = 38.0;
       streaming.fixedUpdate(1 / 60, ctx, false);
       expect(streaming.activeLevelId).toBe(LEVEL_ID.barclayLobby);
 

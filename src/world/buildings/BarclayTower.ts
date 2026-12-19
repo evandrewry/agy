@@ -174,13 +174,24 @@ export function createBarclayTowerBlueprint(): Blueprint {
     }),
     box([5.9, 1.24, 20.9], 'barclayPlinth', { pos: [16.1, 0.78, 20.6] }),
     box([3.8, 6.2, 0.25], 'barclayGlass', { pos: [16.1, 3.8, 10.16] }),
-    // Outer east shell wall along 225 Broadway (x = 18.2..19.0) enclosing the elevator hallway pocket
-    box([0.8, 8.8, 7.8], 'barclayLimestone', {
-      pos: [18.6, 4.4, 34.9],
+    // Outer east shell wall along 225 Broadway split around the east service ramp doorway (worldZ = 33.1..35.6)
+    box([0.8, 8.8, 2.1], 'barclayLimestone', {
+      pos: [18.6, 4.4, 32.05],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([0.9, 1.24, 7.9], 'barclayPlinth', { pos: [18.6, 0.78, 34.9] }),
+    box([0.8, 8.8, 3.2], 'barclayLimestone', {
+      pos: [18.6, 4.4, 37.2],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.8, 5.2, 2.5], 'barclayLimestone', {
+      pos: [18.6, 6.2, 34.35],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.9, 1.24, 2.2], 'barclayPlinth', { pos: [18.6, 0.78, 32.05] }),
+    box([0.9, 1.24, 3.3], 'barclayPlinth', { pos: [18.6, 0.78, 37.2] }),
     // Rear enclosure wall split around the perpendicular high-rise elevator offshoot (worldX = 10.2..14.6)
     box([23.6, 8.8, 0.4], 'barclayLimestone', {
       pos: [-1.6, 4.4, 38.6],
@@ -225,7 +236,8 @@ export function createBarclayTowerBlueprint(): Blueprint {
   colliders.push(
     collider([-16.1, 4.4, 24.5], [2.95, 4.4, 14.35]),
     collider([16.1, 4.4, 20.6], [2.95, 4.4, 10.45]),
-    collider([18.6, 4.4, 34.9], [0.45, 4.4, 3.95]),
+    collider([18.6, 4.4, 32.05], [0.45, 4.4, 1.05]),
+    collider([18.6, 4.4, 37.2], [0.45, 4.4, 1.6]),
     collider([-1.6, 4.4, 38.6], [11.8, 4.4, 0.45]),
     collider([16.8, 4.4, 38.6], [2.2, 4.4, 0.45]),
     collider([9.65, 2.6, 42.2], [0.3, 2.6, 3.6]),

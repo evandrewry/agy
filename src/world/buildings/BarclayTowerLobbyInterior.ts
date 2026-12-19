@@ -14,6 +14,7 @@ import {
   propCollider,
   SIGN_FINISH,
 } from '@/world/core/Blueprint';
+import { createBarclayServiceWingBlueprint } from '@/world/buildings/BarclayServiceWing';
 import {
   createConciergeDeskBlueprint,
   createLobbyArmchairBlueprint,
@@ -527,7 +528,19 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
       pos: [-12.5, 2.4, -5.55],
       receiveShadow: true,
     }),
-    box([0.5, 4.8, 5.6], 'barclayRossoAlicante', { pos: [-18.05, 2.4, -8.1], receiveShadow: true }),
+    // Main elevator hall east end wall split around service ramp doorway (local z = -9.2..-7.0)
+    box([0.5, 4.8, 1.7], 'barclayRossoAlicante', {
+      pos: [-18.05, 2.4, -10.05],
+      receiveShadow: true,
+    }),
+    box([0.5, 4.8, 1.7], 'barclayRossoAlicante', {
+      pos: [-18.05, 2.4, -6.15],
+      receiveShadow: true,
+    }),
+    box([0.5, 1.85, 2.2], 'barclayRossoAlicante', {
+      pos: [-18.05, 3.875, -8.1],
+      receiveShadow: true,
+    }),
     // Main elevator hall south wall split around perpendicular offshoot archway (x in [-14.4, -10.4])
     box([3.65, 4.8, 0.5], 'barclayRossoAlicante', {
       pos: [-16.225, 2.4, -10.65],
@@ -552,7 +565,8 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
     box([0.54, 0.42, 0.16], 'barclayPlinth', { pos: [-13.8, 0.21, -5.82] }),
     box([0.54, 0.42, 0.16], 'barclayPlinth', { pos: [-11.0, 0.21, -5.82] }),
     box([1.67, 0.42, 0.16], 'barclayPlinth', { pos: [-7.635, 0.21, -5.82] }),
-    box([0.16, 0.42, 5.0], 'barclayPlinth', { pos: [-17.78, 0.21, -8.1] }),
+    box([0.16, 0.42, 1.3], 'barclayPlinth', { pos: [-17.78, 0.21, -9.85] }),
+    box([0.16, 0.42, 1.3], 'barclayPlinth', { pos: [-17.78, 0.21, -6.35] }),
     box([3.55, 0.12, 0.14], 'barclayBrass', { pos: [-16.2, 1.05, -10.38] }),
     box([3.55, 0.12, 0.14], 'barclayBrass', { pos: [-8.6, 1.05, -10.38] }),
     box([1.67, 0.12, 0.14], 'barclayBrass', { pos: [-17.165, 1.05, -5.82] }),
@@ -600,35 +614,16 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
       },
       { pos: [-12.4, 3.86, -10.32] },
     ),
-    // Far-east end-wall framed plaque & Tamo wood console table with alabaster lamp
-    box([0.1, 0.9, 2.55], 'barclayBrass', { pos: [-17.76, 2.95, -8.1] }),
-    plane(
-      2.35,
-      0.72,
-      {
-        sign: {
-          label: '10 BARCLAY STREET',
-          bg: '#2a1410',
-          fg: '#f2d9a0',
-          subtitle: 'ELEVATOR LOBBY',
-        },
-      },
-      { pos: [-17.7, 2.95, -8.1], rot: [0, Math.PI * 0.5, 0] },
-    ),
-    box([0.62, 0.08, 2.1], 'barclayTamoWood', { pos: [-17.35, 0.86, -8.1] }),
-    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-17.35, 0.42, -8.98] }),
-    box([0.08, 0.84, 0.08], 'darkMetal', { pos: [-17.35, 0.42, -7.22] }),
-    cylinder(0.08, 0.11, 0.34, 6, 'barclayBrass', { pos: [-17.35, 1.07, -8.1] }),
-    cylinder(0.16, 0.2, 0.22, 6, 'barclayAlabasterGlow', { pos: [-17.35, 1.32, -8.1] }),
   );
   colliders.push(
     collider([-12.4, -0.25, -14.95], [2.6, 0.25, 4.4]),
     collider([-12.5, 2.4, -5.55], [5.7, 2.4, 0.28]),
     collider([-16.225, 2.4, -10.65], [1.85, 2.4, 0.28]),
     collider([-8.6, 2.4, -10.65], [1.8, 2.4, 0.28]),
-    collider([-18.05, 2.4, -8.1], [0.28, 2.4, 2.8]),
-    collider([-17.35, 0.46, -8.1], [0.35, 0.46, 1.08]),
+    collider([-18.05, 2.4, -10.05], [0.28, 2.4, 0.85]),
+    collider([-18.05, 2.4, -6.15], [0.28, 2.4, 0.85]),
   );
+  children.push(child(createBarclayServiceWingBlueprint(), [0, 0, 0]));
 
   // 3 lower-floor passenger elevators (floors 1–30) on the NORTH wall (local z = -5.82, facing south)
   // Middle elevator centered at local x = -12.4 directly opposite the perpendicular high-rise offshoot

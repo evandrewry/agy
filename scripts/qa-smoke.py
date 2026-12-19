@@ -607,6 +607,68 @@ def main() -> int:
                         (screenshots_dir / '31i-10-barclay-highrise-elevators.png').write_bytes(
                             page.screenshot()
                         )
+                        # East doorway of lower elevator lobby looking up the slight incline ramp toward package room
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(15.6, 1.0, 34.35, -1.5708, -0.04, 3.0)'
+                        )
+                        page.wait_for_timeout(350)
+                        (screenshots_dir / '31j-10-barclay-service-ramp.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Package room & service entrance lobby (packages desk, shelves, boxes, service door)
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(27.2, 1.65, 35.1, -0.45, -0.04, 2.5)'
+                        )
+                        page.wait_for_timeout(400)
+                        pkg_level_id = page.evaluate(
+                            '() => window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null'
+                        )
+                        if pkg_level_id != '10-barclay-lobby':
+                            raise AssertionError(
+                                f'Expected 10-barclay-lobby in package room, got {pkg_level_id}'
+                            )
+                        (screenshots_dir / '31k-10-barclay-package-room.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Looking south inside package room at dry cleaning & valet office booth
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(28.6, 1.65, 35.5, 3.14159, -0.04, 2.3)'
+                        )
+                        page.wait_for_timeout(350)
+                        (screenshots_dir / '31l-10-barclay-dry-cleaner.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Rear hallway connecting east into the Barclay Tower Garage (Vesey St)
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(31.8, 1.65, 34.75, -1.5708, -0.04, 2.8)'
+                        )
+                        page.wait_for_timeout(350)
+                        (screenshots_dir / '31m-10-barclay-rear-hallway-garage.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Inside Barclay Tower Garage (Vesey St): parked cars, stalls, columns & roll-up gate
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(41.8, 1.65, 35.8, 3.14159, -0.05, 4.0)'
+                        )
+                        page.wait_for_timeout(400)
+                        garage_level_id = page.evaluate(
+                            '() => window.__GAME__?.getDebugSnapshot?.()?.levelId ?? null'
+                        )
+                        if garage_level_id != '10-barclay-lobby':
+                            raise AssertionError(
+                                f'Expected 10-barclay-lobby inside Vesey St garage, got {garage_level_id}'
+                            )
+                        (screenshots_dir / '31n-10-barclay-vesey-garage.png').write_bytes(
+                            page.screenshot()
+                        )
+                        # Exterior view on Vesey St looking north at the Barclay Tower Garage portal
+                        page.evaluate(
+                            '() => window.__GAME__?.teleportForQa(41.8, 1.0, 54.0, 0.0, 0.08, 4.8)'
+                        )
+                        page.wait_for_timeout(400)
+                        (screenshots_dir / '31o-vesey-st-garage-exterior.png').write_bytes(
+                            page.screenshot()
+                        )
                         # Left seating wing (world +X) looking out through huge east colonnade windows
                         page.evaluate(
                             '() => window.__GAME__?.teleportForQa(8.8, 1.0, 24.05, 0.15, -0.04, 3.6)'

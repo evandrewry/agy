@@ -1000,3 +1000,87 @@ export function createCrimsonCarpetTexture(tracker: ResourceTracker, repeatX = 1
   rect(ctx, 27, 0, 1, 32, '#9c7833');
   return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
 }
+
+// ---------------------------------------------------------------------------
+// 10 Barclay Street Service Wing — Package Room, Dry Cleaner & Mail Wall
+// ---------------------------------------------------------------------------
+
+export function createServiceCardboardBoxTexture(tracker: ResourceTracker) {
+  const { canvas, ctx } = createPixelCanvas(32, 32);
+  ditherRect(ctx, 0, 0, 32, 32, '#b98d5c', '#a3784a', 0.42);
+  stippleRect(ctx, 0, 0, 32, 32, ['#c99e6b', '#8d643c'], 0.16, 709);
+
+  // Subtle corrugated border seam & packing tape strip
+  rect(ctx, 0, 0, 32, 1, '#755231');
+  rect(ctx, 0, 31, 32, 1, '#755231');
+  rect(ctx, 0, 0, 1, 32, '#755231');
+  rect(ctx, 31, 0, 1, 32, '#755231');
+  rect(ctx, 0, 5, 32, 3, '#d7c097');
+  rect(ctx, 14, 0, 4, 32, '#c8b083');
+  rect(ctx, 15, 0, 2, 32, '#e2cea7');
+
+  // White shipping label with barcode ticks & red "FRAGILE" sticker
+  rect(ctx, 4, 11, 9, 8, '#f0ece0');
+  rect(ctx, 5, 12, 6, 1, '#4a453e');
+  rect(ctx, 5, 14, 7, 1, '#686259');
+  for (let bx = 5; bx < 12; bx += 2) {
+    rect(ctx, bx, 16, 1, 2, '#282520');
+  }
+  rect(ctx, 21, 21, 7, 5, '#b83c32');
+  rect(ctx, 22, 23, 5, 1, '#f4e8d2');
+
+  return finalizePixelTexture(canvas, tracker, 1, 1, { clamp: true });
+}
+
+export function createDryCleanGarmentRackTexture(tracker: ResourceTracker) {
+  const { canvas, ctx } = createPixelCanvas(48, 48);
+  // Warm dark back-of-house tile & rail backdrop
+  ditherRect(ctx, 0, 0, 48, 48, '#263434', '#1d2929', 0.45);
+  for (let y = 8; y < 48; y += 8) {
+    rect(ctx, 0, y, 48, 1, '#1a2424');
+  }
+  // Brushed brass conveyor rail + wire hanger hooks
+  rect(ctx, 0, 4, 48, 2, '#c8a359');
+  rect(ctx, 0, 5, 48, 1, '#8c6e32');
+
+  const garments: readonly { x: number; w: number; h: number; body: string; shade: string }[] = [
+    { x: 2, w: 6, h: 31, body: '#e5dfd0', shade: '#c6beab' },
+    { x: 9, w: 5, h: 35, body: '#2c415e', shade: '#1f2f45' },
+    { x: 15, w: 6, h: 29, body: '#dde6eb', shade: '#b5c4cd' },
+    { x: 22, w: 6, h: 37, body: '#6e2a34', shade: '#4d1b22' },
+    { x: 29, w: 5, h: 32, body: '#5c6f5e', shade: '#425244' },
+    { x: 35, w: 6, h: 34, body: '#e8e2d5', shade: '#c7c0b0' },
+    { x: 42, w: 4, h: 30, body: '#404854', shade: '#2a3038' },
+  ];
+
+  for (const g of garments) {
+    const mid = g.x + Math.floor(g.w / 2);
+    rect(ctx, mid, 6, 1, 3, '#b8bdc2');
+    rect(ctx, g.x + 1, 8, g.w - 2, 2, '#a38042');
+    rect(ctx, g.x, 10, g.w, g.h, g.body);
+    rect(ctx, g.x + g.w - 1, 10, 1, g.h, g.shade);
+    // Crisp plastic garment-bag highlight sheen & paper ticket tag
+    rect(ctx, g.x + 1, 12, 1, g.h - 5, '#f6f8fa');
+    rect(ctx, g.x + 1, 10 + Math.floor(g.h * 0.45), g.w - 2, 1, g.shade);
+    rect(ctx, g.x + 1, 13, 2, 3, '#e6be6c');
+  }
+  return finalizePixelTexture(canvas, tracker, 1, 1, { clamp: true });
+}
+
+export function createServiceMailboxBankTexture(tracker: ResourceTracker) {
+  const { canvas, ctx } = createPixelCanvas(48, 48);
+  rect(ctx, 0, 0, 48, 48, '#3b2b1d');
+  // 4 x 6 grid of brushed brass residential apartment mailboxes
+  for (let row = 0; row < 6; row += 1) {
+    for (let col = 0; col < 4; col += 1) {
+      const mx = 2 + col * 11;
+      const my = 2 + row * 7;
+      ditherRect(ctx, mx, my, 10, 6, '#c7a45b', '#a88744', 0.35);
+      rect(ctx, mx, my, 10, 1, '#e3c781');
+      rect(ctx, mx + 2, my + 2, 3, 1, '#4d3a24');
+      rect(ctx, mx + 7, my + 3, 2, 2, '#282018');
+      px(ctx, mx + 8, my + 3, '#100c08');
+    }
+  }
+  return finalizePixelTexture(canvas, tracker, 1, 1, { clamp: true });
+}

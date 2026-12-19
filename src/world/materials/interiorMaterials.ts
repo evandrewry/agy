@@ -23,10 +23,13 @@ import {
   createCutParquetFloorTexture,
   createCutWineWallTexture,
   createDarkOakTexture,
+  createDryCleanGarmentRackTexture,
   createFourSeasonsWingArtTexture,
   createGildedBooksTexture,
   createGothicSkylightTexture,
   createRossoAlicanteMarbleTexture,
+  createServiceCardboardBoxTexture,
+  createServiceMailboxBankTexture,
   createSkyrosMarbleTexture,
   createStainedGlassWindowTexture,
   createTamoWoodTexture,
@@ -223,6 +226,31 @@ export function createInteriorMaterials(t: ResourceTracker) {
         metalness: 0.04,
       });
     },
+    serviceCardboardBox: () =>
+      new THREE.MeshStandardMaterial({
+        map: createServiceCardboardBoxTexture(t),
+        roughness: 0.88,
+        metalness: 0.02,
+        flatShading: true,
+      }),
+    dryCleanGarmentRack: () => {
+      const map = createDryCleanGarmentRackTexture(t);
+      return new THREE.MeshStandardMaterial({
+        map,
+        emissive: 0x263230,
+        emissiveMap: map,
+        emissiveIntensity: 0.25,
+        roughness: 0.56,
+        metalness: 0.08,
+      });
+    },
+    serviceMailboxBank: () =>
+      new THREE.MeshStandardMaterial({
+        map: createServiceMailboxBankTexture(t),
+        roughness: 0.42,
+        metalness: 0.58,
+        flatShading: true,
+      }),
     barclayScrollRug: () =>
       new THREE.MeshStandardMaterial({
         map: createBarclayScrollRugTexture(t),

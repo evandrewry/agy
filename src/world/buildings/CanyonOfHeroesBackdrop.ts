@@ -70,9 +70,60 @@ export function createCanyonOfHeroesBackdropBlueprint(): Blueprint {
   }
 
   // West side of Broadway (St. Paul's occupies z = 58.5..90.5)
+  // South half of 225 Broadway ground floor (y = 0..5.2) is hollowed for 10 Barclay's east service wing & Vesey St garage
   parts.push(
-    box([29.0, 10.0, 15.4], 'transportationLimestone', {
-      pos: [33.5, 5.0, 38.1],
+    // Outer north wall against 225 Broadway (x = 19.0..48.0, z = 30.4..31.0)
+    box([29.0, 5.2, 0.6], 'transportationLimestone', {
+      pos: [33.5, 2.6, 30.7],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Outer Broadway east wall (x = 47.0..48.0, z = 30.4..45.8)
+    box([1.0, 5.2, 15.4], 'transportationLimestone', {
+      pos: [47.5, 2.6, 38.1],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Outer Vesey St south facade split around recessed Barclay Tower Garage bay (x = 39.0..44.6)
+    box([20.0, 5.2, 0.5], 'transportationLimestone', {
+      pos: [29.0, 2.6, 45.55],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([3.4, 5.2, 0.5], 'transportationLimestone', {
+      pos: [46.3, 2.6, 45.55],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([5.6, 1.5, 0.5], 'transportationLimestone', {
+      pos: [41.8, 4.45, 45.55],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Exterior Vesey St Barclay Tower Garage portal, recessed steel roll-up door & overhead sign
+    box([5.6, 3.6, 0.24], 'darkMetal', { pos: [41.8, 1.8, 45.48] }),
+    box([5.56, 0.08, 0.26], 'church100SpandrelMetal', { pos: [41.8, 0.6, 45.5] }),
+    box([5.56, 0.08, 0.26], 'church100SpandrelMetal', { pos: [41.8, 1.2, 45.5] }),
+    box([5.56, 0.08, 0.26], 'church100SpandrelMetal', { pos: [41.8, 1.8, 45.5] }),
+    box([5.56, 0.08, 0.26], 'church100SpandrelMetal', { pos: [41.8, 2.4, 45.5] }),
+    box([5.56, 0.08, 0.26], 'church100SpandrelMetal', { pos: [41.8, 3.0, 45.5] }),
+    box([5.8, 0.28, 0.58], 'barclayBrass', { pos: [41.8, 3.62, 45.64] }),
+    plane(
+      5.2,
+      0.82,
+      {
+        sign: {
+          label: 'BARCLAY GARAGE',
+          bg: '#1c1f24',
+          fg: '#f5c74c',
+          subtitle: 'VESEY ST PARKING',
+        },
+      },
+      { pos: [41.8, 4.38, 45.84] },
+    ),
+    // Upper podium (y = 5.2..10.0) and tower shaft (y = 10.0..96.0) intact
+    box([29.0, 4.8, 15.4], 'transportationLimestone', {
+      pos: [33.5, 7.6, 38.1],
       castShadow: true,
       receiveShadow: true,
     }),
@@ -200,7 +251,12 @@ export function createCanyonOfHeroesBackdropBlueprint(): Blueprint {
   }
 
   colliders.push(
-    collider([33.5, 12.0, 38.1], [14.55, 12.0, 7.75]),
+    collider([33.5, 2.6, 30.7], [14.5, 2.6, 0.32]),
+    collider([47.5, 2.6, 38.1], [0.55, 2.6, 7.75]),
+    collider([29.0, 2.6, 45.55], [10.0, 2.6, 0.28]),
+    collider([46.3, 2.6, 45.55], [1.7, 2.6, 0.28]),
+    collider([41.8, 2.6, 45.55], [2.8, 2.6, 0.28]),
+    collider([33.5, 14.6, 38.1], [14.55, 9.4, 7.75]),
     collider([90.0, 12.0, 74.5], [18.05, 12.0, 16.05]),
     collider([18.0, 12.0, 121.0], [30.05, 12.0, 17.05]),
     collider([85.0, 9.0, 114.0], [13.05, 9.0, 10.55]),
