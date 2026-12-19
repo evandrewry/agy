@@ -9,6 +9,9 @@ import {
   createCharcoalBrickLoftTexture,
   createCityHallBluestoneTexture,
   createCityHallFacadeTexture,
+  createCityHallForecourtStoneTexture,
+  createCityHallHexPaverTexture,
+  createCityHallMulchBedTexture,
   createDobSunBuildingTexture,
   createEmigrantBankTexture,
   createIrisGlassTowerTexture,
@@ -16,6 +19,7 @@ import {
   createJengaGlassFacadeTexture,
   createModernGlassTowerTexture,
   createMunicipalBuildingTexture,
+  createNycSubwayGreenTexture,
   createParkMurrayFacadeTexture,
   createParkRowArtDecoTexture,
   createParkRowBeauxArtsTexture,
@@ -53,6 +57,30 @@ export function createCivicEastMaterials(t: ResourceTracker) {
         map: createCityHallBluestoneTexture(t, 6, 6),
         roughness: 0.78,
         metalness: 0.04,
+      }),
+    cityHallHexPaver: () =>
+      new THREE.MeshStandardMaterial({
+        map: createCityHallHexPaverTexture(t, 6, 6),
+        roughness: 0.82,
+        metalness: 0.04,
+      }),
+    cityHallForecourtStone: () =>
+      new THREE.MeshStandardMaterial({
+        map: createCityHallForecourtStoneTexture(t, 6, 4),
+        roughness: 0.76,
+        metalness: 0.04,
+      }),
+    cityHallMulchBed: () =>
+      new THREE.MeshStandardMaterial({
+        map: createCityHallMulchBedTexture(t, 2, 2),
+        roughness: 0.96,
+      }),
+    nycSubwayGreen: () =>
+      new THREE.MeshStandardMaterial({
+        map: createNycSubwayGreenTexture(t, 2, 2),
+        roughness: 0.46,
+        metalness: 0.56,
+        flatShading: true,
       }),
     cityHallMarble: () =>
       new THREE.MeshStandardMaterial({

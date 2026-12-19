@@ -12,12 +12,25 @@ import {
   type MeshPartSpec,
   octahedron,
   plane,
+  pointLight,
+  type PointLightSpec,
   pointedArch,
   propCollider,
   trianglePrism,
 } from '@/world/core/Blueprint';
+import {
+  addCurvedWalkway,
+  addGatePiers,
+  addLawnHoopBorder,
+  addSlicedParkLawns,
+  buildFenceSpan,
+  eastFenceX,
+} from '@/world/buildings/CityHallPark';
+import { createClassicParkBenchBlueprint } from '@/world/prefabs/ClassicParkBench';
+import { createHistoricParkLampBlueprint } from '@/world/prefabs/HistoricParkLamp';
 import { createRetroTreeBlueprint } from '@/world/prefabs/RetroTree';
 import { createCornerStreetSignBlueprint } from '@/world/prefabs/StreetSignPost';
+import { createSubwayEntranceBlueprint } from '@/world/prefabs/SubwayEntrance';
 
 /**
  * Tweed Courthouse (52 Chambers Street, c. 1881) — scaled to ~42m x 20m at 0.70x map scale.
@@ -656,24 +669,18 @@ function createJavitsFederalBlueprint(): Blueprint {
  *   and rotated Centre St ([206, 0, -104], rotY=-0.183, 18m ROW) meeting Park Row at [206, -104]!
  */
 export function createCivicCenterBackdropBlueprint(): Blueprint {
+  const halos: HaloSpec[] = [];
+  const lights: PointLightSpec[] = [];
+  const parkBench = createClassicParkBenchBlueprint();
+  const parkLamp = createHistoricParkLampBlueprint();
+  const cityHallSubway = createSubwayEntranceBlueprint('CITY HALL', 'R · W  SUBWAY');
+  const brooklynBridgeSubway = createSubwayEntranceBlueprint(
+    'BROOKLYN BRIDGE',
+    '4 · 5 · 6 · J · Z',
+  );
+  const centreStSubway = createSubwayEntranceBlueprint('CITY HALL · CTR ST', '4 · 5 · 6 · J · Z');
+
   const parts: MeshPartSpec[] = [
-    // North City Hall Park lawns & Greenway kept strictly west of Park Row Seg 2 & Centre St
-    box([88.0, 0.08, 116.0], 'cityHallLawn', { pos: [116.0, 0.02, -114.0], receiveShadow: true }),
-    box([46.0, 0.08, 62.0], 'cityHallLawn', { pos: [179.0, 0.02, -140.0], receiveShadow: true }),
-    // City Hall Park Greenway & border bluestone walks
-    box([126.0, 0.08, 4.2], 'cityHallBluestone', {
-      pos: [137.0, 0.04, -171.5],
-      receiveShadow: true,
-    }),
-    box([4.2, 0.08, 116.0], 'cityHallBluestone', {
-      pos: [74.1, 0.04, -114.0],
-      receiveShadow: true,
-    }),
-    box([122.0, 0.08, 5.2], 'cityHallBluestone', {
-      pos: [134.0, 0.05, -135.0],
-      rot: [0, -0.22, 0],
-      receiveShadow: true,
-    }),
     // African Burial Ground green lawn plaza immediately east of 290 Broadway
     box([26.0, 0.08, 32.0], 'cityHallLawn', { pos: [133.0, 0.04, -248.0], receiveShadow: true }),
     box([26.4, 0.25, 0.45], 'stPetersSmoothGranite', { pos: [133.0, 0.16, -264.0] }),
@@ -723,11 +730,6 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     box([1.6, 0.15, 88.4], 'sidewalkConcrete', { pos: [159.0, 0.075, -232.8] }),
     box([0.22, 0.16, 88.4], 'graniteCurb', { pos: [148.8, 0.08, -232.8] }),
     box([0.22, 0.16, 88.4], 'graniteCurb', { pos: [158.2, 0.08, -232.8] }),
-
-    // Broadway Park Perimeter iron fence extension north to Chambers St (x = 72, z = -56..-172)
-    box([0.14, 1.35, 116.0], 'castIron', { pos: [72.0, 0.85, -114.0] }),
-    // Offset Chambers St south park iron fence behind concrete walk (z = -171.8)
-    box([139.0, 1.35, 0.14], 'castIron', { pos: [141.0, 0.85, -171.8] }),
   ];
 
   const colliders: ColliderSpec[] = [
@@ -735,11 +737,255 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     collider([70.0, 0.075, -203.7], [2.0, 0.075, 15.1]),
     collider([141.0, 0.075, -172.7], [69.0, 0.075, 0.9]),
     collider([141.0, 0.075, -189.6], [69.0, 0.075, 1.0]),
-    collider([72.0, 6.0, -114.0], [0.45, 6.0, 58.0]),
-    collider([141.0, 6.0, -171.8], [69.5, 6.0, 0.45]),
     // Seal narrow alley between 280 Broadway (x = 109) and 51 Chambers (x = 112)
     collider([110.5, 6.0, -190.2], [2.0, 6.0, 0.5]),
   ];
+
+  // =========================================================================
+  // NORTH CITY HALL PARK LAWNS, GREENWAY, TWEED LAWNS & EAST TRANSIT PLAZA
+  // =========================================================================
+  addSlicedParkLawns(-114.0, -171.6, 2.0, parts, colliders);
+
+  // Sweeping curved City Hall Park Greenway connecting Broadway/Warren -> East Transit Plaza
+  parts.push(
+    box([6.0, 0.03, 5.4], 'cityHallHexPaver', {
+      pos: [75.15, 0.172, -133.9],
+      receiveShadow: true,
+    }),
+  );
+  addCurvedWalkway(
+    [
+      [77.0, -133.3],
+      [92.0, -131.5],
+      [114.0, -129.0],
+      [134.0, -128.5],
+      [156.0, -129.5],
+      [175.0, -126.0],
+    ],
+    5.4,
+    0.172,
+    'cityHallHexPaver',
+    parts,
+  );
+
+  // Border hex walks inside Broadway north (z = -119..-171) & Chambers St south (z = -169.8)
+  parts.push(
+    box([3.8, 0.03, 52.0], 'cityHallHexPaver', { pos: [74.2, 0.172, -145.0], receiveShadow: true }),
+    box([134.0, 0.03, 3.4], 'cityHallHexPaver', {
+      pos: [140.0, 0.172, -169.8],
+      receiveShadow: true,
+    }),
+    // Tweed Courthouse south & north pale-granite forecourt plazas
+    box([24.0, 0.03, 16.0], 'cityHallForecourtStone', {
+      pos: [134.0, 0.174, -138.0],
+      receiveShadow: true,
+    }),
+    box([24.0, 0.03, 5.0], 'cityHallForecourtStone', {
+      pos: [134.0, 0.174, -169.5],
+      receiveShadow: true,
+    }),
+  );
+
+  // Secondary curved walks framing West & East Tweed Lawns
+  addCurvedWalkway(
+    [
+      [80.0, -133.0],
+      [82.0, -148.0],
+      [92.0, -162.0],
+      [116.0, -168.5],
+      [126.0, -169.5],
+    ],
+    3.2,
+    0.172,
+    'cityHallHexPaver',
+    parts,
+  );
+  addCurvedWalkway(
+    [
+      [156.0, -129.5],
+      [164.0, -146.0],
+      [168.0, -160.0],
+      [178.0, -168.5],
+      [197.0, -169.5],
+    ],
+    3.2,
+    0.172,
+    'cityHallHexPaver',
+    parts,
+  );
+
+  // Low wrought-iron lawn hoop borders framing West & East Tweed Lawns
+  addLawnHoopBorder(
+    [
+      [78.0, -137.0],
+      [112.0, -134.0],
+      [112.0, -165.0],
+      [94.0, -160.5],
+      [84.0, -147.0],
+    ],
+    parts,
+    true,
+  );
+  addLawnHoopBorder(
+    [
+      [158.0, -134.0],
+      [172.0, -146.5],
+      [196.0, -148.5],
+      [201.0, -166.0],
+      [179.0, -166.0],
+      [170.0, -158.5],
+      [166.0, -146.0],
+    ],
+    parts,
+    true,
+  );
+
+  // Eastern Brooklyn Bridge–City Hall Civic Transit Plaza (clamped strictly west of Centre St fence)
+  for (const [zs, zn] of [
+    [-108.0, -118.0],
+    [-118.0, -128.0],
+    [-128.0, -138.0],
+    [-138.0, -145.0],
+  ] as const) {
+    const xMin = 172.0;
+    const xMax = Math.min(202.0, eastFenceX(zs) - 0.5);
+    parts.push(
+      box([xMax - xMin, 0.03, zs - zn + 0.05], 'cityHallForecourtStone', {
+        pos: [(xMin + xMax) * 0.5, 0.175, (zs + zn) * 0.5],
+        receiveShadow: true,
+      }),
+    );
+  }
+  // Subtle dark-bluestone paving bands accentuating East Transit Plaza cross-axis
+  parts.push(
+    box([24.0, 0.03, 2.2], 'cityHallBluestone', { pos: [184.5, 0.178, -126.0] }),
+    box([2.2, 0.03, 30.0], 'cityHallBluestone', { pos: [180.5, 0.178, -126.0] }),
+  );
+
+  // ADA Subway Elevator Headhouse ([186.0, 0.19, -126.0])
+  parts.push(
+    box([4.2, 0.24, 4.2], 'stPetersSmoothGranite', { pos: [186.0, 0.3, -126.0] }),
+    // Dark-steel frame corners, base sill & mid-height horizontal transom band
+    box([3.92, 0.28, 3.92], 'darkMetal', { pos: [186.0, 0.56, -126.0] }),
+    box([3.92, 0.14, 3.92], 'darkMetal', { pos: [186.0, 2.08, -126.0] }),
+    box([3.92, 0.28, 3.92], 'darkMetal', { pos: [186.0, 3.58, -126.0] }),
+    // Sleek dark-blue glazed enclosure surrounding a warm glowing interior elevator cab core
+    box([3.55, 2.95, 3.55], 'broadway250Glass', {
+      pos: [186.0, 2.08, -126.0],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([2.2, 2.5, 2.2], 'fourSeasonsLobbyGlow', { pos: [186.0, 1.98, -126.0] }),
+    // Overhanging dark-metal roof canopy with outer MTA Hunter Green fascia band
+    box([4.72, 0.42, 4.72], 'darkMetal', { pos: [186.0, 4.02, -126.0], castShadow: true }),
+    box([4.76, 0.1, 4.76], 'nycSubwayGreen', { pos: [186.0, 4.24, -126.0] }),
+    plane(
+      3.8,
+      0.38,
+      {
+        sign: {
+          label: 'SUBWAY ELEVATOR',
+          subtitle: '4 · 5 · 6 · J · Z',
+          bg: '#1c4b36',
+          fg: '#ffffff',
+        },
+      },
+      { pos: [183.62, 4.02, -126.0], rot: [0, -Math.PI * 0.5, 0] },
+    ),
+    plane(
+      3.8,
+      0.38,
+      {
+        sign: {
+          label: 'SUBWAY ELEVATOR',
+          subtitle: '4 · 5 · 6 · J · Z',
+          bg: '#1c4b36',
+          fg: '#ffffff',
+        },
+      },
+      { pos: [188.38, 4.02, -126.0], rot: [0, Math.PI * 0.5, 0] },
+    ),
+    plane(
+      3.8,
+      0.38,
+      {
+        sign: {
+          label: 'SUBWAY ELEVATOR',
+          subtitle: '4 · 5 · 6 · J · Z',
+          bg: '#1c4b36',
+          fg: '#ffffff',
+        },
+      },
+      { pos: [186.0, 4.02, -123.62] },
+    ),
+  );
+  // Vertical dark-metal structural mullions at 3 divisions along all 4 glass faces
+  for (const offset of [-1.84, -0.62, 0.62, 1.84]) {
+    for (const edge of [-1.84, 1.84]) {
+      parts.push(
+        box([0.14, 3.4, 0.14], 'darkMetal', { pos: [186.0 + offset, 2.1, -126.0 + edge] }),
+        box([0.14, 3.4, 0.14], 'darkMetal', { pos: [186.0 + edge, 2.1, -126.0 + offset] }),
+      );
+    }
+  }
+  colliders.push(propCollider([186.0, 2.0, -126.0], [2.15, 2.0, 2.15]));
+  halos.push(halo([186.0, 2.4, -126.0], [3.2, 3.2], 0xc9f2d8, 0.44));
+  lights.push(pointLight([184.0, 4.2, -126.0], 0xffd28c, 3.0, 24, 1.4));
+
+  // Horace Greeley Seated Bronze Statue ([180.5, 0.19, -115.0]) in circular curbed mulch planter
+  parts.push(
+    cylinder(2.4, 2.52, 0.16, 16, 'stPetersSmoothGranite', { pos: [180.5, 0.25, -115.0] }),
+    cylinder(2.2, 2.2, 0.06, 16, 'cityHallMulchBed', { pos: [180.5, 0.31, -115.0] }),
+    box([1.75, 0.32, 1.75], 'stPetersSmoothGranite', { pos: [180.5, 0.45, -115.0] }),
+    box([1.22, 1.65, 1.22], 'stPetersSmoothGranite', { pos: [180.5, 1.42, -115.0] }),
+    box([1.42, 0.22, 1.42], 'cityHallMarble', { pos: [180.5, 2.34, -115.0] }),
+    // Seated bronze chair, torso & head
+    box([0.78, 0.85, 0.72], 'cityHallBronze', { pos: [180.5, 2.86, -115.1] }),
+    box([0.62, 0.78, 0.5], 'cityHallBronze', { pos: [180.5, 3.45, -115.0] }),
+    cylinder(0.18, 0.2, 0.34, 8, 'cityHallBronze', { pos: [180.5, 4.02, -114.95] }),
+  );
+  colliders.push(propCollider([180.5, 1.8, -115.0], [1.1, 1.8, 1.1]));
+
+  // Raised granite planters along East Transit Plaza edge
+  for (const [px, pz] of [
+    [176.5, -138.0],
+    [186.5, -139.0],
+  ] as const) {
+    parts.push(
+      box([4.2, 0.58, 1.8], 'stPetersSmoothGranite', { pos: [px, 0.46, pz], castShadow: true }),
+      box([3.8, 0.14, 1.4], 'cityHallMulchBed', { pos: [px, 0.72, pz] }),
+    );
+    colliders.push(propCollider([px, 0.45, pz], [2.1, 0.45, 0.9]));
+  }
+
+  // Broadway north fence (owns z = -119.5..-171.8; leaves Warren St Greenway gate -128.5..-139.5 open)
+  buildFenceSpan(72.0, -128.5, 72.0, -119.5, parts, colliders, { fullHeightCollider: true });
+  buildFenceSpan(72.0, -171.8, 72.0, -139.5, parts, colliders, { fullHeightCollider: true });
+  addGatePiers(
+    [
+      [72.0, -128.3],
+      [72.0, -139.7],
+    ],
+    parts,
+    colliders,
+    halos,
+  );
+
+  // Chambers St south park fence (z = -171.8) with open gateways at Tweed & NE Transit Plaza
+  buildFenceSpan(72.0, -171.8, 127.0, -171.8, parts, colliders, { fullHeightCollider: true });
+  buildFenceSpan(141.0, -171.8, 191.0, -171.8, parts, colliders, { fullHeightCollider: true });
+  buildFenceSpan(203.0, -171.8, 209.0, -171.8, parts, colliders, { fullHeightCollider: true });
+  addGatePiers(
+    [
+      [126.8, -171.8],
+      [141.2, -171.8],
+      [190.8, -171.8],
+      [203.2, -171.8],
+    ],
+    parts,
+    colliders,
+    halos,
+  );
 
   // Reade, Duane & Elk lane dashes + Chambers St crosswalks
   for (let x = 76.0; x <= 216.0; x += 6.5) {
@@ -758,6 +1004,7 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
   }
 
   // Rotated Centre Street (18m ROW, origin [206.0, 0, -104.0], rotY = -0.183, north len 195m to Foley Sq)
+  // West park fence splits open along zL = -10..-34 into Brooklyn Bridge–City Hall Transit Plaza
   const centreParts: MeshPartSpec[] = [
     box([0.16, 0.014, 195.0], 'roadPaintYellow', { pos: [-0.18, 0.008, -97.5] }),
     box([0.16, 0.014, 195.0], 'roadPaintYellow', { pos: [0.18, 0.008, -97.5] }),
@@ -765,20 +1012,33 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     box([0.22, 0.16, 195.0], 'graniteCurb', { pos: [6.8, 0.08, -97.5] }),
     box([2.4, 0.15, 195.0], 'sidewalkConcrete', { pos: [-8.0, 0.075, -97.5], receiveShadow: true }),
     box([4.2, 0.15, 100.0], 'sidewalkConcrete', { pos: [9.0, 0.075, -80.0], receiveShadow: true }),
-    box([0.14, 1.35, 72.0], 'castIron', { pos: [-9.2, 0.85, -35.4] }),
   ];
   const centreColliders: ColliderSpec[] = [
     collider([-8.0, 0.075, -45.0], [1.2, 0.075, 48.0]),
     collider([9.0, 0.075, -50.0], [2.1, 0.075, 50.0]),
-    collider([-9.2, 6.0, -35.4], [0.45, 6.0, 37.0]),
   ];
+  const centreHalos: HaloSpec[] = [];
+  buildFenceSpan(-9.2, -10.0, -9.2, 0.0, centreParts, centreColliders, {
+    fullHeightCollider: true,
+  });
+  buildFenceSpan(-9.2, -68.8, -9.2, -34.0, centreParts, centreColliders, {
+    fullHeightCollider: true,
+  });
+  addGatePiers(
+    [
+      [-9.2, -9.8],
+      [-9.2, -34.2],
+    ],
+    centreParts,
+    centreColliders,
+    centreHalos,
+  );
   for (const cz of [-71.0, -86.0, -122.4]) {
     for (let x = -5.8; x <= 5.8; x += 1.3) {
       centreParts.push(box([0.6, 0.015, 2.6], 'roadPaintWhite', { pos: [x, 0.008, cz] }));
     }
   }
 
-  const halos: HaloSpec[] = [];
   const children: BlueprintChild[] = [
     child(createTweedCourthouseBlueprint(), [134.0, 0, -158.0]),
     child(createDobSunBuildingBlueprint(), [91.0, 0, -203.7]),
@@ -788,13 +1048,56 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     child(createTedWeissFederalBlueprint(), [95.0, 0, -247.9]),
     child(createJavitsFederalBlueprint(), [126.0, 0, -314.0]),
     child(
-      { name: 'Centre_Street_Corridor', parts: centreParts, colliders: centreColliders },
+      {
+        name: 'Centre_Street_Corridor',
+        parts: centreParts,
+        colliders: centreColliders,
+        halos: centreHalos,
+      },
       [206.0, 0, -104.0],
       [0, -0.183, 0],
     ),
     child(createCornerStreetSignBlueprint('CHAMBERS ST', 'BROADWAY'), [71.2, 0, -188.0]),
     child(createCornerStreetSignBlueprint('CHAMBERS ST', 'CENTRE ST'), [211.0, 0, -188.0]),
+    // Broadway east sidewalk City Hall (R/W) green subway entrances
+    child(cityHallSubway, [70.65, 0.15, -74.0], [0, 0, 0]),
+    child(cityHallSubway, [70.65, 0.15, -123.5], [0, Math.PI, 0]),
+    // Brooklyn Bridge–City Hall (4/5/6/J/Z) East Transit Plaza green subway entrances
+    child(brooklynBridgeSubway, [191.5, 0.19, -118.0], [0, Math.PI * 0.5, 0]),
+    child(centreStSubway, [195.0, 0.19, -138.0], [0, -0.183, 0]),
   ];
+
+  // Classic NYC Parks benches & pedestrian post lamps along Greenway & East Transit Plaza
+  const northBenchPlacements: readonly [number, number, number][] = [
+    [95.0, -128.0, 0.1],
+    [116.0, -125.6, 0.05],
+    [152.0, -126.0, -0.05],
+    [176.5, -120.5, Math.PI * 0.5],
+    [175.0, -131.5, Math.PI * 0.5],
+    [183.5, -134.5, 0],
+    [126.0, -135.5, 0.5],
+    [142.0, -135.5, -0.5],
+  ];
+  for (const [bx, bz, rotY] of northBenchPlacements) {
+    children.push(child(parkBench, [bx, 0.185, bz], [0, rotY, 0]));
+  }
+
+  const northLampCoords: readonly [number, number][] = [
+    [82.0, -130.0],
+    [102.0, -127.0],
+    [122.0, -126.0],
+    [146.0, -126.5],
+    [168.0, -126.0],
+    [175.5, -112.5],
+    [188.0, -112.5],
+    [175.0, -135.0],
+    [191.0, -132.0],
+    [96.0, -167.5],
+    [172.0, -167.5],
+  ];
+  for (const [lx, lz] of northLampCoords) {
+    children.push(child(parkLamp, [lx, 0.185, lz]));
+  }
 
   // Vintage globe streetlamps along Chambers Street south park walk
   for (const lx of [78.0, 104.0, 134.0, 164.0, 194.0]) {
@@ -807,24 +1110,64 @@ export function createCivicCenterBackdropBlueprint(): Blueprint {
     halos.push(halo([lx, 4.2, -172.6], [1.4, 1.4], 0xffe099, 0.42));
   }
 
-  // Mature park trees flanking Tweed Courthouse & City Hall Park Greenway
+  // Dense mature deciduous canopy (~40 trees, ~80% olive / ~20% autumn) flanking Tweed Courthouse & Greenway
+  // Keeps x in [126, 142], z in [-124, -148] and East Transit Plaza wide open
   const oliveTree = createRetroTreeBlueprint('olive');
   const autumnTree = createRetroTreeBlueprint('autumn');
-  const northParkTrees: readonly [number, number, number][] = [
-    [84.0, -124.0, 1.25],
-    [86.0, -156.0, 1.28],
-    [104.0, -142.0, 1.24],
-    [172.0, -128.0, 1.26],
-    [174.0, -158.0, 1.24],
+  const northParkTrees: readonly [number, number, number, number][] = [
+    // NW City Hall buffer lawn (south of Warren St Greenway)
+    [80.0, -123.5, 1.62, 0.4],
+    [91.0, -124.2, 1.72, 1.5],
+    [102.5, -123.8, 1.64, 2.6],
+    [114.5, -123.0, 1.58, 0.9],
+    [85.5, -122.8, 1.68, 2.2],
+    [108.5, -122.6, 1.62, 1.3],
+    [159.5, -123.5, 1.68, 2.1],
+    [167.0, -122.8, 1.56, 1.1],
+    // West Tweed Lawn (x = 76..111, z = -136..-167)
+    [84.5, -138.0, 1.72, 0.6],
+    [94.0, -138.5, 1.88, 1.9],
+    [104.0, -137.5, 1.82, 2.8],
+    [89.0, -145.5, 1.86, 0.3],
+    [99.5, -145.0, 1.94, 1.4],
+    [108.5, -145.5, 1.78, 2.5],
+    [94.5, -141.5, 1.84, 1.1],
+    [104.5, -149.5, 1.9, 2.4],
+    [91.0, -153.5, 1.82, 1.0],
+    [101.0, -153.0, 1.92, 2.2],
+    [109.0, -154.0, 1.72, 0.7],
+    [86.0, -150.5, 1.74, 2.7],
+    [96.5, -160.5, 1.78, 1.7],
+    [106.5, -161.5, 1.88, 2.9],
+    [101.5, -163.0, 1.76, 0.4],
+    [79.0, -155.0, 1.58, 0.5],
+    [79.5, -163.5, 1.62, 1.8],
+    // East Tweed Lawn (x = 158..199, z = -148..-167)
+    [160.5, -138.0, 1.68, 1.2],
+    [168.5, -142.0, 1.82, 2.4],
+    [161.5, -148.5, 1.78, 0.8],
+    [172.0, -151.0, 1.94, 1.9],
+    [181.5, -151.5, 1.88, 2.7],
+    [192.0, -152.5, 1.76, 0.4],
+    [176.5, -154.5, 1.84, 1.6],
+    [187.5, -154.5, 1.86, 2.9],
+    [174.5, -159.5, 1.82, 1.5],
+    [184.5, -159.0, 1.92, 2.6],
+    [195.5, -159.5, 1.78, 1.0],
+    [168.0, -155.0, 1.8, 0.3],
+    [179.5, -163.5, 1.74, 1.9],
+    [171.5, -164.5, 1.62, 2.3],
+    [186.5, -165.0, 1.68, 0.2],
   ];
-  northParkTrees.forEach(([tx, tz, sc], idx) => {
-    children.push(child(idx % 2 === 0 ? oliveTree : autumnTree, [tx, 0.12, tz], undefined, sc));
+  northParkTrees.forEach(([tx, tz, sc, rotY], idx) => {
+    children.push(child(idx % 5 === 0 ? autumnTree : oliveTree, [tx, 0.16, tz], [0, rotY, 0], sc));
   });
 
   return {
     name: 'Civic_Center_Backdrop',
     parts,
     colliders,
+    lights,
     halos,
     children,
   };

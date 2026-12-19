@@ -4,6 +4,7 @@ import {
   createPixelCanvas,
   ditherRect,
   finalizePixelTexture,
+  px,
   rect,
   stippleRect,
 } from '@/world/core/PixelArtCanvas';
@@ -669,6 +670,107 @@ export function createJengaGlassFacadeTexture(
 
   for (let x = 0; x < 64; x += 8) {
     rect(ctx, x, 0, 1, 64, '#95a5b5');
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * City Hall Park: iconic NYC Parks dark charcoal-slate hexagonal asphalt block pavers.
+ */
+export function createCityHallHexPaverTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#575f6b', '#4b535e', 0.44);
+  stippleRect(ctx, 0, 0, 64, 64, ['#6e7784', '#3b424c'], 0.14, 719);
+
+  // Tile staggered chamfered hexagonal joints on a 16x16 grid
+  for (let row = 0; row < 4; row += 1) {
+    const y0 = row * 16;
+    const xOff = row % 2 === 0 ? 0 : 8;
+    for (let col = -1; col <= 4; col += 1) {
+      const cx = col * 16 + xOff;
+      // Vertical middle edges
+      rect(ctx, (cx + 64) % 64, y0 + 4, 1, 8, '#333a44');
+      // Subtle light highlight inside paver edge
+      rect(ctx, (cx + 65) % 64, y0 + 5, 1, 6, '#6e7784');
+      // Diagonal top/bottom chamfer edges forming hex silhouette
+      for (let d = 0; d < 4; d += 1) {
+        px(ctx, (cx + d + 64) % 64, y0 + 3 - d, '#333a44');
+        px(ctx, (cx + 16 - d + 64) % 64, y0 + 3 - d, '#333a44');
+        px(ctx, (cx + d + 64) % 64, y0 + 12 + d, '#333a44');
+        px(ctx, (cx + 16 - d + 64) % 64, y0 + 12 + d, '#333a44');
+      }
+      // Top & bottom flat hex edges
+      for (let s = 4; s <= 12; s += 1) {
+        px(ctx, (cx + s + 64) % 64, y0, '#333a44');
+        px(ctx, (cx + s + 64) % 64, y0 + 1, '#6e7784');
+      }
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * City Hall ceremonial south forecourt & Brooklyn Bridge–City Hall plaza pale buff-ivory stone slabs.
+ */
+export function createCityHallForecourtStoneTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#cfc9bc', '#c2bba9', 0.42);
+  stippleRect(ctx, 0, 0, 64, 64, ['#ded8cb', '#b0a899'], 0.14, 727);
+
+  for (let row = 0; row < 4; row += 1) {
+    const y = row * 16;
+    rect(ctx, 0, y, 64, 1, '#9b9485');
+    rect(ctx, 0, y + 1, 64, 1, '#ded8cb');
+    const stagger = row % 2 === 0 ? 0 : 12;
+    for (let x = stagger; x < 64; x += 24) {
+      rect(ctx, x, y, 1, 16, '#9b9485');
+      rect(ctx, (x + 1) % 64, y + 2, 1, 12, '#ded8cb');
+    }
+  }
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Rich dark planting mulch bed texture for City Hall Park monuments and shrub rings.
+ */
+export function createCityHallMulchBedTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#3d2e22', '#302319', 0.46);
+  stippleRect(ctx, 0, 0, 64, 64, ['#523e2d', '#283d20', '#241a12'], 0.24, 733);
+
+  return finalizePixelTexture(canvas, tracker, repeatX, repeatY);
+}
+
+/**
+ * Classic MTA Hunter Green painted cast-iron railing & post texture for NYC Subway entrances.
+ */
+export function createNycSubwayGreenTexture(
+  tracker: ResourceTracker,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.CanvasTexture {
+  const { canvas, ctx } = createPixelCanvas(64, 64);
+  ditherRect(ctx, 0, 0, 64, 64, '#1c4b36', '#143928', 0.44);
+  stippleRect(ctx, 0, 0, 64, 64, ['#296348', '#0e291c'], 0.14, 743);
+
+  for (let x = 0; x < 64; x += 8) {
+    rect(ctx, x, 0, 1, 64, '#296348');
+    rect(ctx, x + 1, 0, 1, 64, '#0f2b1e');
   }
 
   return finalizePixelTexture(canvas, tracker, repeatX, repeatY);

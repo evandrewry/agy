@@ -415,6 +415,23 @@ def main() -> int:
                 page.wait_for_timeout(150)
                 (screenshots_dir / '44-brooklyn-bridge-park-row-ramp.png').write_bytes(page.screenshot())
 
+                # Dedicated City Hall Park realism views for direct satellite comparison
+                page.evaluate('() => window.__GAME__?.teleportForQa(132.0, 215.0, 37.0, 0.0, 1.1, 5.0)')
+                page.wait_for_timeout(300)
+                (screenshots_dir / '56-city-hall-park-aerial-topdown.png').write_bytes(page.screenshot())
+
+                page.evaluate('() => window.__GAME__?.teleportForQa(75.6, 1.4, 20.0, -0.45, -0.06, 4.8)')
+                page.wait_for_timeout(250)
+                (screenshots_dir / '57-city-hall-south-tip-teardrop.png').write_bytes(page.screenshot())
+
+                page.evaluate('() => window.__GAME__?.teleportForQa(104.0, 1.4, -129.5, -1.52, -0.08, 4.8)')
+                page.wait_for_timeout(250)
+                (screenshots_dir / '58-city-hall-greenway-tweed.png').write_bytes(page.screenshot())
+
+                page.evaluate('() => window.__GAME__?.teleportForQa(176.0, 1.6, -128.0, -1.95, -0.08, 4.8)')
+                page.wait_for_timeout(250)
+                (screenshots_dir / '59-city-hall-east-transit-plaza.png').write_bytes(page.screenshot())
+
             # Verify seamless lazy-loaded entries & exits WITHOUT scene reload:
             # - 10 Barclay & Woolworth: walk straight through spinning revolving doors
             # - Four Seasons (+ CUT) & St. Peter's: press E to swing hinged double doors open, then walk straight in

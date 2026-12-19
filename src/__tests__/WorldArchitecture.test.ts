@@ -1975,4 +1975,145 @@ describe('WorldArchitecture', () => {
       haloSpy.mockRestore();
     }
   });
+
+  it('models CityHallPark and northern Greenway/Transit Plaza matching real satellite layout with zero road bleed', async () => {
+    const { createCityHallParkBlueprint, eastFenceX } =
+      await import('@/world/buildings/CityHallPark');
+    const { createCivicCenterBackdropBlueprint } =
+      await import('@/world/buildings/CivicCenterBackdrop');
+    const parkBp = createCityHallParkBlueprint();
+    const civicBp = createCivicCenterBackdropBlueprint();
+
+    // 1. Zero road bleed of ground/walkway parts west of x = 71.7 or east of eastFenceX(z) + 0.6
+    const groundMats = new Set([
+      'cityHallLawn',
+      'cityHallHexPaver',
+      'cityHallForecourtStone',
+      'cityHallBluestone',
+    ]);
+    for (const part of parkBp.parts ?? []) {
+      const mat = typeof part.material === 'string' ? part.material : null;
+      if (!mat || !groundMats.has(mat)) {
+        continue;
+      }
+      const [px, py, pz] = part.pos ?? [0, 0, 0];
+      if (py >= 0.5) {
+        continue;
+      }
+      const yaw = part.rot?.[1] ?? 0;
+      const cos = Math.cos(yaw);
+      const sin = Math.sin(yaw);
+      const samplePts: [number, number][] = [];
+      if (part.kind === 'box') {
+        const [w, , d] = part.size;
+        for (const sx of [-w * 0.5, w * 0.5]) {
+          for (const sz of [-d * 0.5, d * 0.5]) {
+            samplePts.push([px + sx * cos + sz * sin, pz - sx * sin + sz * cos]);
+          }
+        }
+      } else if (part.kind === 'cylinder') {
+        const r = Math.max(part.radiusTop, part.radiusBottom);
+        for (let i = 0; i < 8; i += 1) {
+          const a = (i / 8) * Math.PI * 2;
+          samplePts.push([px + Math.cos(a) * r, pz + Math.sin(a) * r]);
+        }
+      }
+      for (const [wx, wz] of samplePts) {
+        expect(wx, `ground bleed west of Broadway at z=${wz.toFixed(2)}`).toBeGreaterThanOrEqual(
+          71.7,
+        );
+        expect(
+          wx,
+          `ground bleed east of park fence at z=${wz.toFixed(2)} (x=${wx.toFixed(2)}, fence=${eastFenceX(wz).toFixed(2)})`,
+        ).toBeLessThanOrEqual(eastFenceX(wz) + 0.6);
+      }
+    }
+
+    // 2. Build both blueprints into Three.js + Rapier to test geometry, skylights, cupola & walkability
+    const rapier = await initRapier();
+    physics = new PhysicsWorld(rapier);
+    tracker = new ResourceTracker();
+    const builder = new BlueprintBuilder(tracker, createStubMaterialLibrary(tracker));
+    const parkBuilt = builder.build(parkBp, physics);
+    const civicBuilt = builder.build(civicBp, physics);
+    physics.step(0);
+    parkBuilt.root.updateMatrixWorld(true);
+    civicBuilt.root.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.camera = new THREE.PerspectiveCamera();
+
+    // Twin rooftop skylights flanking clock tower at x = 142 ± 14.5, y ≈ 16.5..17.8
+    raycaster.far = 20.0;
+    for (const sx of [142.0 - 14.5, 142.0 + 14.5]) {
+      raycaster.set(new THREE.Vector3(sx, 25.0, -101.5), new THREE.Vector3(0, -1, 0));
+      const skyHit = raycaster.intersectObject(parkBuilt.root, true)[0];
+      expect(skyHit, `expected City Hall rooftop skylight at x=${sx}`).toBeDefined();
+      const hitY = 25.0 - skyHit.distance;
+      expect(hitY).toBeGreaterThan(16.4);
+      expect(hitY).toBeLessThan(18.2);
+    }
+
+    // 1917 clock cupola & gilded Justice statue rise past y = 30m
+    raycaster.far = 30.0;
+    raycaster.set(new THREE.Vector3(142.0, 31.8, -85.0), new THREE.Vector3(0, 0, -1));
+    expect(raycaster.intersectObject(parkBuilt.root, true)[0]).toBeDefined();
+
+    // 3. Real transit & monument signage
+    const allParts: MeshPartSpec[] = [];
+    collectPartMaterials(civicBp, allParts);
+    const signLabels = allParts
+      .map((p) => (typeof p.material === 'string' ? null : p.material.sign.label))
+      .filter((label): label is string => label !== null);
+    expect(signLabels).toContain('CITY HALL');
+    expect(signLabels).toContain('BROOKLYN BRIDGE');
+    expect(signLabels).toContain('SUBWAY ELEVATOR');
+
+    // 4. Rapier physics checks for Greenway walkability, East Transit Plaza floor, security fence & Greeley statue
+    const greenwayWaypoints = [
+      [69.0, -133.9],
+      [92.0, -131.5],
+      [134.0, -128.5],
+      [176.0, -126.0],
+    ] as const;
+    for (let i = 0; i < greenwayWaypoints.length - 1; i += 1) {
+      const [x0, z0] = greenwayWaypoints[i];
+      const [x1, z1] = greenwayWaypoints[i + 1];
+      const dx = x1 - x0;
+      const dz = z1 - z0;
+      const len = Math.hypot(dx, dz);
+      expect(
+        physics.castRay({ x: x0, y: 1.0, z: z0 }, { x: dx / len, y: 0, z: dz / len }, len),
+        `expected unobstructed Greenway segment ${i}`,
+      ).toBeNull();
+    }
+
+    // Solid walkable floor under Greenway & East Transit Plaza
+    for (const [fx, fz] of [
+      [92.0, -131.5],
+      [134.0, -128.5],
+      [176.0, -126.0],
+      [184.0, -132.0],
+    ] as const) {
+      const floorHit = physics.castRay({ x: fx, y: 2.0, z: fz }, { x: 0, y: -1, z: 0 }, 4.0);
+      expect(floorHit, `expected floor under (${fx}, ${fz})`).not.toBeNull();
+      expect(2.0 - floorHit!.distance).toBeCloseTo(0.16, 1);
+    }
+
+    // North City Hall security fence closes off rear yard at z = -119.5
+    const northFenceHit = physics.castRay(
+      { x: 134.0, y: 1.0, z: -125.0 },
+      { x: 0, y: 0, z: 1 },
+      10.0,
+    );
+    expect(northFenceHit).not.toBeNull();
+    expect(northFenceHit!.distance).toBeGreaterThan(4.8);
+    expect(northFenceHit!.distance).toBeLessThan(6.0);
+
+    // Horace Greeley statue collider blocks (180.5, -115.0)
+    const greeleyHit = physics.castRay({ x: 176.0, y: 1.2, z: -115.0 }, { x: 1, y: 0, z: 0 }, 7.0);
+    expect(greeleyHit).not.toBeNull();
+    expect(greeleyHit!.distance).toBeGreaterThan(3.0);
+    expect(greeleyHit!.distance).toBeLessThan(4.2);
+  });
 });
