@@ -9,6 +9,7 @@ import {
   halo,
   type MaterialId,
   type MeshPartSpec,
+  PART_TAG,
   plane,
   pointLight,
   SIGN_FINISH,
@@ -17,19 +18,69 @@ import { createCutCafeUnitBlueprint } from '@/world/prefabs/BistroSet';
 
 /**
  * Four Seasons Hotel New York Downtown / 30 Park Place:
- * RAMSA pale Indiana limestone tower, curved bronze-and-glass entrance marquee,
- * angled flagpoles, and CUT by Wolfgang Puck burgundy striped sidewalk cafe.
+ * RAMSA pale Indiana limestone tower with hollowed podium shell, curved bronze-and-glass
+ * entrance marquee, hinged double doors, angled flagpoles, and CUT by Wolfgang Puck cafe.
  */
 export function createFourSeasonsHotelBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [
-    box([36.0, 11.2, 27.2], 'fourSeasonsLimestone', {
-      pos: [-28.0, 5.6, -23.6],
+    // Hollow podium perimeter walls (x in [-46.0, -10.0], z in [-37.2, -10.0], y in [0, 11.2]) + roof slab
+    box([0.55, 11.2, 27.2], 'fourSeasonsLimestone', {
+      pos: [-45.725, 5.6, -23.6],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([36.2, 1.35, 27.4], 'fourSeasonsGranite', { pos: [-28.0, 0.84, -23.6] }),
-    box([8.2, 4.4, 0.4], 'fourSeasonsLobbyGlow', { pos: [-26.0, 2.35, -10.15] }),
-    box([7.2, 3.9, 0.12], 'fourSeasonsGlass', { pos: [-26.0, 2.2, -10.0] }),
+    box([0.55, 11.2, 27.2], 'fourSeasonsLimestone', {
+      pos: [-10.275, 5.6, -23.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([36.0, 11.2, 0.55], 'fourSeasonsLimestone', {
+      pos: [-28.0, 5.6, -36.925],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // South Barclay St facade split around full 7.2m glazed entrance bay (x in [-29.6, -22.4], y in [0, 4.05])
+    box([16.4, 11.2, 0.55], 'fourSeasonsLimestone', {
+      pos: [-37.8, 5.6, -10.275],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([12.4, 11.2, 0.55], 'fourSeasonsLimestone', {
+      pos: [-16.2, 5.6, -10.275],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([7.2, 7.15, 0.55], 'fourSeasonsLimestone', {
+      pos: [-26.0, 7.625, -10.275],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Solid podium roof slab capping lobby atrium
+    box([36.0, 0.6, 27.2], 'fourSeasonsLimestone', {
+      pos: [-28.0, 10.9, -23.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Outer granite plinth trim strips (slimmed clear of entrance glazing & east storefront windows)
+    box([0.63, 1.35, 27.28], 'fourSeasonsGranite', { pos: [-45.725, 0.84, -23.6] }),
+    box([0.63, 1.35, 27.28], 'fourSeasonsGranite', { pos: [-10.275, 0.84, -23.6] }),
+    box([36.08, 1.35, 0.63], 'fourSeasonsGranite', { pos: [-28.0, 0.84, -36.925] }),
+    box([16.44, 1.35, 0.63], 'fourSeasonsGranite', { pos: [-37.82, 0.84, -10.275] }),
+    box([12.44, 1.35, 0.63], 'fourSeasonsGranite', { pos: [-16.18, 0.84, -10.275] }),
+    // Thin limestone threshold sill bridging sidewalk to lobby interior
+    box([4.1, 0.03, 0.45], 'fourSeasonsLimestone', {
+      pos: [-26.0, 0.155, -10.08],
+      receiveShadow: true,
+    }),
+    // Opaque warm glow backing behind doorway hidden once the real hotel lobby streams in
+    box([7.2, 4.1, 0.3], 'fourSeasonsLobbyGlow', {
+      pos: [-26.0, 2.2, -10.22],
+      tag: PART_TAG.fourSeasonsOcclusion,
+    }),
+    // Flanking sidelight glass panes (x in [-29.6, -27.95] and [-24.05, -22.4]) + upper transom
+    box([1.65, 3.9, 0.12], 'fourSeasonsGlass', { pos: [-28.775, 2.2, -10.0] }),
+    box([1.65, 3.9, 0.12], 'fourSeasonsGlass', { pos: [-23.225, 2.2, -10.0] }),
+    box([7.2, 0.3, 0.18], 'barclayBronze', { pos: [-26.0, 4.15, -9.98] }),
     // Curved entrance marquee rim + lit soffit + crisp Four Seasons sign
     cylinder(4.5, 4.5, 0.48, 12, 'barclayBronze', {
       pos: [-26.0, 4.55, -10.0],
@@ -64,7 +115,8 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
     ),
   ];
 
-  for (const dx of [-29.6, -27.8, -26.0, -24.2, -22.4]) {
+  // Outer sidelight mullions and doorway jambs (leave x in [-27.95, -24.05] clear for hinged leaves)
+  for (const dx of [-29.6, -27.95, -24.05, -22.4]) {
     parts.push(box([0.18, 4.2, 0.25], 'barclayBronze', { pos: [dx, 2.25, -9.96] }));
   }
 
@@ -90,11 +142,11 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
   // Three RAMSA tall dark-bronze mullioned Four Seasons ground-floor windows along east Barclay St frontage
   for (const wx of [-18.2, -14.6, -11.6]) {
     parts.push(
-      box([2.6, 4.3, 0.16], 'fourSeasonsLobbyGlow', { pos: [wx, 2.85, -9.98] }),
-      box([2.45, 4.1, 0.1], 'fourSeasonsGlass', { pos: [wx, 2.85, -9.93] }),
-      box([2.6, 0.14, 0.22], 'barclayBronze', { pos: [wx, 3.85, -9.9] }),
-      box([0.12, 4.25, 0.22], 'barclayBronze', { pos: [wx - 0.65, 2.85, -9.9] }),
-      box([0.12, 4.25, 0.22], 'barclayBronze', { pos: [wx + 0.65, 2.85, -9.9] }),
+      box([2.6, 4.3, 0.1], 'fourSeasonsLobbyGlow', { pos: [wx, 2.85, -9.94] }),
+      box([2.45, 4.1, 0.08], 'fourSeasonsGlass', { pos: [wx, 2.85, -9.87] }),
+      box([2.6, 0.14, 0.18], 'barclayBronze', { pos: [wx, 3.85, -9.82] }),
+      box([0.12, 4.25, 0.18], 'barclayBronze', { pos: [wx - 0.65, 2.85, -9.82] }),
+      box([0.12, 4.25, 0.18], 'barclayBronze', { pos: [wx + 0.65, 2.85, -9.82] }),
     );
   }
 
@@ -226,16 +278,60 @@ export function createFourSeasonsHotelBlueprint(): Blueprint {
     );
   }
 
+  // Hinged bronze-and-glass 27 Barclay St double doors pivoted at outer jambs
+  const leftDoorLeaf: Blueprint = {
+    name: 'FourSeasons_Door_Left',
+    parts: [
+      box([1.93, 0.18, 0.14], 'barclayBronze', { pos: [0.965, 0.09, 0] }),
+      box([1.93, 0.18, 0.14], 'barclayBronze', { pos: [0.965, 3.81, 0] }),
+      box([0.14, 3.9, 0.14], 'barclayBronze', { pos: [0.07, 1.95, 0] }),
+      box([0.14, 3.9, 0.14], 'barclayBronze', { pos: [1.86, 1.95, 0] }),
+      box([1.68, 3.54, 0.06], 'fourSeasonsGlass', { pos: [0.965, 1.95, 0] }),
+      box([0.07, 0.9, 0.08], 'goldAccent', { pos: [1.76, 1.32, 0.1] }),
+      box([0.07, 0.9, 0.08], 'goldAccent', { pos: [1.76, 1.32, -0.1] }),
+    ],
+  };
+  const rightDoorLeaf: Blueprint = {
+    name: 'FourSeasons_Door_Right',
+    parts: [
+      box([1.93, 0.18, 0.14], 'barclayBronze', { pos: [-0.965, 0.09, 0] }),
+      box([1.93, 0.18, 0.14], 'barclayBronze', { pos: [-0.965, 3.81, 0] }),
+      box([0.14, 3.9, 0.14], 'barclayBronze', { pos: [-0.07, 1.95, 0] }),
+      box([0.14, 3.9, 0.14], 'barclayBronze', { pos: [-1.86, 1.95, 0] }),
+      box([1.68, 3.54, 0.06], 'fourSeasonsGlass', { pos: [-0.965, 1.95, 0] }),
+      box([0.07, 0.9, 0.08], 'goldAccent', { pos: [-1.76, 1.32, 0.1] }),
+      box([0.07, 0.9, 0.08], 'goldAccent', { pos: [-1.76, 1.32, -0.1] }),
+    ],
+  };
+
   // CUT sidewalk dining units aligned along the west Church St frontage (curb at x = -48.6)
   const cutCafe = createCutCafeUnitBlueprint();
-  const children: BlueprintChild[] = [-13.8, -17.0, -28.4, -31.6].map((cz) =>
-    child(cutCafe, [-46.85, 0.15, cz], [0, -Math.PI * 0.5, 0]),
-  );
+  const children: BlueprintChild[] = [
+    ...[-13.8, -17.0, -28.4, -31.6].map((cz) =>
+      child(cutCafe, [-46.85, 0.15, cz], [0, -Math.PI * 0.5, 0]),
+    ),
+    child(leftDoorLeaf, [-27.95, 0.16, -10.02], undefined, undefined, PART_TAG.fourSeasonsDoorLeft),
+    child(
+      rightDoorLeaf,
+      [-24.05, 0.16, -10.02],
+      undefined,
+      undefined,
+      PART_TAG.fourSeasonsDoorRight,
+    ),
+  ];
 
   return {
     name: 'Four_Seasons_Hotel',
     parts,
-    colliders: [collider([-28.0, 12.0, -23.6], [18.0, 12.0, 13.6])],
+    colliders: [
+      // Hollow podium perimeter wall colliders split around 27 Barclay St doorway (x in [-27.95, -24.05], y in [0, 4.05])
+      collider([-45.7, 12.0, -23.6], [0.35, 12.0, 13.6]),
+      collider([-10.3, 12.0, -23.6], [0.35, 12.0, 13.6]),
+      collider([-28.0, 12.0, -36.9], [18.0, 12.0, 0.35]),
+      collider([-36.975, 12.0, -10.25], [9.025, 12.0, 0.35]),
+      collider([-17.025, 12.0, -10.25], [7.025, 12.0, 0.35]),
+      collider([-26.0, 14.025, -10.25], [2.05, 9.975, 0.35]),
+    ],
     lights: [
       pointLight([-26.0, 3.9, -8.3], 0xffd28e, 14, 18, 1.4),
       pointLight([-48.8, 4.2, -22.5], 0xffcc88, 10, 20, 1.4),

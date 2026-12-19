@@ -1,6 +1,6 @@
 import type { MusicCueId } from '@/audio/MusicTypes';
 import type { PhysicsPropKind } from '@/entities/PhysicsProp';
-import type { ColliderSpec, Vec3 } from '@/world/core/Blueprint';
+import type { ColliderSpec, PartTag, Vec3 } from '@/world/core/Blueprint';
 import type { InteractableDefinition } from '@/world/core/InteractableSystem';
 import type { MaterialPackFactory } from '@/world/core/MaterialLibrary';
 import type { BlueprintFactoryMap, BlueprintId } from '@/world/core/PrefabRegistry';
@@ -25,6 +25,51 @@ export const BUILDING_ID = {
 export type BuildingId = (typeof BUILDING_ID)[keyof typeof BUILDING_ID];
 
 export type ZoneKind = 'exterior' | 'interior' | 'underground';
+
+export interface Bounds3D {
+  readonly min: Vec3;
+  readonly max: Vec3;
+}
+
+export type InteriorDoorKind = 'revolving' | 'hinged';
+
+export interface RevolvingDoorSpec {
+  readonly kind: 'revolving';
+  readonly rotorTag: PartTag;
+  readonly triggerRadius: number;
+}
+
+export interface HingedDoorSpec {
+  readonly kind: 'hinged';
+  readonly label: string;
+  readonly openPrompt: string;
+  readonly closePrompt: string;
+  readonly leftLeafTag: PartTag;
+  readonly rightLeafTag: PartTag;
+  readonly leftOpenAngleRad: number;
+  readonly rightOpenAngleRad: number;
+  readonly swingSpeed: number;
+  readonly interactRadius: number;
+  readonly autoCloseDelaySec?: number;
+}
+
+export type InteriorDoorSpec = RevolvingDoorSpec | HingedDoorSpec;
+
+export interface InteriorZoneMount {
+  readonly id: string;
+  readonly levelId: LevelId;
+  readonly buildingId: BuildingId;
+  readonly pos: Vec3;
+  readonly rot?: Vec3;
+  readonly scale?: Vec3;
+  readonly portalPosition: Vec3;
+  readonly loadRadius: number;
+  readonly unloadRadius: number;
+  readonly interiorBounds: Bounds3D;
+  readonly exteriorOcclusionTag?: PartTag;
+  readonly doorwayCollider: ColliderSpec;
+  readonly door: InteriorDoorSpec;
+}
 
 export interface SpawnPoint {
   position: Vec3;
@@ -114,6 +159,7 @@ export interface LevelDefinition {
   boundaryColliders: readonly ColliderSpec[];
   landmarks: readonly LandmarkSpec[];
   interactables: readonly InteractableDefinition[];
+  interiorZones?: readonly InteriorZoneMount[];
   initialProps: readonly InitialPropSpec[];
 }
 

@@ -62,7 +62,7 @@ export class PlayerRig {
   private smoothedTurnRate = 0;
 
   constructor() {
-    // Capsule center sits at y=0; boots rest at exact footLevelY = -(0.55 + 0.38) = -0.93.
+    // Capsule center sits at y=0; boots rest at exact footLevelY = -(0.36 + 0.28) = -0.64.
     const footLevelY = -(PLAYER_CONFIG.capsuleHalfHeight + PLAYER_CONFIG.capsuleRadius);
     this.root.name = 'HeroineVisualRoot';
     this.root.position.set(0, footLevelY, 0);
@@ -92,7 +92,8 @@ export class PlayerRig {
     this.landingCrouch = 0;
     this.smoothedTurnRate = 0;
 
-    this.root.scale.set(1, 1, 1);
+    const s = PLAYER_CONFIG.visualScale;
+    this.root.scale.set(s, s, s);
     this.hipsRoot.position.set(0, 0, 0);
     this.hipsRoot.rotation.set(0, 0, 0);
     this.upperTorsoPivot.rotation.set(0, 0, 0);
@@ -458,7 +459,8 @@ export class PlayerRig {
 
     this.squashScaleY = damp(this.squashScaleY, 1, 12, dt);
     const invXZ = 1 / Math.sqrt(Math.max(0.5, this.squashScaleY));
-    this.root.scale.set(invXZ, this.squashScaleY, invXZ);
+    const s = PLAYER_CONFIG.visualScale;
+    this.root.scale.set(invXZ * s, this.squashScaleY * s, invXZ * s);
   }
 
   dispose(): void {

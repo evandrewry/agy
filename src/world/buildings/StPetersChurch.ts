@@ -1,16 +1,20 @@
 import {
   type Blueprint,
+  type BlueprintChild,
   box,
+  child,
   collider,
   type ColliderSpec,
   cylinder,
   type MeshPartSpec,
+  PART_TAG,
   trianglePrism,
 } from '@/world/core/Blueprint';
 
 /**
  * St. Peter's Roman Catholic Church (22 Barclay St):
  * Walkable 5-step Quincy granite stair approach, 6 Ionic portico columns,
+ * hinged mahogany double doors opening into the full hollow granite nave (z = 15.6..45.6),
  * triangular pediment with gilded cross, and wrought-iron courtyard perimeter.
  */
 export function createStPetersChurchBlueprint(): Blueprint {
@@ -74,19 +78,58 @@ export function createStPetersChurchBlueprint(): Blueprint {
     colliders.push(collider([cx, 5.5, 12.95], [0.55, 4.5, 0.55]));
   }
 
+  // Hollow extended granite nave reaching Vesey St (x in [-43.2, -19.8], z in [15.6, 45.6], y in [0, 14.2])
   parts.push(
-    box([23.5, 14.2, 16.0], 'stPetersGranite', {
-      pos: [-31.25, 7.1, 23.6],
+    // West, East & South perimeter walls
+    box([0.6, 14.2, 30.0], 'stPetersGranite', {
+      pos: [-42.9, 7.1, 30.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([0.6, 14.2, 30.0], 'stPetersGranite', {
+      pos: [-20.1, 7.1, 30.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([23.4, 14.2, 0.6], 'stPetersGranite', {
+      pos: [-31.5, 7.1, 45.3],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // North portico wall split around center doorway (x in [-33.58, -31.42], y in [1.06, 5.0])
+    box([9.62, 14.2, 0.6], 'stPetersGranite', {
+      pos: [-38.39, 7.1, 15.9],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([11.62, 14.2, 0.6], 'stPetersGranite', {
+      pos: [-25.61, 7.1, 15.9],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([2.16, 9.2, 0.6], 'stPetersGranite', {
+      pos: [-32.5, 9.6, 15.9],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    // Foundation plinth under sanctuary floor + roof slab capping nave
+    box([23.4, 1.06, 30.0], 'stPetersSmoothGranite', {
+      pos: [-31.5, 0.53, 30.6],
+      receiveShadow: true,
+    }),
+    box([23.4, 0.6, 30.0], 'stPetersGranite', {
+      pos: [-31.5, 13.9, 30.6],
       castShadow: true,
       receiveShadow: true,
     }),
   );
 
+  // Flanking closed wooden doors + lintels (center door x = -32.5 uses hinged leaves below)
+  for (const dx of [-36.4, -28.6]) {
+    parts.push(box([2.1, 4.1, 0.28], 'stPetersWoodDoor', { pos: [dx, 3.11, 15.56] }));
+  }
   for (const dx of [-36.4, -32.5, -28.6]) {
-    parts.push(
-      box([2.1, 4.1, 0.28], 'stPetersWoodDoor', { pos: [dx, 3.11, 15.56] }),
-      box([2.6, 0.45, 0.42], 'stPetersSmoothGranite', { pos: [dx, 5.36, 15.52] }),
-    );
+    parts.push(box([2.6, 0.45, 0.42], 'stPetersSmoothGranite', { pos: [dx, 5.36, 15.52] }));
   }
 
   parts.push(
@@ -109,8 +152,36 @@ export function createStPetersChurchBlueprint(): Blueprint {
     box([0.12, 1.15, 20.2], 'darkMetal', { pos: [-46.3, 1.05, 20.2] }),
   );
 
+  // Hinged mahogany double doors pivoted at their outer jambs
+  const leftDoorLeaf: Blueprint = {
+    name: 'StPeters_Door_Left',
+    parts: [
+      box([1.07, 3.94, 0.18], 'stPetersWoodDoor', { pos: [0.535, 1.97, 0] }),
+      box([0.07, 0.65, 0.08], 'goldAccent', { pos: [0.92, 1.32, -0.11] }),
+      box([0.07, 0.65, 0.08], 'goldAccent', { pos: [0.92, 1.32, 0.11] }),
+    ],
+  };
+  const rightDoorLeaf: Blueprint = {
+    name: 'StPeters_Door_Right',
+    parts: [
+      box([1.07, 3.94, 0.18], 'stPetersWoodDoor', { pos: [-0.535, 1.97, 0] }),
+      box([0.07, 0.65, 0.08], 'goldAccent', { pos: [-0.92, 1.32, -0.11] }),
+      box([0.07, 0.65, 0.08], 'goldAccent', { pos: [-0.92, 1.32, 0.11] }),
+    ],
+  };
+  const children: BlueprintChild[] = [
+    child(leftDoorLeaf, [-33.58, 1.06, 15.58], undefined, undefined, PART_TAG.stPetersDoorLeft),
+    child(rightDoorLeaf, [-31.42, 1.06, 15.58], undefined, undefined, PART_TAG.stPetersDoorRight),
+  ];
+
   colliders.push(
-    collider([-31.25, 7.5, 23.6], [11.8, 7.5, 8.0]),
+    collider([-42.9, 7.1, 30.6], [0.35, 7.1, 15.0]),
+    collider([-20.1, 7.1, 30.6], [0.35, 7.1, 15.0]),
+    collider([-31.5, 7.1, 45.3], [11.7, 7.1, 0.35]),
+    collider([-38.39, 7.1, 15.9], [4.81, 7.1, 0.35]),
+    collider([-25.61, 7.1, 15.9], [5.81, 7.1, 0.35]),
+    collider([-32.5, 9.6, 15.9], [1.15, 4.6, 0.35]),
+    collider([-31.5, 0.53, 30.6], [11.7, 0.53, 15.0]),
     collider([-43.6, 1.5, 20.2], [2.8, 1.5, 10.2]),
   );
 
@@ -118,5 +189,6 @@ export function createStPetersChurchBlueprint(): Blueprint {
     name: 'St_Peters_Church',
     parts,
     colliders,
+    children,
   };
 }

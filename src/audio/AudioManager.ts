@@ -168,6 +168,16 @@ export class AudioManager {
     });
   }
 
+  playDoorToggle(opening: boolean): void {
+    this.playTone({
+      startFreq: opening ? 150 : 210,
+      endFreq: opening ? 240 : 120,
+      duration: 0.14,
+      type: 'triangle',
+      gain: 0.13,
+    });
+  }
+
   setMusicCue(cue: MusicCueId, fadeSeconds?: number): void {
     this.musicEngine.setCue(cue, fadeSeconds);
   }

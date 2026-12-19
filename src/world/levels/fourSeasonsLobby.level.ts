@@ -69,7 +69,7 @@ export const fourSeasonsLobbyLevel: LevelDefinition = {
     {
       id: 'cut-steakhouse-bar',
       label: 'CUT by Wolfgang Puck Bar & Dining',
-      position: [-18.5, 0.2, 1.5],
+      position: [-16.0, 0.2, 1.5],
       phase: 3.1,
     },
   ],

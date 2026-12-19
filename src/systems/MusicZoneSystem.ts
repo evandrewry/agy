@@ -72,6 +72,14 @@ export class MusicZoneSystem implements WorldSystem {
   }
 
   fixedUpdate(dt: number, ctx: WorldSystemContext): void {
+    const override = ctx.getMusicCueOverride?.() ?? null;
+    if (override) {
+      if (override.cue !== this.activeCue || override.zoneId !== this.activeZoneId) {
+        this.commitZone(override, ctx);
+      }
+      return;
+    }
+
     if (!ctx.level.music) return;
 
     const pos = ctx.getPlayerPosition();

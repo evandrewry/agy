@@ -48,4 +48,5 @@ export interface DebugSnapshot {
   musicTrack?: string | null;
   levelId?: string;
   levelName?: string;
+  loadedInteriors?: readonly string[];
 }

@@ -40,6 +40,7 @@ export class GameApp {
   private sandboxScene: WorldScene | null = null;
 
   private lastDebugUpdateMs = 0;
+  private lastZoneToastAtMs = -2000;
   private pausedFromUnlockAtMs = -1000;
   private currentZoneMusicCue: MusicCueId | null = null;
   private isMobileTouch = isPhoneTouchDevice();
@@ -274,7 +275,8 @@ export class GameApp {
       musicCue: this.audio.getActiveMusicCue(),
       musicTrack: this.audio.getActiveMusicTitle(),
       levelId: this.sandboxScene.levelId,
-      levelName: this.sandboxScene.name,
+      levelName: this.sandboxScene.activeLevelName,
+      loadedInteriors: this.sandboxScene.loadedInteriors,
     };
   }
 
@@ -377,6 +379,23 @@ export class GameApp {
         return;
       }
       this.ui.showToast(`${label} — Lobby interior coming in the next phase`, 'info');
+    });
+
+    this.eventBus.on('door:toggled', ({ open }) => {
+      this.audio.playDoorToggle(open);
+      this.input.rumble({ durationMs: 55, strongMagnitude: 0.18, weakMagnitude: 0.35 });
+    });
+
+    this.eventBus.on('zone:changed', ({ levelName, entered, beaconsCollected, beaconsTotal }) => {
+      this.ui.updateBeaconCount(beaconsCollected, beaconsTotal);
+      const now = performance.now();
+      if (now - this.lastZoneToastAtMs >= 1500) {
+        this.lastZoneToastAtMs = now;
+        this.ui.showToast(
+          entered ? `Entered ${levelName}` : 'Returned to Barclay Street',
+          entered ? 'success' : 'info',
+        );
+      }
     });
 
     this.eventBus.on('beacon:collected', ({ label, collected, total }) => {

@@ -15,7 +15,6 @@ import {
   SIGN_FINISH,
 } from '@/world/core/Blueprint';
 import { createElevatorDoorBayBlueprint } from '@/world/prefabs/InteriorFurniture';
-import { createRevolvingDoorBlueprint } from '@/world/prefabs/RevolvingDoor';
 
 /**
  * Woolworth Building First-Floor Lobby (233 Broadway — "Cathedral of Commerce"):
@@ -36,17 +35,25 @@ export function createWoolworthLobbyInteriorBlueprint(): Blueprint {
 
   // Diagonal diamond marble floor (y = 0 walkable surface)
   parts.push(
-    box([26.0, 0.5, 34.0], 'woolworthLobbyFloor', {
-      pos: [0, -0.25, 0],
+    box([26.0, 0.5, 34.35], 'woolworthLobbyFloor', {
+      pos: [0, -0.25, 0.175],
       receiveShadow: true,
     }),
   );
-  colliders.push(collider([0, -0.25, 0], [13.0, 0.25, 17.0]));
+  colliders.push(collider([0, -0.25, 0.175], [13.0, 0.25, 17.175]));
 
-  // Perimeter Skyros marble walls + lower dark bronze wainscot trim
+  // Perimeter Skyros marble walls + lower dark bronze wainscot trim (entrance wall split for x in [-1.55, +1.55])
   parts.push(
     box([26.8, 12.2, 0.6], 'woolworthSkyrosMarble', { pos: [0, 6.1, -17.1], receiveShadow: true }),
-    box([26.8, 12.2, 0.6], 'woolworthSkyrosMarble', { pos: [0, 6.1, 17.1], receiveShadow: true }),
+    box([11.85, 12.2, 0.6], 'woolworthSkyrosMarble', {
+      pos: [-7.475, 6.1, 17.1],
+      receiveShadow: true,
+    }),
+    box([11.85, 12.2, 0.6], 'woolworthSkyrosMarble', {
+      pos: [7.475, 6.1, 17.1],
+      receiveShadow: true,
+    }),
+    box([3.1, 8.4, 0.6], 'woolworthSkyrosMarble', { pos: [0, 8.0, 17.1], receiveShadow: true }),
     box([0.6, 12.2, 34.8], 'woolworthSkyrosMarble', { pos: [-13.1, 6.1, 0], receiveShadow: true }),
     box([0.6, 12.2, 34.8], 'woolworthSkyrosMarble', { pos: [13.1, 6.1, 0], receiveShadow: true }),
     box([25.8, 0.55, 0.2], 'darkMetal', { pos: [0, 0.275, -16.75] }),
@@ -55,7 +62,9 @@ export function createWoolworthLobbyInteriorBlueprint(): Blueprint {
   );
   colliders.push(
     collider([0, 6.0, -17.1], [13.4, 6.0, 0.35]),
-    collider([0, 6.0, 17.1], [13.4, 6.0, 0.35]),
+    collider([-7.475, 6.0, 17.1], [5.925, 6.0, 0.35]),
+    collider([7.475, 6.0, 17.1], [5.925, 6.0, 0.35]),
+    collider([0, 8.0, 17.1], [1.55, 4.2, 0.35]),
     collider([-13.1, 6.0, 0], [0.35, 6.0, 17.4]),
     collider([13.1, 6.0, 0], [0.35, 6.0, 17.4]),
   );
@@ -284,11 +293,10 @@ export function createWoolworthLobbyInteriorBlueprint(): Blueprint {
     collider([8.2, 4.2, -11.35], [4.6, 0.6, 0.2]),
   );
 
-  // 233 Broadway Exit Vestibule at z = +16.4 with arched leaded-glass mezzanine bridge window
-  const revolvingDoor = createRevolvingDoorBlueprint();
-  children.push(child(revolvingDoor, [0, 0, 16.05]));
+  // 233 Broadway Exit Vestibule at z = +16.4 (open center x in [-1.55, +1.55] meets exterior revolving door)
   parts.push(
-    box([7.8, 4.4, 0.2], 'fourSeasonsGlass', { pos: [0, 2.2, 16.68] }),
+    box([2.35, 4.4, 0.2], 'fourSeasonsGlass', { pos: [-2.725, 2.2, 16.68] }),
+    box([2.35, 4.4, 0.2], 'fourSeasonsGlass', { pos: [2.725, 2.2, 16.68] }),
     box([7.2, 3.6, 0.18], 'woolworthStainedSkylight', { pos: [0, 7.4, 16.68] }),
     box([8.4, 0.35, 0.6], 'goldAccent', { pos: [0, 4.45, 16.5] }),
     plane(
@@ -299,7 +307,7 @@ export function createWoolworthLobbyInteriorBlueprint(): Blueprint {
           label: '233 BROADWAY EXIT',
           bg: '#1c1813',
           fg: '#ebd08a',
-          subtitle: 'PRESS E · EXIT TO BROADWAY',
+          subtitle: 'THE WOOLWORTH BUILDING',
           finish: SIGN_FINISH.marquee,
         },
       },

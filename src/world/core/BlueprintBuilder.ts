@@ -1,3 +1,4 @@
+import type RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 
 import type { PhysicsWorld } from '@/physics/PhysicsWorld';
@@ -7,23 +8,44 @@ import type {
   HaloSpec,
   MeshPartSpec,
   PartTag,
+  PointLightSpec,
 } from '@/world/core/Blueprint';
 import type { MaterialLibrary } from '@/world/core/MaterialLibrary';
 import type { ResourceTracker } from '@/world/core/ResourceTracker';
 
+export interface WorldPointLightSpec {
+  pos: [number, number, number];
+  color: number;
+  intensity: number;
+  distance: number;
+  decay: number;
+}
+
+export interface BlueprintBuildOptions {
+  readonly collectLights?: boolean;
+}
+
 export interface BlueprintBuildResult {
   root: THREE.Group;
   taggedMeshes: Map<PartTag, THREE.Mesh[]>;
+  taggedGroups: Map<PartTag, THREE.Group[]>;
   meshCount: number;
   drawCallCount: number;
   instancedBatchCount: number;
   geometryCacheSize: number;
   colliderCount: number;
+  staticBodies: RAPIER.RigidBody[];
+  collectedLights: WorldPointLightSpec[];
 }
 
 interface PendingCollider {
   node: THREE.Object3D;
   spec: ColliderSpec;
+}
+
+interface PendingLight {
+  node: THREE.Object3D;
+  spec: PointLightSpec;
 }
 
 interface PendingStaticPart {
@@ -80,26 +102,58 @@ export class BlueprintBuilder {
     return this.geometryCache.size;
   }
 
-  build(blueprint: Blueprint, physics?: PhysicsWorld): BlueprintBuildResult {
+  build(
+    blueprint: Blueprint,
+    physics?: PhysicsWorld,
+    options?: BlueprintBuildOptions,
+  ): BlueprintBuildResult {
     const taggedMeshes = new Map<PartTag, THREE.Mesh[]>();
+    const taggedGroups = new Map<PartTag, THREE.Group[]>();
     const pendingColliders: PendingCollider[] = [];
+    const pendingLights: PendingLight[] = [];
     const pendingStaticParts: PendingStaticPart[] = [];
+    const collectLights = Boolean(options?.collectLights);
     const stats = { meshCount: 0, individualMeshCount: 0, instancedBatchCount: 0 };
 
     const root = this.buildNode(
       blueprint,
       taggedMeshes,
+      taggedGroups,
       pendingColliders,
+      pendingLights,
       pendingStaticParts,
+      collectLights,
+      false,
       stats,
     );
     root.updateMatrixWorld(true);
 
-    let colliderCount = 0;
+    const staticBodies: RAPIER.RigidBody[] = [];
     if (physics) {
       for (const entry of pendingColliders) {
-        this.createWorldCollider(entry.node, entry.spec, physics);
-        colliderCount += 1;
+        staticBodies.push(this.createWorldCollider(entry.node, entry.spec, physics));
+      }
+    }
+
+    const collectedLights: WorldPointLightSpec[] = [];
+    if (collectLights) {
+      for (const entry of pendingLights) {
+        entry.node.matrixWorld.decompose(_decompPos, _decompQuat, _decompScale);
+        _worldCenter
+          .set(entry.spec.pos[0], entry.spec.pos[1], entry.spec.pos[2])
+          .applyMatrix4(entry.node.matrixWorld);
+        const maxScale = Math.max(
+          Math.abs(_decompScale.x),
+          Math.abs(_decompScale.y),
+          Math.abs(_decompScale.z),
+        );
+        collectedLights.push({
+          pos: [_worldCenter.x, _worldCenter.y, _worldCenter.z],
+          color: entry.spec.color,
+          intensity: entry.spec.intensity,
+          distance: entry.spec.distance * maxScale,
+          decay: entry.spec.decay,
+        });
       }
     }
 
@@ -176,25 +230,36 @@ export class BlueprintBuilder {
     return {
       root,
       taggedMeshes,
+      taggedGroups,
       meshCount: stats.meshCount,
       drawCallCount: stats.individualMeshCount + stats.instancedBatchCount,
       instancedBatchCount: stats.instancedBatchCount,
       geometryCacheSize: this.geometryCache.size,
-      colliderCount,
+      colliderCount: staticBodies.length,
+      staticBodies,
+      collectedLights,
     };
   }
 
-  buildStaticColliders(colliders: readonly ColliderSpec[], physics: PhysicsWorld): number {
-    let count = 0;
+  buildStaticColliderBodies(
+    colliders: readonly ColliderSpec[],
+    physics: PhysicsWorld,
+  ): RAPIER.RigidBody[] {
+    const bodies: RAPIER.RigidBody[] = [];
     for (const col of colliders) {
-      physics.createStaticBox(
-        { x: col.center[0], y: col.center[1], z: col.center[2] },
-        { x: col.halfExtents[0], y: col.halfExtents[1], z: col.halfExtents[2] },
-        col.rot ? { x: col.rot[0], y: col.rot[1], z: col.rot[2] } : undefined,
+      bodies.push(
+        physics.createStaticBox(
+          { x: col.center[0], y: col.center[1], z: col.center[2] },
+          { x: col.halfExtents[0], y: col.halfExtents[1], z: col.halfExtents[2] },
+          col.rot ? { x: col.rot[0], y: col.rot[1], z: col.rot[2] } : undefined,
+        ).body,
       );
-      count += 1;
     }
-    return count;
+    return bodies;
+  }
+
+  buildStaticColliders(colliders: readonly ColliderSpec[], physics: PhysicsWorld): number {
+    return this.buildStaticColliderBodies(colliders, physics).length;
   }
 
   private createStaticMesh(
@@ -214,8 +279,12 @@ export class BlueprintBuilder {
   private buildNode(
     blueprint: Blueprint,
     taggedMeshes: Map<PartTag, THREE.Mesh[]>,
+    taggedGroups: Map<PartTag, THREE.Group[]>,
     pendingColliders: PendingCollider[],
+    pendingLights: PendingLight[],
     pendingStaticParts: PendingStaticPart[],
+    collectLights: boolean,
+    insideDynamicSubtree: boolean,
     stats: { meshCount: number; individualMeshCount: number },
   ): THREE.Group {
     const group = new THREE.Group();
@@ -226,14 +295,16 @@ export class BlueprintBuilder {
         const { key: geomKey, geometry: geom } = this.getOrCreateGeometry(part);
         const mat = this.materials.get(part.material);
 
-        if (part.tag) {
+        if (part.tag || insideDynamicSubtree) {
           const mesh = this.createStaticMesh(part, geom, mat);
-          let list = taggedMeshes.get(part.tag);
-          if (!list) {
-            list = [];
-            taggedMeshes.set(part.tag, list);
+          if (part.tag) {
+            let list = taggedMeshes.get(part.tag);
+            if (!list) {
+              list = [];
+              taggedMeshes.set(part.tag, list);
+            }
+            list.push(mesh);
           }
-          list.push(mesh);
           group.add(mesh);
           stats.meshCount += 1;
           stats.individualMeshCount += 1;
@@ -245,14 +316,18 @@ export class BlueprintBuilder {
 
     if (blueprint.lights) {
       for (const lightSpec of blueprint.lights) {
-        const light = new THREE.PointLight(
-          lightSpec.color,
-          lightSpec.intensity,
-          lightSpec.distance,
-          lightSpec.decay,
-        );
-        light.position.set(lightSpec.pos[0], lightSpec.pos[1], lightSpec.pos[2]);
-        group.add(light);
+        if (collectLights) {
+          pendingLights.push({ node: group, spec: lightSpec });
+        } else {
+          const light = new THREE.PointLight(
+            lightSpec.color,
+            lightSpec.intensity,
+            lightSpec.distance,
+            lightSpec.decay,
+          );
+          light.position.set(lightSpec.pos[0], lightSpec.pos[1], lightSpec.pos[2]);
+          group.add(light);
+        }
       }
     }
 
@@ -273,11 +348,16 @@ export class BlueprintBuilder {
 
     if (blueprint.children) {
       for (const childSpec of blueprint.children) {
+        const childDynamic = insideDynamicSubtree || Boolean(childSpec.tag);
         const childGroup = this.buildNode(
           childSpec.blueprint,
           taggedMeshes,
+          taggedGroups,
           pendingColliders,
+          pendingLights,
           pendingStaticParts,
+          collectLights,
+          childDynamic,
           stats,
         );
         if (childSpec.pos) {
@@ -293,6 +373,14 @@ export class BlueprintBuilder {
             childGroup.scale.set(childSpec.scale[0], childSpec.scale[1], childSpec.scale[2]);
           }
         }
+        if (childSpec.tag) {
+          let groups = taggedGroups.get(childSpec.tag);
+          if (!groups) {
+            groups = [];
+            taggedGroups.set(childSpec.tag, groups);
+          }
+          groups.push(childGroup);
+        }
         group.add(childGroup);
       }
     }
@@ -304,7 +392,7 @@ export class BlueprintBuilder {
     node: THREE.Object3D,
     spec: ColliderSpec,
     physics: PhysicsWorld,
-  ): void {
+  ): RAPIER.RigidBody {
     node.matrixWorld.decompose(_decompPos, _decompQuat, _decompScale);
     _worldCenter.set(spec.center[0], spec.center[1], spec.center[2]).applyMatrix4(node.matrixWorld);
 
@@ -327,11 +415,11 @@ export class BlueprintBuilder {
       rotationEuler = { x: _euler.x, y: _euler.y, z: _euler.z };
     }
 
-    physics.createStaticBox(
+    return physics.createStaticBox(
       { x: _worldCenter.x, y: _worldCenter.y, z: _worldCenter.z },
       halfExtents,
       rotationEuler,
-    );
+    ).body;
   }
 
   private getHaloMaterial(haloSpec: HaloSpec): THREE.SpriteMaterial {

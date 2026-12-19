@@ -10,6 +10,7 @@ import {
   halo,
   type MeshPartSpec,
   octahedron,
+  PART_TAG,
   plane,
   pointedArch,
   pointLight,
@@ -23,6 +24,7 @@ import {
   createGothicOwlBlueprint,
 } from '@/world/prefabs/GothicGargoyle';
 import { createGothicPinnacleBlueprint } from '@/world/prefabs/GothicPinnacle';
+import { createRevolvingDoorBlueprint } from '@/world/prefabs/RevolvingDoor';
 import { createWoolworthStorefrontBayBlueprint } from '@/world/prefabs/WoolworthStorefrontBay';
 
 /**
@@ -40,8 +42,11 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
   const parts: MeshPartSpec[] = [];
   const children: BlueprintChild[] = [];
 
-  const grandArch = createGothicArchBayBlueprint('grand');
+  const grandArch = createGothicArchBayBlueprint('grand', {
+    portalOcclusionTag: PART_TAG.woolworthOcclusion,
+  });
   const narrowArch = createGothicArchBayBlueprint('narrow');
+  const revolvingDoor = createRevolvingDoorBlueprint(PART_TAG.woolworthRevolvingRotor);
   const retailBay = createWoolworthStorefrontBayBlueprint('retail');
   const portalBay = createWoolworthStorefrontBayBlueprint('portal');
   const marqueePortalBay = createWoolworthStorefrontBayBlueprint('portal-marquee');
@@ -54,29 +59,46 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
   const towerCenterX = 40.7;
   const towerCenterZ = -23.6;
 
+  // Center spinning bronze-and-glass revolving door inside 233 Broadway Grand Arch
+  children.push(child(revolvingDoor, [47.35, 0.16, towerCenterZ], [0, Math.PI * 0.5, 0]));
+
   // =========================================================================
-  // 1. FLOORS 1–4 MONUMENTAL LIMESTONE U-SHAPED BASE (y = 0..15.2m)
+  // 1. FLOORS 1–4 MONUMENTAL LIMESTONE U-SHAPED BASE (HOLLOW SHELL, y = 0..15.2m)
   // =========================================================================
   parts.push(
-    // South Wing limestone backing recessed behind Barclay storefronts + 4th-floor gallery wall
-    box([32.8, 15.2, 7.1], 'woolworthBaseLimestone', {
-      pos: [30.4, 7.6, -14.45],
+    // South Wing outer limestone backing + west end + upper court wall + roof slab
+    box([34.0, 15.2, 0.4], 'woolworthBaseLimestone', {
+      pos: [31.0, 7.6, -10.55],
       castShadow: true,
       receiveShadow: true,
     }),
+    box([0.5, 15.2, 8.0], 'woolworthBaseLimestone', {
+      pos: [14.25, 7.6, -14.0],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+    box([19.4, 3.4, 0.5], 'woolworthBaseLimestone', { pos: [23.7, 13.5, -18.0] }),
+    box([34.0, 0.6, 8.0], 'woolworthBaseLimestone', { pos: [31.0, 14.9, -14.0], castShadow: true }),
     box([34.0, 4.75, 0.9], 'woolworthBaseLimestone', { pos: [31.0, 12.825, -10.45] }),
-    // East Central Spine limestone backing (x in [33.4, 46.8], z in [-29.2, -18.0])
-    box([13.4, 15.2, 11.2], 'woolworthBaseLimestone', {
-      pos: [40.1, 7.6, towerCenterZ],
+    // East Central Spine roof slab + upper west court wall above staircase hall
+    box([14.6, 0.6, 11.2], 'woolworthBaseLimestone', {
+      pos: [towerCenterX, 14.9, towerCenterZ],
+      castShadow: true,
+    }),
+    box([0.6, 3.4, 11.2], 'woolworthBaseLimestone', { pos: [33.4, 13.5, towerCenterZ] }),
+    // North Wing outer limestone backing + west end + upper court wall + roof slab
+    box([34.0, 15.2, 0.4], 'woolworthBaseLimestone', {
+      pos: [31.0, 7.6, -36.65],
       castShadow: true,
       receiveShadow: true,
     }),
-    // North Wing limestone backing recessed behind Park Place storefronts + 4th-floor gallery wall
-    box([32.8, 15.2, 7.1], 'woolworthBaseLimestone', {
-      pos: [30.4, 7.6, -32.75],
+    box([0.5, 15.2, 8.0], 'woolworthBaseLimestone', {
+      pos: [14.25, 7.6, -33.2],
       castShadow: true,
       receiveShadow: true,
     }),
+    box([19.4, 3.4, 0.5], 'woolworthBaseLimestone', { pos: [23.7, 13.5, -29.2] }),
+    box([34.0, 0.6, 8.0], 'woolworthBaseLimestone', { pos: [31.0, 14.9, -33.2], castShadow: true }),
     box([34.0, 4.75, 0.9], 'woolworthBaseLimestone', { pos: [31.0, 12.825, -36.75] }),
     // Broadway east header wall above triple Broadway arches + solid SE/NE retail corner piers
     box([1.2, 4.0, 27.2], 'woolworthBaseLimestone', { pos: [47.4, 13.2, towerCenterZ] }),
@@ -86,20 +108,23 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
     box([34.8, 0.9, 8.8], 'woolworthCarvedStone', { pos: [31.2, 14.95, -14.0] }),
     box([34.8, 0.9, 8.8], 'woolworthCarvedStone', { pos: [31.2, 14.95, -33.2] }),
     box([15.4, 0.9, 10.4], 'woolworthCarvedStone', { pos: [40.9, 14.95, towerCenterZ] }),
-    // Solid 2-story skylit Staircase Hall inside West Light Court behind Park Place Annex
-    box([19.4, 6.8, 11.2], 'woolworthBaseLimestone', {
-      pos: [23.7, 3.4, towerCenterZ],
+    // Hollowed skylit Staircase Hall inside West Light Court behind Park Place Annex (skylight ridge 13.25m < 14.0m sightline)
+    box([0.5, 12.0, 11.2], 'woolworthBaseLimestone', {
+      pos: [14.25, 6.0, towerCenterZ],
       receiveShadow: true,
     }),
-    box([19.4, 0.45, 11.2], 'woolworthCarvedStone', { pos: [23.7, 7.025, towerCenterZ] }),
-    trianglePrism(5.6, 1.2, 14.8, 'woolworthLanternGlow', {
-      pos: [16.6, 7.25, towerCenterZ],
+    box([19.4, 0.45, 11.2], 'woolworthCarvedStone', {
+      pos: [23.7, 12.025, towerCenterZ],
+      castShadow: true,
+    }),
+    trianglePrism(5.6, 1.0, 14.8, 'woolworthLanternGlow', {
+      pos: [16.6, 12.25, towerCenterZ],
       rot: [0, Math.PI * 0.5, 0],
     }),
-    box([14.8, 0.16, 0.22], 'woolworthDarkBronze', { pos: [24.0, 8.42, towerCenterZ] }),
+    box([14.8, 0.16, 0.22], 'woolworthDarkBronze', { pos: [24.0, 13.22, towerCenterZ] }),
   );
   for (const rx of [18.4, 21.8, 25.2, 28.6]) {
-    parts.push(box([0.14, 0.12, 5.6], 'woolworthDarkBronze', { pos: [rx, 7.35, towerCenterZ] }));
+    parts.push(box([0.14, 0.12, 5.6], 'woolworthDarkBronze', { pos: [rx, 12.35, towerCenterZ] }));
   }
 
   // Barclay Street South Ground Floor: 7 flat-headed retail bays + recessed 5 Barclay St portal
@@ -616,14 +641,18 @@ export function createWoolworthBuildingBlueprint(): Blueprint {
     name: 'Woolworth_Building',
     parts,
     colliders: [
-      // South Wing (x in [14.0, 48.0], z in [-18.0, -10.0])
-      collider([31.0, 12.0, -14.0], [17.0, 12.0, 4.0]),
-      // East Central Spine / Broadway frontage (x in [33.4, 48.0], z in [-37.2, -10.0])
-      collider([towerCenterX, 12.0, towerCenterZ], [7.3, 12.0, 13.6]),
-      // North Wing (x in [14.0, 48.0], z in [-37.2, -29.2])
-      collider([31.0, 12.0, -33.2], [17.0, 12.0, 4.0]),
-      // Low 2-story Skylit Staircase Hall inside West Light Court (x in [14.0, 33.4], z in [-29.2, -18.0])
-      collider([23.7, 4.0, towerCenterZ], [9.7, 4.0, 5.6]),
+      // South & North Wing outer perimeter walls (x in [14.0, 48.0])
+      collider([31.0, 12.0, -10.45], [17.0, 12.0, 0.45]),
+      collider([31.0, 12.0, -36.75], [17.0, 12.0, 0.45]),
+      // West wing ends + low court wall (y <= 12.2m, clear below y=14m upper court sightline) + court roof
+      collider([14.25, 12.0, -14.0], [0.4, 12.0, 4.0]),
+      collider([14.25, 12.0, -33.2], [0.4, 12.0, 4.0]),
+      collider([14.25, 6.1, towerCenterZ], [0.4, 6.1, 5.6]),
+      collider([23.7, 12.1, towerCenterZ], [9.7, 0.25, 5.6]),
+      // East Broadway wall split around 233 Broadway revolving door portal (z in [-25.1, -22.1], y in [0, 3.6])
+      collider([47.6, 12.0, -16.05], [0.45, 12.0, 6.05]),
+      collider([47.6, 12.0, -31.15], [0.45, 12.0, 6.05]),
+      collider([47.6, 13.8, towerCenterZ], [0.45, 10.2, 1.7]),
     ],
     lights: [
       pointLight([37.4, 6.2, -8.2], 0xffcc7a, 14, 20, 1.35),

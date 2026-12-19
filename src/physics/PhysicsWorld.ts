@@ -57,7 +57,20 @@ export class PhysicsWorld {
     return this.world.bodies.len();
   }
 
+  refreshBroadphase(): void {
+    // Rapier 0.21 leaves BroadPhaseBvh stale for 1 tick when stepping with dt = 0
+    // after removing and adding static bodies; an epsilon step flushes queries immediately.
+    const prevTimestep = this.world.timestep;
+    this.world.timestep = 1e-6;
+    this.world.step();
+    this.world.timestep = prevTimestep;
+  }
+
   step(dt: number): void {
+    if (dt <= 0) {
+      this.refreshBroadphase();
+      return;
+    }
     this.world.timestep = dt;
     this.world.step();
   }

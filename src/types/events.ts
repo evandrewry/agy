@@ -1,5 +1,5 @@
 import type { MusicCueId } from '@/audio/MusicTypes';
-import type { BuildingId, LevelId } from '@/world/core/LevelDefinition';
+import type { BuildingId, LevelId, ZoneKind } from '@/world/core/LevelDefinition';
 
 import type { GameState, Vector3Like } from './game';
 import type { GameSettings } from './settings';
@@ -24,6 +24,19 @@ export interface GameEvents {
     label: string;
     targetLevel?: LevelId;
     targetSpawn?: string;
+  };
+  'door:toggled': {
+    buildingId: BuildingId;
+    label: string;
+    open: boolean;
+  };
+  'zone:changed': {
+    levelId: LevelId;
+    levelName: string;
+    zoneKind: ZoneKind;
+    entered: boolean;
+    beaconsCollected: number;
+    beaconsTotal: number;
   };
   'interact:prompt': { text: string | null };
   'music:zoneChanged': { cue: MusicCueId; zoneId: string | null };

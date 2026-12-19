@@ -17,7 +17,6 @@ import {
   createConciergeDeskBlueprint,
   createLobbyArmchairBlueprint,
 } from '@/world/prefabs/InteriorFurniture';
-import { createRevolvingDoorBlueprint } from '@/world/prefabs/RevolvingDoor';
 
 /**
  * 10 Barclay Street (Barclay Tower) First-Floor Lobby:
@@ -35,10 +34,10 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
   const colliders: ColliderSpec[] = [];
   const children: BlueprintChild[] = [];
 
-  // Main Aquamarina marble floor (z = -4.2..+12.0) + Rosso Alicante rear elevator hall floor (z = -12.0..-4.2)
+  // Main Aquamarina marble floor (z = -4.2..+12.15) + Rosso Alicante rear elevator hall floor (z = -12.0..-4.2)
   parts.push(
-    box([20.0, 0.5, 16.2], 'barclayAquamarinaFloor', {
-      pos: [0, -0.25, 3.9],
+    box([20.0, 0.5, 16.35], 'barclayAquamarinaFloor', {
+      pos: [0, -0.25, 3.975],
       receiveShadow: true,
     }),
     box([20.0, 0.5, 7.8], 'barclayRossoFloor', {
@@ -46,12 +45,23 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
       receiveShadow: true,
     }),
   );
-  colliders.push(collider([0, -0.25, 0], [10.0, 0.25, 12.0]));
+  colliders.push(collider([0, -0.25, 0.075], [10.0, 0.25, 12.075]));
 
-  // Perimeter French chiseled limestone walls (front/main hall) & Rosso Alicante walls (rear elevator hall)
+  // Perimeter French chiseled limestone walls (front wall set behind exterior glass storefront at zL=11.72, visual split x in [-3.35, +3.35])
   parts.push(
     box([20.6, 8.8, 0.6], 'barclayRossoAlicante', { pos: [0, 4.4, -12.1], receiveShadow: true }),
-    box([20.6, 8.8, 0.6], 'barclayChiseledLimestone', { pos: [0, 4.4, 12.1], receiveShadow: true }),
+    box([6.95, 8.8, 0.36], 'barclayChiseledLimestone', {
+      pos: [-6.825, 4.4, 11.72],
+      receiveShadow: true,
+    }),
+    box([6.95, 8.8, 0.36], 'barclayChiseledLimestone', {
+      pos: [6.825, 4.4, 11.72],
+      receiveShadow: true,
+    }),
+    box([6.7, 5.4, 0.36], 'barclayChiseledLimestone', {
+      pos: [0, 6.1, 11.72],
+      receiveShadow: true,
+    }),
     box([0.6, 8.8, 16.4], 'barclayChiseledLimestone', {
       pos: [-10.1, 4.4, 3.8],
       receiveShadow: true,
@@ -69,7 +79,9 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
   );
   colliders.push(
     collider([0, 4.4, -12.1], [10.3, 4.4, 0.35]),
-    collider([0, 4.4, 12.1], [10.3, 4.4, 0.35]),
+    collider([-5.9, 4.4, 11.72], [4.4, 4.4, 0.25]),
+    collider([5.9, 4.4, 11.72], [4.4, 4.4, 0.25]),
+    collider([0, 6.05, 11.72], [1.5, 2.75, 0.25]),
     collider([-10.1, 4.4, 0], [0.35, 4.4, 12.3]),
     collider([10.1, 4.4, 0], [0.35, 4.4, 12.3]),
   );
@@ -282,12 +294,9 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
   );
   colliders.push(collider([-9.0, 0.3, -8.0], [0.42, 0.3, 1.25]));
 
-  // South exit: Revolving bronze vestibule & diamond-lattice transom grille
-  const revolvingDoor = createRevolvingDoorBlueprint();
-  children.push(child(revolvingDoor, [0, 0, 11.1]));
+  // South exit vestibule framing (open center x in [-3.35, +3.35] shows through exterior glass storefront doors)
   parts.push(
-    box([7.2, 4.0, 0.2], 'barclayGlass', { pos: [0, 2.0, 11.68] }),
-    box([7.8, 0.32, 0.55], 'barclayBrass', { pos: [0, 4.05, 11.55] }),
+    box([7.8, 0.32, 0.45], 'barclayBrass', { pos: [0, 3.55, 11.55] }),
     plane(
       3.6,
       0.7,
@@ -296,11 +305,11 @@ export function createBarclayTowerLobbyInteriorBlueprint(): Blueprint {
           label: 'BARCLAY ST EXIT',
           bg: '#1c1813',
           fg: '#ebd09a',
-          subtitle: 'PRESS E TO RETURN',
+          subtitle: '10 BARCLAY · EXIT',
           finish: SIGN_FINISH.marquee,
         },
       },
-      { pos: [0, 4.75, 11.58], rot: [0, Math.PI, 0] },
+      { pos: [0, 4.45, 11.5], rot: [0, Math.PI, 0] },
     ),
   );
 

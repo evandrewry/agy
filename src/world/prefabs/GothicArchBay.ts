@@ -6,6 +6,7 @@ import {
   halo,
   type HaloSpec,
   type MeshPartSpec,
+  type PartTag,
   plane,
   pointedArch,
 } from '@/world/core/Blueprint';
@@ -16,6 +17,7 @@ import {
  */
 export function createGothicArchBayBlueprint(
   variant: 'grand' | 'narrow' | 'storefront',
+  options?: { portalOcclusionTag?: PartTag },
 ): Blueprint {
   const dims =
     variant === 'grand'
@@ -25,6 +27,8 @@ export function createGothicArchBayBlueprint(
         : { w: 4.1, h: 7.4, depth: 0.7 };
 
   const { w, h, depth } = dims;
+  const portalOcclusionTag = variant === 'grand' ? options?.portalOcclusionTag : undefined;
+
   const parts: MeshPartSpec[] = [
     // Deep outer limestone frame with true pointed ogive arch cutout
     pointedArch(w, h, depth, 'woolworthBaseLimestone', {
@@ -42,17 +46,48 @@ export function createGothicArchBayBlueprint(
       apexRatio: 0.91,
       segments: 6,
     }),
-    // Glowing interior arcade backdrop, dusk glass pane & alpha-cutout bronze Gothic tracery
-    box([w * 0.76, h * 0.88, 0.2], 'fourSeasonsLobbyGlow', {
-      pos: [0, h * 0.44, -depth * 0.46],
-    }),
-    box([w * 0.72, h * 0.84, 0.12], 'fourSeasonsGlass', {
-      pos: [0, h * 0.42, -depth * 0.3],
-    }),
-    plane(w * 0.7, h * 0.82, 'woolworthBronzeTracery', {
-      pos: [0, h * 0.41, -depth * 0.2],
-    }),
   ];
+
+  if (portalOcclusionTag) {
+    // Upper arch glow, glass & tracery stay permanently visible above the y = 3.65 transom
+    parts.push(
+      box([w * 0.76, 6.45, 0.2], 'fourSeasonsLobbyGlow', {
+        pos: [0, 6.88, -depth * 0.46],
+      }),
+      box([w * 0.72, 6.45, 0.12], 'fourSeasonsGlass', {
+        pos: [0, 6.88, -depth * 0.3],
+      }),
+      plane(w * 0.7, 6.1, 'woolworthBronzeTracery', {
+        pos: [0, 6.7, -depth * 0.2],
+      }),
+      // Lower doorway occlusion panels hidden once Woolworth Lobby streams in
+      box([w * 0.72, 3.6, 0.2], 'fourSeasonsLobbyGlow', {
+        pos: [0, 1.8, -depth * 0.46],
+        tag: portalOcclusionTag,
+      }),
+      box([w * 0.72, 3.6, 0.12], 'fourSeasonsGlass', {
+        pos: [0, 1.8, -depth * 0.3],
+        tag: portalOcclusionTag,
+      }),
+      plane(w * 0.7, 3.5, 'woolworthBronzeTracery', {
+        pos: [0, 1.75, -depth * 0.2],
+        tag: portalOcclusionTag,
+      }),
+    );
+  } else {
+    // Glowing interior arcade backdrop, dusk glass pane & alpha-cutout bronze Gothic tracery
+    parts.push(
+      box([w * 0.76, h * 0.88, 0.2], 'fourSeasonsLobbyGlow', {
+        pos: [0, h * 0.44, -depth * 0.46],
+      }),
+      box([w * 0.72, h * 0.84, 0.12], 'fourSeasonsGlass', {
+        pos: [0, h * 0.42, -depth * 0.3],
+      }),
+      plane(w * 0.7, h * 0.82, 'woolworthBronzeTracery', {
+        pos: [0, h * 0.41, -depth * 0.2],
+      }),
+    );
+  }
 
   // Flanking Gothic colonnette shafts + cobalt-gold spandrel plaques
   const pierOffset = w * 0.4;
@@ -73,11 +108,12 @@ export function createGothicArchBayBlueprint(
 
   const halos: HaloSpec[] = [];
   if (variant !== 'storefront') {
+    const stileOffset = portalOcclusionTag ? 1.55 : w * 0.18;
     parts.push(
       // Dark bronze portal transom & vertical entrance door stiles
       box([w * 0.72, 0.32, 0.34], 'woolworthDarkBronze', { pos: [0, 3.65, -depth * 0.15] }),
-      box([0.16, 3.6, 0.28], 'woolworthDarkBronze', { pos: [-w * 0.18, 1.8, -depth * 0.14] }),
-      box([0.16, 3.6, 0.28], 'woolworthDarkBronze', { pos: [w * 0.18, 1.8, -depth * 0.14] }),
+      box([0.16, 3.6, 0.28], 'woolworthDarkBronze', { pos: [-stileOffset, 1.8, -depth * 0.14] }),
+      box([0.16, 3.6, 0.28], 'woolworthDarkBronze', { pos: [stileOffset, 1.8, -depth * 0.14] }),
       // Hanging bronze Gothic pendant lantern inside arch soffit
       cylinder(0.03, 0.03, 1.2, 5, 'woolworthDarkBronze', { pos: [0, 5.2, 0.04] }),
       cone(0.32, 0.24, 6, 'woolworthDarkBronze', { pos: [0, 4.6, 0.04] }),

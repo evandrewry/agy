@@ -1,8 +1,11 @@
 import * as THREE from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { PLAYER_CONFIG } from '@/config/constants';
 import { EventBus } from '@/engine/EventBus';
+import { WorldStateStore } from '@/engine/WorldStateStore';
 import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
+import { InteriorStreamingSystem } from '@/systems/InteriorStreamingSystem';
 import type { GameEvents } from '@/types/events';
 import {
   type Blueprint,
@@ -25,6 +28,7 @@ import {
 } from '@/world/core/MaterialLibrary';
 import { PrefabRegistry } from '@/world/core/PrefabRegistry';
 import { ResourceTracker } from '@/world/core/ResourceTracker';
+import type { WorldSystemContext } from '@/world/core/WorldSystem';
 import { barclayExteriorLevel } from '@/world/levels/barclayExterior.level';
 import { loadLevelModule } from '@/world/levels/LevelRegistry';
 import {
@@ -291,13 +295,18 @@ describe('WorldArchitecture', () => {
     expect(landmarkIds).toHaveLength(6);
 
     const interactableIds = barclayExteriorLevel.interactables.map((i) => i.id);
-    expect(new Set(interactableIds).size).toBe(interactableIds.length);
-    expect(interactableIds).toEqual([
+    expect(interactableIds).toHaveLength(0);
+
+    const interiorZones = barclayExteriorLevel.interiorZones ?? [];
+    expect(interiorZones.map((z) => z.id)).toEqual([
       '10-barclay-lobby',
-      'woolworth-arcade-door',
-      'four-seasons-lobby-door',
-      'st-peters-church-door',
+      'woolworth-lobby',
+      'four-seasons-lobby',
+      'st-peters-interior',
     ]);
+    for (const zone of interiorZones) {
+      expect(zone.loadRadius).toBeLessThan(zone.unloadRadius);
+    }
 
     const propIds = barclayExteriorLevel.initialProps.map((p) => p.id);
     expect(new Set(propIds).size).toBe(propIds.length);
@@ -371,10 +380,8 @@ describe('WorldArchitecture', () => {
       3.8,
     );
     expect(woolworthBroadwayPortalRay).toBeNull();
-    const woolworthDoor = barclayExteriorLevel.interactables.find(
-      (i) => i.id === 'woolworth-arcade-door',
-    );
-    expect(woolworthDoor?.position[0]).toBeGreaterThan(47);
+    const woolworthZone = interiorZones.find((z) => z.id === 'woolworth-lobby');
+    expect(woolworthZone?.portalPosition[0]).toBeGreaterThan(47);
 
     // 30 Park Place Annex closes the east side of Public Plaza Park at x = 7.0 up to ~10.8m
     const plazaEastWallHit = physics.castRay(
@@ -971,8 +978,10 @@ describe('WorldArchitecture', () => {
         if (portal.targetSpawn) {
           expect(targetMod!.level.spawnPoints?.[portal.targetSpawn]).toBeDefined();
         }
-        // Every target level must contain a return portal pointing back to the origin level
-        const hasReturn = targetMod!.level.interactables.some((ret) => ret.targetLevel === id);
+        // Every target level must contain a return portal or seamless interiorZone pointing back to the origin level
+        const hasReturn =
+          targetMod!.level.interactables.some((ret) => ret.targetLevel === id) ||
+          (targetMod!.level.interiorZones?.some((z) => z.levelId === id) ?? false);
         expect(hasReturn).toBe(true);
       }
     }
@@ -1285,5 +1294,219 @@ describe('WorldArchitecture', () => {
     expect(equitableHit).toBeDefined();
     expect(equitableHit.distance).toBeGreaterThan(13.0);
     expect(equitableHit.distance).toBeLessThan(15.0);
+  });
+
+  it('streams interiors lazily via InteriorStreamingSystem with spinning revolving doors, hinged doors, occlusion swap, and clean unload', async () => {
+    const rapier = await initRapier();
+    physics = new PhysicsWorld(rapier);
+    tracker = new ResourceTracker();
+
+    const defaultMat = tracker.trackMaterial(new THREE.MeshBasicMaterial());
+    const haloMat = tracker.trackMaterial(new THREE.SpriteMaterial());
+    const stubMatLib = {
+      get: () => defaultMat,
+      getSignMaterial: () => defaultMat,
+      getHaloSpriteMaterial: () => haloMat,
+    } as unknown as MaterialLibrary;
+
+    const getSpy = vi.spyOn(MaterialLibrary.prototype, 'get').mockReturnValue(defaultMat);
+    const signSpy = vi
+      .spyOn(MaterialLibrary.prototype, 'getSignMaterial')
+      .mockReturnValue(defaultMat);
+    const haloSpy = vi
+      .spyOn(MaterialLibrary.prototype, 'getHaloSpriteMaterial')
+      .mockReturnValue(haloMat);
+
+    const streaming = new InteriorStreamingSystem({
+      loader: (id) => loadLevelModule(id),
+      getExteriorBeaconStats: () => ({ collected: 0, total: 6 }),
+    });
+
+    try {
+      const registry = new PrefabRegistry(barclayExteriorModule.blueprintFactories);
+      const builder = new BlueprintBuilder(tracker, stubMatLib);
+      const scene = new THREE.Scene();
+      const rootBlueprint: Blueprint = {
+        name: `${barclayExteriorLevel.id}_StreamingTestRoot`,
+        children: barclayExteriorLevel.placements.map((p) =>
+          child(registry.get(p.blueprintId), p.pos, p.rot, p.scale),
+        ),
+      };
+      const built = builder.build(rootBlueprint, physics);
+      builder.buildStaticColliders(barclayExteriorLevel.boundaryColliders, physics);
+      scene.add(built.root);
+
+      const playerPos: { x: number; y: number; z: number } = { ...PLAYER_CONFIG.spawnPosition };
+      const eventBus = new EventBus<GameEvents>();
+      const prompts: (string | null)[] = [];
+      const doorEvents: { buildingId: BuildingId; label: string; open: boolean }[] = [];
+      eventBus.on('interact:prompt', ({ text }) => prompts.push(text));
+      eventBus.on('door:toggled', (payload) => doorEvents.push(payload));
+
+      const ctx: WorldSystemContext = {
+        scene,
+        physics,
+        level: barclayExteriorLevel,
+        tracker,
+        materials: stubMatLib,
+        taggedMeshes: built.taggedMeshes,
+        taggedGroups: built.taggedGroups,
+        eventBus,
+        worldState: new WorldStateStore(),
+        getPlayerPosition: () => playerPos,
+      };
+
+      streaming.init(ctx);
+      physics.step(0);
+
+      // 1. Lazy boot: 0 interiors mounted at real spawnPosition, all 4 doorways sealed by doorwayCollider
+      expect(streaming.loadedInteriorIds).toEqual([]);
+      const baselineBodyCount = physics.bodyCount;
+
+      const barclayOcclusion = built.taggedMeshes.get(PART_TAG.barclayOcclusion) ?? [];
+      const woolworthOcclusion = built.taggedMeshes.get(PART_TAG.woolworthOcclusion) ?? [];
+      const fourSeasonsOcclusion = built.taggedMeshes.get(PART_TAG.fourSeasonsOcclusion) ?? [];
+      expect(barclayOcclusion.length).toBeGreaterThan(0);
+      expect(woolworthOcclusion.length).toBeGreaterThan(0);
+      expect(fourSeasonsOcclusion.length).toBeGreaterThan(0);
+      expect(barclayOcclusion.every((m) => m.visible)).toBe(true);
+      expect(woolworthOcclusion.every((m) => m.visible)).toBe(true);
+      expect(fourSeasonsOcclusion.every((m) => m.visible)).toBe(true);
+
+      // All 4 closed doorways block rays from outside
+      expect(physics.castRay({ x: 0, y: 1.0, z: 12.0 }, { x: 0, y: 0, z: 1 }, 3.5)).not.toBeNull();
+      expect(
+        physics.castRay({ x: 49.5, y: 1.0, z: -23.6 }, { x: -1, y: 0, z: 0 }, 3.5),
+      ).not.toBeNull();
+      expect(
+        physics.castRay({ x: -26.0, y: 1.0, z: -8.0 }, { x: 0, y: 0, z: -1 }, 3.5),
+      ).not.toBeNull();
+      expect(
+        physics.castRay({ x: -32.5, y: 2.0, z: 14.0 }, { x: 0, y: 0, z: 1 }, 3.5),
+      ).not.toBeNull();
+
+      // 2. Revolving door: 10 Barclay Street
+      playerPos.x = 0;
+      playerPos.y = 1.15;
+      playerPos.z = 11.8;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      await streaming.getLoadedPromise(LEVEL_ID.barclayLobby);
+
+      expect(streaming.loadedInteriorIds).toContain(LEVEL_ID.barclayLobby);
+      expect(barclayOcclusion.every((m) => !m.visible)).toBe(true);
+
+      const barclayRotors = built.taggedGroups.get(PART_TAG.barclayRevolvingRotor) ?? [];
+      expect(barclayRotors.length).toBeGreaterThan(0);
+      const barclayRotorStart = barclayRotors[0].rotation.y;
+      streaming.update(0.1, 1, ctx);
+      streaming.update(0.1, 1, ctx);
+      expect(barclayRotors[0].rotation.y).not.toBeCloseTo(barclayRotorStart, 4);
+
+      expect(physics.castRay({ x: 0, y: 1.0, z: 11.8 }, { x: 0, y: 0, z: 1 }, 10.0)).toBeNull();
+
+      // 3. Revolving door: Woolworth 233 Broadway
+      playerPos.x = 49.2;
+      playerPos.y = 1.15;
+      playerPos.z = -23.6;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      await streaming.getLoadedPromise(LEVEL_ID.woolworthLobby);
+
+      expect(streaming.loadedInteriorIds).toContain(LEVEL_ID.woolworthLobby);
+      expect(woolworthOcclusion.every((m) => !m.visible)).toBe(true);
+
+      const woolworthRotors = built.taggedGroups.get(PART_TAG.woolworthRevolvingRotor) ?? [];
+      expect(woolworthRotors.length).toBeGreaterThan(0);
+      const woolworthRotorStart = woolworthRotors[0].rotation.y;
+      streaming.update(0.1, 1, ctx);
+      streaming.update(0.1, 1, ctx);
+      expect(woolworthRotors[0].rotation.y).not.toBeCloseTo(woolworthRotorStart, 4);
+
+      expect(
+        physics.castRay({ x: 49.5, y: 1.0, z: -23.6 }, { x: -1, y: 0, z: 0 }, 10.0),
+      ).toBeNull();
+
+      // 4. Hinged doors: Four Seasons Hotel
+      playerPos.x = -26.0;
+      playerPos.y = 1.15;
+      playerPos.z = -8.2;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+      await streaming.getLoadedPromise(LEVEL_ID.fourSeasonsLobby);
+
+      expect(streaming.loadedInteriorIds).toContain(LEVEL_ID.fourSeasonsLobby);
+      expect(fourSeasonsOcclusion.every((m) => !m.visible)).toBe(true);
+      expect(prompts.at(-1)).toBe('Press E · Open Four Seasons Hotel Doors');
+      // Remains blocked while hinged doors are closed
+      expect(
+        physics.castRay({ x: -26.0, y: 1.0, z: -8.0 }, { x: 0, y: 0, z: -1 }, 4.0),
+      ).not.toBeNull();
+
+      const fsLeftLeaves = built.taggedGroups.get(PART_TAG.fourSeasonsDoorLeft) ?? [];
+      const fsRightLeaves = built.taggedGroups.get(PART_TAG.fourSeasonsDoorRight) ?? [];
+      expect(fsLeftLeaves.length).toBeGreaterThan(0);
+      expect(fsRightLeaves.length).toBeGreaterThan(0);
+      const fsLeftStart = fsLeftLeaves[0].rotation.y;
+      const fsRightStart = fsRightLeaves[0].rotation.y;
+
+      streaming.fixedUpdate(1 / 60, ctx, true);
+      expect(doorEvents.at(-1)).toMatchObject({
+        buildingId: BUILDING_ID.fourSeasons,
+        open: true,
+      });
+      streaming.update(0.1, 1, ctx);
+      streaming.update(0.1, 1, ctx);
+      expect(fsLeftLeaves[0].rotation.y).not.toBeCloseTo(fsLeftStart, 3);
+      expect(fsRightLeaves[0].rotation.y).not.toBeCloseTo(fsRightStart, 3);
+      expect(
+        physics.castRay({ x: -26.0, y: 1.0, z: -8.0 }, { x: 0, y: 0, z: -1 }, 10.0),
+      ).toBeNull();
+
+      // 5. Hinged doors: St. Peter's Church
+      playerPos.x = -32.5;
+      playerPos.y = 2.05;
+      playerPos.z = 13.8;
+      streaming.fixedUpdate(0.5, ctx, false);
+      await streaming.getLoadedPromise(LEVEL_ID.stPetersInterior);
+
+      expect(streaming.loadedInteriorIds).toContain(LEVEL_ID.stPetersInterior);
+      expect(prompts.at(-1)).toBe("Press E · Open St. Peter's Church Doors");
+      expect(
+        physics.castRay({ x: -32.5, y: 2.0, z: 14.0 }, { x: 0, y: 0, z: 1 }, 4.0),
+      ).not.toBeNull();
+
+      const spLeftLeaves = built.taggedGroups.get(PART_TAG.stPetersDoorLeft) ?? [];
+      const spRightLeaves = built.taggedGroups.get(PART_TAG.stPetersDoorRight) ?? [];
+      expect(spLeftLeaves.length).toBeGreaterThan(0);
+      expect(spRightLeaves.length).toBeGreaterThan(0);
+      const spLeftStart = spLeftLeaves[0].rotation.y;
+      const spRightStart = spRightLeaves[0].rotation.y;
+
+      streaming.fixedUpdate(1 / 60, ctx, true);
+      expect(doorEvents.at(-1)).toMatchObject({
+        buildingId: BUILDING_ID.stPetersChurch,
+        open: true,
+      });
+      streaming.update(0.1, 1, ctx);
+      streaming.update(0.1, 1, ctx);
+      expect(spLeftLeaves[0].rotation.y).not.toBeCloseTo(spLeftStart, 3);
+      expect(spRightLeaves[0].rotation.y).not.toBeCloseTo(spRightStart, 3);
+      expect(physics.castRay({ x: -32.5, y: 2.0, z: 14.0 }, { x: 0, y: 0, z: 1 }, 10.0)).toBeNull();
+
+      // 6. Unload hygiene when moving to City Hall Park
+      playerPos.x = 95.0;
+      playerPos.y = 1.15;
+      playerPos.z = -34.0;
+      streaming.fixedUpdate(1 / 60, ctx, false);
+
+      expect(streaming.loadedInteriorIds).toEqual([]);
+      expect(physics.bodyCount).toBe(baselineBodyCount);
+      expect(barclayOcclusion.every((m) => m.visible)).toBe(true);
+      expect(woolworthOcclusion.every((m) => m.visible)).toBe(true);
+      expect(fourSeasonsOcclusion.every((m) => m.visible)).toBe(true);
+    } finally {
+      streaming.dispose();
+      getSpy.mockRestore();
+      signSpy.mockRestore();
+      haloSpy.mockRestore();
+    }
   });
 });

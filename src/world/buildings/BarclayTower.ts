@@ -47,11 +47,11 @@ export function createBarclayTowerBlueprint(): Blueprint {
     colliders.push(collider([pxPos, 4.4, 10.35], [0.74, 4.4, 0.69]));
   }
 
-  // Transom bronze lattice frieze, entablature & coffered ceiling
+  // Transom bronze lattice frieze, entablature & coffered ceiling (extends to z = 38.8 to enclose lobby)
   parts.push(
     plane(25.6, 1.9, 'barclayLattice', { pos: [0, 7.85, 10.65] }),
-    box([38.0, 1.85, 20.6], 'barclayLimestone', {
-      pos: [0, 9.72, 20.0],
+    box([38.0, 1.85, 29.1], 'barclayLimestone', {
+      pos: [0, 9.72, 24.25],
       castShadow: true,
       receiveShadow: true,
     }),
@@ -71,8 +71,21 @@ export function createBarclayTowerBlueprint(): Blueprint {
     parts.push(box([0.14, 3.8, 0.3], 'barclayBronze', { pos: [mx, 6.8, 14.12] }));
   }
   parts.push(
-    box([25.8, 3.6, 0.4], 'barclayLobbyGlow', { pos: [0, 1.96, 15.8] }),
-    box([4.2, 1.15, 0.9], 'barclayLobbyDesk', { pos: [0, 0.74, 15.15] }),
+    // Permanent outer side-window glow backing beyond lobby width (x in [-13.2,-10.3] and [10.3,13.2])
+    box([3.0, 3.6, 0.4], 'barclayLobbyGlow', { pos: [-11.75, 1.96, 14.55] }),
+    box([3.0, 3.6, 0.4], 'barclayLobbyGlow', { pos: [11.75, 1.96, 14.55] }),
+    // Center fake lobby backing & desk hidden once the real lobby interior streams in
+    box([20.6, 3.6, 0.4], 'barclayLobbyGlow', {
+      pos: [0, 1.96, 15.8],
+      tag: PART_TAG.barclayOcclusion,
+    }),
+    box([4.2, 1.15, 0.9], 'barclayLobbyDesk', {
+      pos: [0, 0.74, 15.15],
+      tag: PART_TAG.barclayOcclusion,
+    }),
+    // Slim bronze vestibule side cheeks bridging revolving door drum to interior opening
+    box([0.16, 3.2, 0.55], 'barclayBronze', { pos: [-1.48, 1.6, 14.08] }),
+    box([0.16, 3.2, 0.55], 'barclayBronze', { pos: [1.48, 1.6, 14.08] }),
     plane(1.25, 1.25, 'barclayAddressTen', { pos: [0, 3.88, 13.72], rot: [0, Math.PI, 0] }),
   );
   for (const dx of [-2.45, 2.45]) {
@@ -87,7 +100,12 @@ export function createBarclayTowerBlueprint(): Blueprint {
   for (const sx of [-8.2, 8.2]) {
     parts.push(box([8.8, 3.2, 0.12], 'barclayGlass', { pos: [sx, 1.8, 14.0] }));
   }
-  colliders.push(collider([0, 3.5, 14.35], [13.4, 3.5, 0.45]));
+  // Storefront colliders split around the central revolving door portal (x in [-1.5, +1.5], y in [0, 3.2])
+  colliders.push(
+    collider([-7.45, 3.5, 14.35], [5.95, 3.5, 0.45]),
+    collider([7.45, 3.5, 14.35], [5.95, 3.5, 0.45]),
+    collider([0, 6.0, 14.35], [1.6, 2.8, 0.45]),
+  );
 
   // West colonnade end wall + teal mosaic water fountain alcove, and east end wall
   parts.push(
@@ -114,20 +132,27 @@ export function createBarclayTowerBlueprint(): Blueprint {
     collider([13.3, 4.4, 12.1], [0.55, 4.4, 2.2]),
   );
 
-  // Podium side wings
+  // Podium side wings & rear enclosure wall (extends to z = 38.8 to enclose full lobby)
   for (const sx of [-16.1, 16.1]) {
     parts.push(
-      box([5.8, 8.8, 20.0], 'barclayLimestone', {
-        pos: [sx, 4.4, 20.2],
+      box([5.8, 8.8, 28.6], 'barclayLimestone', {
+        pos: [sx, 4.4, 24.5],
         castShadow: true,
         receiveShadow: true,
       }),
-      box([5.9, 1.24, 20.1], 'barclayPlinth', { pos: [sx, 0.78, 20.2] }),
+      box([5.9, 1.24, 28.7], 'barclayPlinth', { pos: [sx, 0.78, 24.5] }),
       box([3.8, 6.2, 0.25], 'barclayGlass', { pos: [sx, 3.8, 10.16] }),
     );
-    colliders.push(collider([sx, 4.4, 20.2], [2.95, 4.4, 10.05]));
+    colliders.push(collider([sx, 4.4, 24.5], [2.95, 4.4, 14.35]));
   }
-  colliders.push(collider([0, 5.4, 22.3], [13.2, 5.4, 7.8]));
+  parts.push(
+    box([26.8, 8.8, 0.4], 'barclayLimestone', {
+      pos: [0, 4.4, 38.6],
+      castShadow: true,
+      receiveShadow: true,
+    }),
+  );
+  colliders.push(collider([0, 4.4, 38.6], [13.4, 4.4, 0.45]));
 
   // 56-story tower shaft, bay columns, pilasters, miter corners & crown setbacks
   parts.push(
@@ -162,7 +187,7 @@ export function createBarclayTowerBlueprint(): Blueprint {
   parts.push(box([14.5, 9.0, 9.5], 'barclayPenthouse', { pos: [0, 181.1, 20.8] }));
 
   const lantern = createLanternChandelierBlueprint();
-  const revolvingDoor = createRevolvingDoorBlueprint();
+  const revolvingDoor = createRevolvingDoorBlueprint(PART_TAG.barclayRevolvingRotor);
 
   return {
     name: '10_Barclay_Tower',

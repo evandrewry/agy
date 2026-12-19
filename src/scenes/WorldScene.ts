@@ -8,6 +8,7 @@ import { type MenuShowcaseRig, ThirdPersonCamera } from '@/entities/ThirdPersonC
 import { PhysicsDebugRenderer } from '@/physics/PhysicsDebugRenderer';
 import { initRapier, PhysicsWorld } from '@/physics/PhysicsWorld';
 import type { GameScene, SceneContext } from '@/scenes/GameScene';
+import { InteriorStreamingSystem } from '@/systems/InteriorStreamingSystem';
 import { LandmarkSystem } from '@/systems/LandmarkSystem';
 import { MusicZoneSystem } from '@/systems/MusicZoneSystem';
 import { PhysicsPropSystem } from '@/systems/PhysicsPropSystem';
@@ -33,6 +34,8 @@ export interface WorldSceneOptions {
   systems?: readonly WorldSystem[];
 }
 
+const INTERIOR_FOG_MAX_DENSITY = 0.0028;
+
 /**
  * Generic data-driven 3D GameScene runner that constructs any lazy-loaded LevelModule
  * using BlueprintBuilder (with static InstancedMesh batching), MaterialLibrary,
@@ -55,6 +58,7 @@ export class WorldScene implements GameScene {
   private readonly menuShowcaseRig: MenuShowcaseRig;
 
   private readonly landmarkSystem = new LandmarkSystem();
+  private readonly interiorStreaming: InteriorStreamingSystem;
   private readonly propSystem = new PhysicsPropSystem();
   private readonly systems: readonly WorldSystem[];
 
@@ -62,7 +66,15 @@ export class WorldScene implements GameScene {
   private debugRenderer!: PhysicsDebugRenderer;
   private player!: PlayerController;
   private sunLight!: THREE.DirectionalLight;
+  private hemiLight!: THREE.HemisphereLight;
+  private skyFillLight!: THREE.DirectionalLight;
+  private fog!: THREE.FogExp2;
   private systemContext!: WorldSystemContext;
+
+  private readonly targetColorA = new THREE.Color();
+  private readonly targetColorB = new THREE.Color();
+  private readonly targetColorC = new THREE.Color();
+  private readonly targetFogColor = new THREE.Color();
 
   private unsubscribeSettings: (() => void) | null = null;
   private unsubscribeState: (() => void) | null = null;
@@ -80,9 +92,16 @@ export class WorldScene implements GameScene {
     this.registry = new PrefabRegistry(levelModule.blueprintFactories);
     this.builder = new BlueprintBuilder(this.tracker, this.materials);
     this.interactables = new InteractableSystem(this.level.interactables, context.eventBus);
+    this.interiorStreaming = new InteriorStreamingSystem({
+      getExteriorBeaconStats: () => ({
+        collected: this.landmarkSystem.collectedCount,
+        total: this.landmarkSystem.totalCount,
+      }),
+    });
 
     this.systems = [
       new WaterShimmerSystem(),
+      this.interiorStreaming,
       new MusicZoneSystem(),
       this.landmarkSystem,
       this.propSystem,
@@ -102,11 +121,20 @@ export class WorldScene implements GameScene {
     };
 
     this.threeScene.background = new THREE.Color(this.level.sky.backgroundColor);
-    this.threeScene.fog = new THREE.FogExp2(this.level.sky.fogColor, this.level.sky.fogDensity);
+    this.fog = new THREE.FogExp2(this.level.sky.fogColor, this.level.sky.fogDensity);
+    this.threeScene.fog = this.fog;
   }
 
   get levelId(): LevelId {
-    return this.level.id;
+    return this.interiorStreaming.activeLevelId ?? this.level.id;
+  }
+
+  get activeLevelName(): string {
+    return this.interiorStreaming.activeLevelName ?? this.name;
+  }
+
+  get loadedInteriors(): readonly LevelId[] {
+    return this.interiorStreaming.loadedInteriorIds;
   }
 
   get musicConfig(): LevelMusicConfig | undefined {
@@ -190,9 +218,11 @@ export class WorldScene implements GameScene {
       tracker: this.tracker,
       materials: this.materials,
       taggedMeshes: built.taggedMeshes,
+      taggedGroups: built.taggedGroups,
       eventBus: this.context.eventBus,
       worldState: this.context.worldState,
       getPlayerPosition: () => this.player.position,
+      getMusicCueOverride: () => this.interiorStreaming.getActiveMusicOverride(),
     };
 
     for (const system of this.systems) {
@@ -208,6 +238,7 @@ export class WorldScene implements GameScene {
     this.unsubscribeState = this.context.eventBus.on('game:stateChanged', ({ current }) => {
       if (current !== 'playing') {
         this.interactables.clearPrompt();
+        this.interiorStreaming.clearPrompt();
       }
     });
   }
@@ -216,6 +247,7 @@ export class WorldScene implements GameScene {
     const playing = this.context.stateManager.isPlaying;
     if (!playing) {
       this.interactables.clearPrompt();
+      this.interiorStreaming.clearPrompt();
       return;
     }
 
@@ -240,6 +272,8 @@ export class WorldScene implements GameScene {
       system.update?.(dt, alpha, this.systemContext);
     }
 
+    this.updateLightingAndFogBlend(dt);
+
     if (this.debugRenderer.visible) {
       this.debugRenderer.update(this.physics);
     }
@@ -263,14 +297,21 @@ export class WorldScene implements GameScene {
 
   getStats(): SceneStats {
     const pos = this.player.position;
+    const interiorStats = this.interiorStreaming.activeBeaconStats;
     return {
-      entityCount: 1 + this.landmarkSystem.totalCount + this.propSystem.count,
+      entityCount:
+        1 +
+        this.landmarkSystem.totalCount +
+        this.interiorStreaming.mountedBeaconCount +
+        this.propSystem.count,
       physicsBodies: this.physics.bodyCount,
       playerPosition: { x: pos.x, y: pos.y, z: pos.z },
       playerSpeed: this.player.horizontalSpeed,
       playerGrounded: this.player.isGrounded,
-      beaconsCollected: this.landmarkSystem.collectedCount,
-      beaconsTotal: this.landmarkSystem.totalCount,
+      beaconsCollected: interiorStats
+        ? interiorStats.collected
+        : this.landmarkSystem.collectedCount,
+      beaconsTotal: interiorStats ? interiorStats.total : this.landmarkSystem.totalCount,
     };
   }
 
@@ -305,6 +346,7 @@ export class WorldScene implements GameScene {
 
   resetPlayer(): void {
     this.player.respawn();
+    this.interiorStreaming.syncForPosition(this.player.position);
     this.cameraController.resetBehindTarget(this.player.position);
   }
 
@@ -317,10 +359,12 @@ export class WorldScene implements GameScene {
     distance?: number,
   ): void {
     this.player.respawn({ x, y, z }, true);
+    this.interiorStreaming.syncForPosition(this.player.position);
     this.cameraController.resetBehindTarget(this.player.position, yaw, pitch, distance);
   }
 
   resetBeacons(): void {
+    this.interiorStreaming.resetAllLandmarks();
     this.landmarkSystem.reset();
   }
 
@@ -331,6 +375,7 @@ export class WorldScene implements GameScene {
     this.unsubscribeState = null;
 
     this.interactables.clearPrompt();
+    this.interiorStreaming.clearPrompt();
 
     for (const system of this.systems) {
       system.dispose?.();
@@ -347,10 +392,54 @@ export class WorldScene implements GameScene {
     this.physics?.dispose();
   }
 
+  private updateLightingAndFogBlend(dt: number): void {
+    if (!this.hemiLight || !this.sunLight || !this.skyFillLight || !this.fog) return;
+    const activeInterior = this.interiorStreaming.activeLevelDefinition;
+    const targetLighting = activeInterior ? activeInterior.lighting : this.level.lighting;
+    const targetFogColorHex = activeInterior
+      ? activeInterior.sky.fogColor
+      : this.level.sky.fogColor;
+    const targetFogDensity = activeInterior
+      ? Math.min(INTERIOR_FOG_MAX_DENSITY, activeInterior.sky.fogDensity)
+      : this.level.sky.fogDensity;
+
+    const blend = 1 - Math.exp(-3.5 * Math.max(0, dt));
+
+    this.targetColorA.setHex(targetLighting.hemiSky);
+    this.hemiLight.color.lerp(this.targetColorA, blend);
+    this.targetColorB.setHex(targetLighting.hemiGround);
+    this.hemiLight.groundColor.lerp(this.targetColorB, blend);
+    this.hemiLight.intensity = THREE.MathUtils.lerp(
+      this.hemiLight.intensity,
+      targetLighting.hemiIntensity,
+      blend,
+    );
+
+    this.targetColorC.setHex(targetLighting.sunColor);
+    this.sunLight.color.lerp(this.targetColorC, blend);
+    this.sunLight.intensity = THREE.MathUtils.lerp(
+      this.sunLight.intensity,
+      targetLighting.sunIntensity,
+      blend,
+    );
+
+    this.targetColorA.setHex(targetLighting.fillColor);
+    this.skyFillLight.color.lerp(this.targetColorA, blend);
+    this.skyFillLight.intensity = THREE.MathUtils.lerp(
+      this.skyFillLight.intensity,
+      targetLighting.fillIntensity,
+      blend,
+    );
+
+    this.targetFogColor.setHex(targetFogColorHex);
+    this.fog.color.lerp(this.targetFogColor, blend);
+    this.fog.density = THREE.MathUtils.lerp(this.fog.density, targetFogDensity, blend);
+  }
+
   private setupLighting(): void {
     const l = this.level.lighting;
-    const hemi = new THREE.HemisphereLight(l.hemiSky, l.hemiGround, l.hemiIntensity);
-    this.threeScene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(l.hemiSky, l.hemiGround, l.hemiIntensity);
+    this.threeScene.add(this.hemiLight);
 
     this.sunLight = new THREE.DirectionalLight(l.sunColor, l.sunIntensity);
     this.sunLight.position.set(l.sunPos[0], l.sunPos[1], l.sunPos[2]);
@@ -369,9 +458,9 @@ export class WorldScene implements GameScene {
     this.threeScene.add(this.sunLight);
     this.threeScene.add(this.sunLight.target);
 
-    const skyFill = new THREE.DirectionalLight(l.fillColor, l.fillIntensity);
-    skyFill.position.set(l.fillPos[0], l.fillPos[1], l.fillPos[2]);
-    this.threeScene.add(skyFill);
+    this.skyFillLight = new THREE.DirectionalLight(l.fillColor, l.fillIntensity);
+    this.skyFillLight.position.set(l.fillPos[0], l.fillPos[1], l.fillPos[2]);
+    this.threeScene.add(this.skyFillLight);
   }
 
   private applyShadowResolution(quality: 'low' | 'medium' | 'high' | 'off'): void {

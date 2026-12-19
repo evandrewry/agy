@@ -138,6 +138,12 @@ describe('PlayerCharacter', () => {
       player.update(1 / 60, 1);
     }
     expect(player.isGrounded).toBe(true);
+    player.object3D.updateMatrixWorld(true);
+    const settledBounds = new THREE.Box3().setFromObject(player.object3D);
+    const settledHeight = settledBounds.max.y - settledBounds.min.y;
+    expect(settledHeight).toBeGreaterThan(1.15);
+    expect(settledHeight).toBeLessThan(1.45);
+    expect(Math.abs(settledBounds.min.y)).toBeLessThan(0.08);
     expect(leftKnee!.rotation.x).toBeGreaterThan(0.02);
     expect(rightKnee!.rotation.x).toBeGreaterThan(0.02);
     expect(leftElbow!.rotation.x).toBeLessThan(-0.1);

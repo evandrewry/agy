@@ -21,19 +21,14 @@ export function createWtcChurchStreetBackdropBlueprint(): Blueprint {
   const streetLamp = createStreetLampBlueprint();
   const oliveTree = createRetroTreeBlueprint('olive');
 
-  // 1. Barclay-Vesey south infill & Vesey St (z = 46..58, 12m ROW)
+  // 1. Barclay-Vesey south infill (trimmed behind 10 Barclay & cleared for St. Peter's nave) & Vesey St (z = 46..58, 12m ROW)
   parts.push(
-    box([26.0, 26.0, 13.6], 'federalLimestone', {
-      pos: [-32.8, 13.0, 38.9],
+    box([38.0, 30.0, 6.9], 'parkRowBeauxArts', {
+      pos: [-0.2, 15.0, 42.25],
       castShadow: true,
       receiveShadow: true,
     }),
-    box([38.0, 30.0, 13.6], 'parkRowBeauxArts', {
-      pos: [-0.2, 15.0, 38.9],
-      castShadow: true,
-      receiveShadow: true,
-    }),
-    box([65.0, 0.85, 14.0], 'stPetersSmoothGranite', { pos: [-13.5, 29.8, 38.9] }),
+    box([38.5, 0.85, 7.3], 'stPetersSmoothGranite', { pos: [-0.2, 29.8, 42.25] }),
     box([92.0, 0.15, 2.0], 'sidewalkConcrete', { pos: [-0.25, 0.075, 47.0] }),
     box([92.0, 0.16, 0.22], 'graniteCurb', { pos: [-0.25, 0.08, 48.0] }),
     box([92.0, 0.15, 2.0], 'sidewalkConcrete', { pos: [-0.25, 0.075, 57.0] }),

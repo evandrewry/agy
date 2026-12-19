@@ -39,23 +39,30 @@ export function createStPetersChurchInteriorBlueprint(): Blueprint {
 
   // Warm cream & pale taupe checkerboard marble floor + cream side borders + crimson runner
   parts.push(
-    box([22.0, 0.5, 34.0], 'churchMarbleCheckered', { pos: [0, -0.25, 0], receiveShadow: true }),
+    box([22.0, 0.5, 34.35], 'churchMarbleCheckered', {
+      pos: [0, -0.25, 0.175],
+      receiveShadow: true,
+    }),
     box([3.0, 0.02, 27.0], 'churchBeauxArtsMarble', { pos: [-9.2, 0.01, 2.0] }),
     box([3.0, 0.02, 27.0], 'churchBeauxArtsMarble', { pos: [9.2, 0.01, 2.0] }),
     box([3.4, 0.03, 25.0], 'churchSanctuaryCarpet', { pos: [0, 0.015, 2.2], receiveShadow: true }),
   );
-  colliders.push(collider([0, -0.25, 0], [11.0, 0.25, 17.0]));
+  colliders.push(collider([0, -0.25, 0.175], [11.0, 0.25, 17.175]));
 
-  // Cream neoclassical plaster perimeter walls
+  // Cream neoclassical plaster perimeter walls (entrance wall split for seamless doorway x in [-1.2, +1.2])
   parts.push(
     box([22.6, 12.2, 0.6], 'churchCreamPlaster', { pos: [0, 6.1, -17.1], receiveShadow: true }),
-    box([22.6, 12.2, 0.6], 'churchCreamPlaster', { pos: [0, 6.1, 17.1], receiveShadow: true }),
+    box([10.1, 12.2, 0.6], 'churchCreamPlaster', { pos: [-6.25, 6.1, 17.1], receiveShadow: true }),
+    box([10.1, 12.2, 0.6], 'churchCreamPlaster', { pos: [6.25, 6.1, 17.1], receiveShadow: true }),
+    box([2.4, 8.15, 0.6], 'churchCreamPlaster', { pos: [0, 8.125, 17.1], receiveShadow: true }),
     box([0.6, 12.2, 34.6], 'churchCreamPlaster', { pos: [-11.1, 6.1, 0], receiveShadow: true }),
     box([0.6, 12.2, 34.6], 'churchCreamPlaster', { pos: [11.1, 6.1, 0], receiveShadow: true }),
   );
   colliders.push(
     collider([0, 6.0, -17.1], [11.3, 6.0, 0.35]),
-    collider([0, 6.0, 17.1], [11.3, 6.0, 0.35]),
+    collider([-6.25, 6.0, 17.1], [5.05, 6.0, 0.35]),
+    collider([6.25, 6.0, 17.1], [5.05, 6.0, 0.35]),
+    collider([0, 8.125, 17.1], [1.2, 4.075, 0.35]),
     collider([-11.1, 6.0, 0], [0.35, 6.0, 17.3]),
     collider([11.1, 6.0, 0], [0.35, 6.0, 17.3]),
   );
@@ -237,11 +244,11 @@ export function createStPetersChurchInteriorBlueprint(): Blueprint {
       }),
     );
   }
+  for (const dx of [-3.9, 3.9]) {
+    parts.push(box([2.2, 3.85, 0.22], 'churchOakPew', { pos: [dx, 1.925, 16.68] }));
+  }
   for (const dx of [-3.9, 0, 3.9]) {
-    parts.push(
-      box([2.2, 3.85, 0.22], 'churchOakPew', { pos: [dx, 1.925, 16.68] }),
-      box([2.6, 0.35, 0.36], 'churchBeauxArtsMarble', { pos: [dx, 3.95, 16.6] }),
-    );
+    parts.push(box([2.6, 0.35, 0.36], 'churchBeauxArtsMarble', { pos: [dx, 3.95, 16.6] }));
   }
   parts.push(
     plane(
@@ -252,7 +259,7 @@ export function createStPetersChurchInteriorBlueprint(): Blueprint {
           label: "ST. PETER'S CHURCH",
           bg: '#211c17',
           fg: '#ebd09a',
-          subtitle: 'PRESS E · BARCLAY ST',
+          subtitle: '22 BARCLAY STREET',
           finish: SIGN_FINISH.marquee,
         },
       },

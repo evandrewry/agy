@@ -6,6 +6,15 @@ export type Vec3 = readonly [number, number, number];
 
 export const PART_TAG = {
   water: 'water',
+  barclayOcclusion: 'barclay-occlusion',
+  woolworthOcclusion: 'woolworth-occlusion',
+  fourSeasonsOcclusion: 'four-seasons-occlusion',
+  barclayRevolvingRotor: 'barclay-revolving-rotor',
+  woolworthRevolvingRotor: 'woolworth-revolving-rotor',
+  fourSeasonsDoorLeft: 'four-seasons-door-left',
+  fourSeasonsDoorRight: 'four-seasons-door-right',
+  stPetersDoorLeft: 'st-peters-door-left',
+  stPetersDoorRight: 'st-peters-door-right',
 } as const;
 
 export type PartTag = (typeof PART_TAG)[keyof typeof PART_TAG];
@@ -101,6 +110,7 @@ export interface BlueprintChild {
   pos?: Vec3;
   rot?: Vec3;
   scale?: Vec3 | number;
+  tag?: PartTag;
 }
 
 export interface Blueprint {
@@ -229,6 +239,7 @@ export function child(
   pos?: Vec3,
   rot?: Vec3,
   scale?: Vec3 | number,
+  tag?: PartTag,
 ): BlueprintChild {
-  return { blueprint, pos, rot, scale };
+  return tag ? { blueprint, pos, rot, scale, tag } : { blueprint, pos, rot, scale };
 }
